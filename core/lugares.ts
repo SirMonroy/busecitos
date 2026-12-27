@@ -5,6 +5,14 @@ import type { Horario } from './tipos.ts';
 /** Sitio conocido de data/sitios.json: en la parada que lleva su nombre o, si no la hay, con sus coordenadas. */
 export type Sitio = { es: string; gl: string } & ({ parada: string } | Punto);
 
+/** Sitio conocido que se dibuja en el mapa (data/emblemas.json), donde está el edificio y no su parada. */
+export interface Emblema extends Punto {
+  icono: string; // de EMBLEMAS, en app/dibujo/emblemas.ts
+  es: string;
+  gl: string;
+  principal?: boolean; // se ve también de lejos
+}
+
 /** Una dirección encontrada por CartoCiudad. Las calles enteras no traen el punto: hay que pedirlo aparte. */
 export interface Direccion {
   id: string;

@@ -147,8 +147,8 @@ Móvil (PWA)
 Barra inferior con cinco pestañas: **Paradas**, **Favoritas**, **Mapa**, **Ir a** y **Más**. Más aún no tiene avisos sueltos: cada parte se añade en su fase, sin botones que no hagan nada.
 
 1. **Paradas** (inicio): buscador por nombre o código, sin distinguir tildes, y las paradas cercanas. Guarda en el móvil las 5 últimas búsquedas, y una favorita se encuentra también por su nombre propio. Sin buscar nada, enseña tus favoritas y la parada más cercana con su distancia; si no tienes ninguna, cómo se lee y un botón a «Ir a».
-2. **Favoritas**: solo las marcadas con la estrella, cada una con el nombre que se le quiera poner. Pestaña propia, decidido el 27-12-2026. En «Editar» se ordenan, se quitan y se les pone nombre.
-3. **Mapa**: paradas y buses en vivo, con filtro por línea. Al tocar una parada salen sus próximos buses, y desde ahí se abre su detalle. Un bus con más de 60 s sin noticias se atenúa, y con más de 3 min desaparece. Faltan los trazados: el horario compacto no los lleva.
+2. **Favoritas**: solo las marcadas con la estrella, cada una con el nombre que se le quiera poner. Pestaña propia, decidido el 27-12-2026. En «Editar» se ordenan, se quitan y se les pone nombre y un icono (12 a elegir), que sale en el mapa en lugar del punto de la parada.
+3. **Mapa**: paradas y buses en vivo, con filtro por línea. Al tocar una parada salen sus próximos buses, y desde ahí se abre su detalle. Cada línea se dibuja por las calles por las que va: todas a la vez muy transparentes, y al elegir una, solo la suya, con su color y un borde (hay colores muy claros). Lleva 20 sitios conocidos dibujados en violeta (`data/emblemas.json`, dibujos en `app/dibujo/emblemas.ts`) y la catedral con su fachada del Obradoiro, más grande (`app/dibujo/catedral.ts`); al tocar uno sale su nombre y "Cómo llegar". De lejos solo se ven los 6 principales. Su posición es la del edificio según OpenStreetMap (sacada de las teselas el 27-12-2026), no la de la parada como en `sitios.json`. El Palacio de Congresos no está: no venía en esos datos. Un bus con más de 60 s sin noticias se atenúa, y con más de 3 min desaparece. Los trazados salen de `shapes.txt` y van en `datos/trazados.json` (9 KB comprimidos), aparte del horario: se piden al abrir el mapa y, como las calles, sin conexión faltan. `data/trazados.ts` los simplifica y quita lo que un trayecto repite de otro. También descarta los trayectos que la fuente solo une con rectas de parada a parada (hoy, uno de la línea 8). Quedan rectas sueltas en la 1A, en el campo (de hasta 2,4 km). Si un día el GTFS no los trae, se avisa y quedan los anteriores.
 4. **Ir a**: origen, destino y hora de salida o llegada.
 5. **Más**: líneas y horarios (salidas de cada trayecto por día, desde su primera parada), avisos activos, idioma, tema, ayuda para instalar, acerca de. Enlaza `privacidad.html` y `ayuda.html`, dos páginas sueltas con los dos idiomas que se leen también sin JavaScript. Si cambia lo que se guarda o a quién se le pide algo, hay que cambiar la de privacidad.
 
@@ -284,7 +284,7 @@ config.ts   todas las direcciones externas
 app/        PWA (pantallas, componentes, estado, dibujo, mapa, i18n)
 core/       lógica pura: horarios, fechas, planificador
 worker/     proxy, seguimiento del viaje, push
-data/       conversor GTFS -> JSON, vigilar.ts, overrides.json, sitios.json
+data/       conversor GTFS -> JSON, vigilar.ts, overrides.json, sitios.json, emblemas.json
 fixtures/   GTFS y respuestas guardadas para las pruebas
 pruebas/    pruebas de pantalla (Playwright)
 docs/       imágenes del diseño aprobado
@@ -305,7 +305,7 @@ Hecho cuando: el conversor da 20 líneas y unas 759 paradas, y las salidas de 3 
 **1. Próximos buses.** Paradas, favoritas, cercanas, buscador, detalle, instalación, sin conexión y los dos idiomas.
 Hecho cuando: la uso en la calle, y en modo avión sigue enseñando horarios.
 
-**2. Mapa en vivo.** Paradas y buses (hechos) y trazados.
+**2. Mapa en vivo.** Paradas, buses y trazados (hechos).
 Hecho cuando: va fluido en un móvil normal y los buses con datos viejos se atenúan o desaparecen.
 
 **3. Avisos.** Los dos tipos, en iPhone y Android.

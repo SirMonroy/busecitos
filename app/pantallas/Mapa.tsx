@@ -1,17 +1,26 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { Indice } from '../../core/horario.ts';
+import type { Emblema } from '../../core/lugares.ts';
+import datosEmblemas from '../../data/emblemas.json';
 import { Placa } from '../componentes/Placa.tsx';
 import { coloresDe } from '../dibujo/colores.ts';
+import { ALTO, ANCHO, CATEDRAL, COLORES_CATEDRAL } from '../dibujo/catedral.ts';
+import { EMBLEMAS, ES_CATEDRAL, type IdEmblema } from '../dibujo/emblemas.ts';
 import { usarBuses } from '../estado/buses.ts';
 import { FilaParada } from '../componentes/FilaParada.tsx';
-import { tema } from '../estado/ajustes.ts';
-import { favoritas, usarNombres } from '../estado/favoritas.ts';
+import { idioma, tema } from '../estado/ajustes.ts';
+import { favoritas, usarIconos, usarNombres } from '../estado/favoritas.ts';
+import { usarTrazados } from '../estado/trazados.ts';
 import { pedirUbicacion, usarUbicacion } from '../estado/ubicacion.ts';
+import { avanzar } from '../estado/ruta.ts';
+import { ponerLugar } from '../estado/viaje.ts';
 import { usarTextos } from '../i18n/index.ts';
 import type { Ficha, Lienzo } from '../mapa/lienzo.ts';
 import './mapa.css';
 
-const MARGEN = 0.03; // grados alrededor de las paradas hasta donde se puede mover el mapa
+const SITIOS: Emblema[] = datosEmblemas;
+const MARGEN = 0.03; // grados alrededor de las paradas que cuentan como dentro de la zona
+const HOLGURA = 0.1; // y otros más hasta donde se mueve el mapa: así cabe entera en la pantalla la línea más larga
 
 const modoOscuro = matchMedia('(prefers-color-scheme: dark)');
 const alCambiarModo = (f: () => void) => {
@@ -19,9 +28,11 @@ const alCambiarModo = (f: () => void) => {
   return () => modoOscuro.removeEventListener('change', f);
 };
 
-/** Paradas y buses en directo en un mapa, con filtro por línea. Al tocar una parada salen sus próximos buses. */
+/** Paradas, buses en directo y sitios conocidos en un mapa, con filtro por línea. Al tocar una parada salen sus próximos buses. */
 export function Mapa({ indice, tapado }: { indice: Indice; tapado: boolean }) {
   const t = usarTextos();
+  const lengua = idioma.usar();
+  const iconos = usarIconos();
   const aspecto = tema.usar();
   const delSistema = useSyncExternalStore(alCambiarModo, () => modoOscuro.matches);
   const oscuro = aspecto === 'auto' ? delSistema : aspecto === 'oscuro';
@@ -35,17 +46,25 @@ export function Mapa({ indice, tapado }: { indice: Indice; tapado: boolean }) {
     return horario.paradas.filter((_, i) => suyas.has(i));
   }, [horario, lineas, trayectos, filtro]);
 
+  const trazados = usarTrazados();
+  const recorridos = useMemo(
+    () => lineas.filter((l) => !filtro || l.id === filtro).map((l) => ({ color: coloresDe(l).fondo, puntos: trazados.get(l.id) ?? [] })),
+    [lineas, trazados, filtro],
+  );
+
   const [estado, ponerEstado] = useState<'cargando' | 'listo' | 'error'>('cargando');
   const [intento, ponerIntento] = useState(0);
   const [hayCalles, ponerHayCalles] = useState(true);
   const [elegida, ponerElegida] = useState<string | null>(null);
   const [buscandome, ponerBuscandome] = useState(false); // se ha pulsado "Dónde estoy"
   const [busElegido, ponerBusElegido] = useState<string | null>(null);
+  const [sitioElegido, ponerSitioElegido] = useState<string | null>(null); // su nombre en castellano
   const contenedor = useRef<HTMLDivElement>(null);
   const lienzo = useRef<Lienzo | null>(null);
 
   const propio = usarNombres()[elegida ?? '']?.trim();
   const suNombre = favoritas.usar().includes(elegida ?? '') && propio ? propio : undefined;
+  const sitio = SITIOS.find((s) => s.es === sitioElegido);
   const parada = useMemo(() => paradas.find(([id]) => id === elegida), [paradas, elegida]);
   const limites = useMemo(() => {
     const lat = horario.paradas.map((p) => p[2]);
@@ -67,16 +86,21 @@ export function Mapa({ indice, tapado }: { indice: Indice; tapado: boolean }) {
   });
   const bus = fichas.find((f) => f.id === busElegido);
 
+  /** Solo hay una tarjeta a la vez: elegir algo quita lo demás. */
+  const elegir = useCallback((que: { parada?: string | null; bus?: string; sitio?: string }) => {
+    ponerElegida(que.parada ?? null);
+    ponerBusElegido(que.bus ?? null);
+    ponerSitioElegido(que.sitio ?? null);
+  }, []);
   const elegirLinea = (id: string | null) => {
     ponerFiltro(id);
-    ponerElegida(null);
-    ponerBusElegido(null);
+    elegir({});
     if (!id) return;
     const suyas = trayectos.filter((tr) => lineas[tr.linea]!.id === id).flatMap((tr) => tr.paradas);
     lienzo.current?.encuadrar(suyas.map((i) => ({ lat: horario.paradas[i]![2], lon: horario.paradas[i]![3] })));
   };
 
-  const vista = { oscuro, datos: { paradas, elegida, yo }, textos: { mapa: t('mapa.titulo'), atribucion: t('mas.acerca') } };
+  const vista = { oscuro, datos: { recorridos, unaLinea: filtro !== null, paradas, sitios: SITIOS, iconos, idioma: lengua, elegida, yo }, textos: { mapa: t('mapa.titulo'), atribucion: t('mas.acerca') } };
   const ultima = useRef(vista);
   ultima.current = vista;
 
@@ -89,16 +113,11 @@ export function Mapa({ indice, tapado }: { indice: Indice; tapado: boolean }) {
         if (!vivo) return;
         const { oscuro: modo, datos, textos } = ultima.current;
         lienzo.current = crearLienzo(contenedor.current!, modo, datos, {
-          limites: [limites.oeste, limites.sur, limites.este, limites.norte],
+          limites: [limites.oeste - HOLGURA, limites.sur - HOLGURA, limites.este + HOLGURA, limites.norte + HOLGURA],
           textos,
-          alTocar: (id) => {
-            ponerElegida(id);
-            ponerBusElegido(null);
-          },
-          alTocarBus: (id) => {
-            ponerBusElegido(id);
-            ponerElegida(null);
-          },
+          alTocar: (id) => elegir({ parada: id }),
+          alTocarSitio: (id) => elegir({ sitio: id }),
+          alTocarBus: (id) => elegir({ bus: id }),
           alCambiarCalles: ponerHayCalles,
         });
         ponerEstado('listo');
@@ -109,11 +128,11 @@ export function Mapa({ indice, tapado }: { indice: Indice; tapado: boolean }) {
       lienzo.current?.quitar();
       lienzo.current = null;
     };
-  }, [limites, intento]);
+  }, [limites, intento, elegir]);
 
   useEffect(() => {
     lienzo.current?.pintar(ultima.current.oscuro, ultima.current.datos);
-  }, [estado, oscuro, paradas, elegida, yo]);
+  }, [estado, oscuro, recorridos, paradas, iconos, lengua, elegida, yo]);
 
   const firma = JSON.stringify(fichas.map(({ edad: _, linea: __, ...f }) => f)); // solo se tocan cuando algo se ve distinto
   const ultimas = useRef(fichas);
@@ -131,6 +150,10 @@ export function Mapa({ indice, tapado }: { indice: Indice; tapado: boolean }) {
   useEffect(() => {
     if (parada) lienzo.current?.destapar(parada[2], parada[3]);
   }, [parada]);
+
+  useEffect(() => {
+    if (sitio) lienzo.current?.destapar(sitio.lat, sitio.lon);
+  }, [sitio]);
 
   useEffect(() => {
     if (!buscandome || !yo || !dentro) return;
@@ -209,7 +232,7 @@ export function Mapa({ indice, tapado }: { indice: Indice; tapado: boolean }) {
         )}
         {bus && (
           <div className="mapa-tarjeta mapa-tarjeta-bus">
-            <button type="button" className="mapa-cerrar" aria-label={t('mapa.cerrar')} onClick={() => ponerBusElegido(null)}>
+            <button type="button" className="mapa-cerrar" aria-label={t('mapa.cerrar')} onClick={() => elegir({})}>
               <Dibujo trazo="M6 6 L18 18 M18 6 L6 18" />
             </button>
             <div className="mapa-bus-titulo">
@@ -224,9 +247,30 @@ export function Mapa({ indice, tapado }: { indice: Indice; tapado: boolean }) {
             )}
           </div>
         )}
+        {sitio && (
+          <div className="mapa-tarjeta mapa-tarjeta-bus">
+            <button type="button" className="mapa-cerrar" aria-label={t('mapa.cerrar')} onClick={() => elegir({})}>
+              <Dibujo trazo="M6 6 L18 18 M18 6 L6 18" />
+            </button>
+            <div className="mapa-bus-titulo">
+              {sitio.icono === ES_CATEDRAL ? <Catedral /> : <Silueta icono={sitio.icono as IdEmblema} />}
+              <h2>{sitio[lengua]}</h2>
+            </div>
+            <button
+              type="button"
+              className="pildora pulsa"
+              onClick={() => {
+                ponerLugar('hasta', { tipo: 'sitio', nombre: sitio[lengua], punto: { lat: sitio.lat, lon: sitio.lon } });
+                avanzar('#/ir');
+              }}
+            >
+              {t('mapa.llegar')}
+            </button>
+          </div>
+        )}
         {parada && (
           <div className="mapa-tarjeta">
-            <button type="button" className="mapa-cerrar" aria-label={t('mapa.cerrar')} onClick={() => ponerElegida(null)}>
+            <button type="button" className="mapa-cerrar" aria-label={t('mapa.cerrar')} onClick={() => elegir({})}>
               <Dibujo trazo="M6 6 L18 18 M18 6 L6 18" />
             </button>
             <ul>
@@ -248,6 +292,30 @@ function Boton({ nombre, dibujo, alPulsar }: { nombre: string; dibujo: string; a
     <button type="button" className="mapa-boton pulsa" aria-label={nombre} onClick={alPulsar}>
       <Dibujo trazo={dibujo} />
     </button>
+  );
+}
+
+function Catedral() {
+  return (
+    <svg className="mapa-silueta" viewBox={`0 0 ${ANCHO} ${ALTO}`} height="96" stroke={COLORES_CATEDRAL.linea} strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {CATEDRAL.map(({ d, color, espejo }) => (
+        <g key={d} fill={color ? COLORES_CATEDRAL[color] : 'none'}>
+          <path d={d} />
+          {espejo && <path d={d} transform={`matrix(-1 0 0 1 ${ANCHO} 0)`} />}
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/** El mismo dibujo que en el mapa. */
+function Silueta({ icono }: { icono: IdEmblema }) {
+  const { forma, trazo }: { forma: string; trazo?: string } = EMBLEMAS[icono];
+  return (
+    <svg className="mapa-silueta" viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
+      <path d={forma} fill="currentColor" fillRule="evenodd" />
+      {trazo && <path d={trazo} fill="none" stroke="var(--papel)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />}
+    </svg>
   );
 }
 

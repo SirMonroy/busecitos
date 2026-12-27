@@ -68,7 +68,7 @@
     "titulo": "Favoritas",
     "editar": "Editar",
     "listo": "Listo",
-    "ayuda": "La primera sale en grande. Ordénalas con las flechas, quítalas con la estrella y ponles el nombre que quieras.",
+    "ayuda": "La primera sale en grande. Ordénalas con las flechas, quítalas con la estrella y ponles el nombre que quieras. Con el botón redondo les pones un icono, que se ve en el mapa.",
     "subir": "Subir {parada}",
     "bajar": "Bajar {parada}",
     "estrella": "{parada}, favorita",
@@ -76,11 +76,28 @@
     "ejemplo": "Casa, clase, gimnasio…",
     "vacio_titulo": "¿Qué paradas usas más?",
     "vacio": "Aún no tienes ninguna. Abre una parada y toca la estrella: la tendrás aquí con el nombre que quieras.",
-    "buscar": "Buscar una parada"
+    "buscar": "Buscar una parada",
+    "icono_para": "Icono de {parada} en el mapa: {icono}",
+    "iconos": "Elige un icono para {parada}"
+  },
+  "iconos": {
+    "ninguno": "Sin icono",
+    "casa": "Casa",
+    "trabajo": "Trabajo",
+    "estudios": "Estudios",
+    "corazon": "Corazón",
+    "estrella": "Estrella",
+    "deporte": "Deporte",
+    "compras": "Compras",
+    "cafe": "Café",
+    "salud": "Salud",
+    "fiesta": "Fiesta",
+    "musica": "Música",
+    "parque": "Parque"
   },
   "mapa": {
     "titulo": "Mapa de paradas y buses",
-    "ayuda": "Toca una parada o un bus. Si buscas una parada por su nombre, usa el buscador de «Paradas».",
+    "ayuda": "Toca una parada, un bus o un sitio conocido. Si buscas una parada por su nombre, usa el buscador de «Paradas».",
     "cargando": "Cargando el mapa…",
     "sin_calles": "No se han podido cargar las calles. Las paradas sí están en su sitio.",
     "sin_mapa": "No se ha podido abrir el mapa en este dispositivo.",
@@ -92,7 +109,8 @@
     "filtro": "Ver solo una línea",
     "solo": "Ver solo la línea {linea}",
     "posicion": "En directo. Posición estimada, de hace {cuando}.",
-    "sin_buses": "Ahora no se puede ver dónde están los buses."
+    "sin_buses": "Ahora no se puede ver dónde están los buses.",
+    "llegar": "Cómo llegar"
   },
   "parada": {
     "codigo": "Parada {codigo}",
