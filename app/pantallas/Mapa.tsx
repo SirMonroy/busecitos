@@ -167,7 +167,7 @@ export function Mapa({ indice, tapado }: { indice: Indice; tapado: boolean }) {
             const { fondo, letra } = coloresDe(l);
             const apagada = filtro !== null && filtro !== l.id;
             return (
-              <li key={l.id}>
+              <li key={l.id} ref={filtro === l.id ? aLaVista : undefined}>
                 <button
                   type="button"
                   className="mapa-linea pulsa"
@@ -240,6 +240,8 @@ export function Mapa({ indice, tapado }: { indice: Indice; tapado: boolean }) {
 }
 
 const nada = () => {};
+/** La línea elegida desde un bus puede estar fuera de la fila: la trae a la vista. */
+const aLaVista = (li: HTMLLIElement | null) => li?.scrollIntoView({ block: 'nearest', inline: 'center' });
 
 function Boton({ nombre, dibujo, alPulsar }: { nombre: string; dibujo: string; alPulsar: () => void }) {
   return (

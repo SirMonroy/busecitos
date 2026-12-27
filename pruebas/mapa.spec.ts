@@ -130,6 +130,7 @@ test('los buses salen en directo, los viejos se atenúan y los caducados no sale
   await expect(bus('10')).toHaveCount(0);
   const filtro = page.getByRole('list', { name: 'Ver solo una línea' }).getByRole('button', { name: 'Línea 3', exact: true });
   await expect(filtro).toHaveAttribute('aria-pressed', 'true');
+  await expect(filtro).toBeInViewport({ ratio: 1 });
   await filtro.click();
   await expect(bus('10')).toHaveCount(1);
 
