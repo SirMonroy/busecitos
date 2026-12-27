@@ -3,6 +3,7 @@
 .propuesta-titulo {
   position: relative; /* encierra el texto oculto */
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   width: 100%;
   padding: 14px 20px;
@@ -13,31 +14,52 @@
 .propuesta-horas {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: calc(8 * var(--u));
 }
+.propuesta-horas > svg:not(.cifras) { width: calc(20 * var(--u)); }
 .propuesta-duracion {
   margin-left: auto;
-  font-size: 21px;
+  white-space: nowrap;
+  font-size: calc(21 * var(--u));
   font-weight: 600;
   letter-spacing: -.02em;
 }
-.propuesta-resumen {
+.propuesta-tira {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
+  gap: 4px;
+}
+.propuesta-tira > span { min-width: 0; }
+.propuesta-tira .propuesta-bus, .propuesta-tira .propuesta-pie { flex-shrink: 0; }
+.propuesta-bus { display: flex; }
+.propuesta-bus .placa {
+  flex: 1;
+  height: 28px;
+  border-radius: 14px;
 }
 .propuesta-pie {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 1px;
+  height: 28px;
+  border-bottom: 3px dotted var(--tinta);
+  font-size: 16px;
   font-weight: 600;
 }
+.propuesta-resumen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+.propuesta-resumen:empty { display: none; }
 .propuesta-motivos {
-  margin-left: auto;
   color: var(--suave);
   font-size: 16px;
 }
+.propuesta-compartir { padding: 0 20px 20px 84px; }
 
 /* El bloque del bus: trazo discontinuo si es el horario, del color de la línea si va en directo */
 .pasos {

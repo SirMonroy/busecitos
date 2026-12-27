@@ -149,7 +149,17 @@
     "paradas": "{n} paradas",
     "segun_horario": "Segundo o horario, {hora}",
     "peligra": "O transbordo vai moi xusto: pode que perdas este bus.",
-    "aproximado": "O que se tarda andando é aproximado: non conta as costas."
+    "aproximado": "O que se tarda andando é aproximado: non conta as costas.",
+    "reciente": "Recente",
+    "borrar_recientes": "Borrar os recentes",
+    "sal_en": "Sae en {n} min",
+    "sal_ya": "Sae xa",
+    "mas_pronto": "Antes",
+    "mas_tarde": "Máis tarde",
+    "compartir": "Compartir a viaxe",
+    "copiado": "Copiado",
+    "comparto": "Vou a {lugar} en bus. Saio ás {sale} e chego sobre as {llega}.",
+    "comparto_bus": "{sale} Liña {linea}: {sube} → {baja} ({llega})"
   },
   "mas": {
     "titulo": "Máis",

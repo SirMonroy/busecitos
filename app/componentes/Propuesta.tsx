@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { horaCorta } from '../../core/fechas.ts';
 import { horaEnDirecto, transbordoPeligra, type Opcion, type Peticion, type TramoBus } from '../../core/planificador.ts';
 import { coloresDe } from '../dibujo/colores.ts';
@@ -23,6 +23,13 @@ function duracion({ sale, llega }: Opcion, t: Traductor): string {
   return total < 60 ? t('ir.duracion_min', { m: total }) : t('ir.duracion_h', { h: Math.floor(total / 60), m: total % 60 });
 }
 
+/** "Sal en 5 min", con la hora del horario. Nada si falta mucho o si ya se ha salido. */
+function cuentaAtras(sale: number, ahora: number, t: Traductor): string {
+  const falta = Math.floor(sale / 60) - Math.floor(ahora / 60);
+  if (falta < 0 || falta > 60) return '';
+  return falta === 0 ? t('ir.sal_ya') : t('ir.sal_en', { n: falta });
+}
+
 interface PropiedadesPropuesta {
   opcion: Opcion;
   modo: Peticion['modo'];
@@ -41,13 +48,14 @@ export function Propuesta({ opcion, modo, abierta, destino, ahora, alAbrir }: Pr
   const dia = diaDe(opcion.sale, ahora, t);
   const enBus = opcion.tramos.some((x) => x.tipo === 'bus');
   const motivos = enBus ? opcion.motivos.map((m) => t(m === 'antes' && modo === 'llegar' ? 'ir.sale_despues' : `ir.${m}`)) : [t('ir.a_pie')];
+  const falta = cuentaAtras(opcion.sale, ahora, t);
   const como = opcion.tramos.map((x) => (x.tipo === 'bus' ? t('comun.linea', { linea: x.linea.nombre }) : t('ir.leer_andar', { n: minutos(x.llega - x.sale) }))).join(', ');
   return (
     <li className="propuesta">
       <button type="button" className="propuesta-titulo" aria-expanded={abierta} onClick={alAbrir}>
         <span className="oculto">
           {dia && `${dia}. `}
-          {t('ir.leer', { sale, llega, duracion: dura, como })}. {motivos.join(', ')}
+          {t('ir.leer', { sale, llega, duracion: dura, como })}. {[falta, ...motivos].filter(Boolean).join(', ')}
         </span>
         <span className="propuesta-horas" aria-hidden="true">
           <Cifras texto={sale} alto={34} />
@@ -57,10 +65,23 @@ export function Propuesta({ opcion, modo, abierta, destino, ahora, alAbrir }: Pr
           <Cifras texto={llega} alto={34} />
           <span className="propuesta-duracion">{dura}</span>
         </span>
+        {/* Cada parte ocupa lo que dura; los huecos son esperas */}
+        <span className="propuesta-tira" aria-hidden="true">
+          {opcion.tramos.map((x, i) => {
+            const dura = x.llega - x.sale;
+            const espera = x.sale - (opcion.tramos[i - 1]?.llega ?? x.sale);
+            return (
+              <Fragment key={i}>
+                {espera > 0 && <span style={{ flexGrow: espera }} />}
+                <span className={x.tipo === 'bus' ? 'propuesta-bus' : 'propuesta-pie'} style={{ flexGrow: dura }}>
+                  {x.tipo === 'bus' ? <Placa linea={x.linea} /> : <>{Andante}{minutos(dura)}</>}
+                </span>
+              </Fragment>
+            );
+          })}
+        </span>
         <span className="propuesta-resumen" aria-hidden="true">
-          {opcion.tramos.map((x, i) =>
-            x.tipo === 'bus' ? <Placa key={i} linea={x.linea} /> : <span key={i} className="propuesta-pie">{Andante}{minutos(x.llega - x.sale)}</span>,
-          )}
+          {falta && <strong>{falta}</strong>}
           <span className="propuesta-motivos">{[dia, ...motivos].filter(Boolean).join(' · ')}</span>
         </span>
       </button>
@@ -84,6 +105,7 @@ export function Propuesta({ opcion, modo, abierta, destino, ahora, alAbrir }: Pr
           <Final opcion={opcion} destino={destino} ahora={ahora} />
         </ol>
       )}
+      {abierta && enBus && <Compartir opcion={opcion} destino={destino} />}
     </li>
   );
 }
@@ -94,6 +116,34 @@ const Andante = (
     <path d="M12.5 9 L11 14.5 L14.5 17 L15.5 21.5 M11 14.5 L8 21.5 M12.5 9 L8.5 11 L7.5 14 M12.5 9 L15 12 L18 12.5" />
   </svg>
 );
+
+function Compartir({ opcion, destino }: { opcion: Opcion; destino: string }) {
+  const t = usarTextos();
+  const [copiado, ponerCopiado] = useState(false);
+  const compartir = async () => {
+    const text = [
+      t('ir.comparto', { lugar: destino, sale: horaCorta(opcion.sale), llega: horaCorta(opcion.llega) }),
+      ...opcion.tramos.flatMap((x) =>
+        x.tipo === 'bus' ? [t('ir.comparto_bus', { sale: horaCorta(x.sale), linea: x.linea.nombre, sube: x.sube[1], baja: x.baja[1], llega: horaCorta(x.llega) })] : [],
+      ),
+    ].join('\n');
+    try {
+      if (navigator.share) return await navigator.share({ text });
+      await navigator.clipboard.writeText(text);
+      ponerCopiado(true);
+    } catch {
+      // Se ha cerrado el menú de compartir, o el navegador no deja copiar.
+    }
+  };
+  return (
+    <div className="propuesta-compartir">
+      <button type="button" className="pildora pulsa" onClick={() => void compartir()}>
+        {t(copiado ? 'ir.copiado' : 'ir.compartir')}
+      </button>
+      <span role="status" className="oculto">{copiado && t('ir.copiado')}</span>
+    </div>
+  );
+}
 
 const distancia = (m: number, t: Traductor) =>
   m < 1000 ? t('ir.metros', { n: Math.max(10, Math.round(m / 10) * 10) }) : t('ir.km', { n: (m / 1000).toFixed(1).replace('.', ',') });

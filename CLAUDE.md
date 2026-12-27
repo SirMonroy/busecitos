@@ -227,6 +227,8 @@ El fondo se lee de `routes.txt`; aquí está para comprobarlo. Si un color ofici
 - Devuelve hasta 3 opciones (llega antes, menos transbordos, menos caminar) y también "ir andando" si compensa.
 - Las rutas se eligen con el horario. La opción abierta sigue sus buses en directo con `/api/llegadas` (los que salen en la próxima hora) y avisa si un transbordo peligra. Elegir ya con los retrasos queda pendiente: hace falta `/api/retrasos`.
 - El plan no cambia solo mientras se sigue: se recalcula al cambiar algo o al pulsar "Actualizar".
+- Cada opción dice en cuánto hay que salir y dibuja lo que dura cada parte. "Antes" y "Más tarde" buscan otros buses, y el viaje se puede compartir como texto.
+- Los 5 últimos sitios elegidos se guardan solo en el móvil y se pueden borrar.
 - Origen y destino: ubicación, parada, sitio de `data/sitios.json` o calle. Los sitios usan la posición de la parada que lleva su nombre; el Obradoiro, que no tiene, sus coordenadas. Falta elegir un punto en el mapa.
 - Calles: **CartoCiudad** (oficial, gratis, sin cuenta, CC BY 4.0, hay que citarlo; no publica límites de uso). Con "calle del Franco" no encuentra "RUA FRANCO (DO)" y le faltan números: por eso `intentosDeCalle` quita el tipo de vía y, si no hay nada, el número. Aprobado el 27-12-2026. Solo se le pregunta al pulsar "Buscar la calle", nunca mientras se escribe.
 

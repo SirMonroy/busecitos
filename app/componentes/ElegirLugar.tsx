@@ -7,6 +7,7 @@ import type { Parada } from '../../core/tipos.ts';
 import datosSitios from '../../data/sitios.json';
 import { idioma } from '../estado/ajustes.ts';
 import { favoritas, usarNombres } from '../estado/favoritas.ts';
+import { recientes, recordar } from '../estado/recientes.ts';
 import { volverA, type Extremo } from '../estado/ruta.ts';
 import { pedirUbicacion, usarUbicacion } from '../estado/ubicacion.ts';
 import { dondeEstoy, ponerLugar } from '../estado/viaje.ts';
@@ -32,6 +33,7 @@ export function ElegirLugar({ extremo, indice }: { extremo: Extremo; indice: Ind
   const guardadas = favoritas.usar();
   const nombres = usarNombres();
   const ubicacion = usarUbicacion();
+  const ultimos = recientes.usar();
   const [texto, ponerTexto] = useState('');
   const [busqueda, ponerBusqueda] = useState<Busqueda>({ estado: 'nada' });
   const { horario } = indice;
@@ -39,6 +41,7 @@ export function ElegirLugar({ extremo, indice }: { extremo: Extremo; indice: Ind
 
   const elegir = (nombre: string, punto: Punto) => {
     ponerLugar(extremo, { tipo: 'sitio', nombre, punto });
+    recordar({ nombre, punto });
     volverA('#/ir');
   };
   const elegirParada = (p: Parada) => elegir(p[1], { lat: p[2], lon: p[3] });
@@ -65,7 +68,8 @@ export function ElegirLugar({ extremo, indice }: { extremo: Extremo; indice: Ind
 
   const sitios = buscarSitios(SITIOS, texto).flatMap((s) => {
     const punto = puntoDeSitio(s, horario);
-    return punto ? [{ nombre: s[lengua], punto }] : [];
+    // Sin nada escrito, los recientes ya están arriba.
+    return punto && (escrito || !ultimos.some((r) => r.nombre === s[lengua])) ? [{ nombre: s[lengua], punto }] : [];
   });
   const paradas = escrito
     ? buscarParadas(horario, texto, MAXIMO)
@@ -117,9 +121,11 @@ export function ElegirLugar({ extremo, indice }: { extremo: Extremo; indice: Ind
             {t('ir.ubicacion')}
           </Fila>
         )}
+        {!escrito && ultimos.map((r) => <Fila key={`reciente ${r.nombre}`} nota={t('ir.reciente')} alElegir={() => elegir(r.nombre, r.punto)}>{r.nombre}</Fila>)}
         {!escrito &&
           paradas.map((p) => {
             const propio = nombres[p[0]]?.trim();
+            if (ultimos.some((r) => r.nombre === (propio || p[1]))) return null;
             return (
               <Fila key={p[0]} nota={propio ? p[1] : t('ir.favorita')} alElegir={() => elegir(propio || p[1], { lat: p[2], lon: p[3] })}>
                 {propio || p[1]}
@@ -129,6 +135,13 @@ export function ElegirLugar({ extremo, indice }: { extremo: Extremo; indice: Ind
         {sitios.map((s) => <Fila key={s.nombre} nota="" alElegir={() => elegir(s.nombre, s.punto)}>{s.nombre}</Fila>)}
         {escrito && paradas.map((p) => <Fila key={p[0]} nota={t('ir.parada', { codigo: p[0] })} alElegir={() => elegirParada(p)}>{p[1]}</Fila>)}
       </ul>
+      {!escrito && ultimos.length > 0 && (
+        <div className="ir-pie">
+          <button type="button" className="pildora pulsa" onClick={() => recientes.poner([])}>
+            {t('ir.borrar_recientes')}
+          </button>
+        </div>
+      )}
       {escrito.length >= 3 && busqueda.estado === 'nada' && (
         <div className="ir-pie">
           <button type="button" className="pildora pulsa" onClick={() => void buscarCalle()}>
