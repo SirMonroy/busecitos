@@ -5,7 +5,11 @@ import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig({
   root: 'app',
   worker: { format: 'es' }, // el del mapa (MapLibre)
-  build: { outDir: '../dist', emptyOutDir: true },
+  build: {
+    outDir: '../dist',
+    emptyOutDir: true,
+    rolldownOptions: { input: ['app/index.html', 'app/privacidad.html', 'app/ayuda.html'] },
+  },
   plugins: [
     react(),
     VitePWA({

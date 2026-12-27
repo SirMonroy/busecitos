@@ -220,7 +220,10 @@
     "lineas": "Líneas y horarios",
     "beta": "Beta",
     "beta_nota": "Versión beta: aún la estamos probando y puede fallar. Ante la duda, mira el poste.",
-    "privacidad": "Si sigues un viaje con avisos, nuestro servidor guarda tus buses y paradas hasta que termina, y después los borra.",
+    "privacidad": "Tu ubicación y tus favoritas no salen de tu móvil. Si sigues un viaje con avisos, nuestro servidor guarda sus buses y paradas hasta que termina, y después los borra.",
+    "ver_privacidad": "Qué hacemos con tus datos",
+    "ayuda": "Ayuda",
+    "ver_ayuda": "Dudas frecuentes y contacto",
     "iphone_antes": "Instálala antes de guardar favoritas: las que guardes en Safari no pasan a la app."
   },
   "linea": {

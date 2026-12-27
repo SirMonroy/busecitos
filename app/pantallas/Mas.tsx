@@ -78,12 +78,21 @@ export function Mas({ indice }: { indice: Indice }) {
       <Opciones nombre="idioma" titulo={t('mas.idioma')} opciones={IDIOMAS.map(([id, texto]) => [id, t(texto), id])} valor={lengua} elegir={idioma.poner} />
       <Opciones nombre="tema" titulo={t('mas.tema')} opciones={TEMAS.map(([id, texto]) => [id, t(texto)])} valor={aspecto} elegir={tema.poner} />
       <section>
+        <h2>{t('mas.ayuda')}</h2>
+        <p>
+          <a href="/ayuda.html">{t('mas.ver_ayuda')}</a>
+        </p>
+      </section>
+      <section>
         <h2>{t('mas.acerca')}</h2>
         <p>{t('mas.horario', { version: dia(version), desde: dia(desde), hasta: dia(hasta) })}</p>
         <p>{conEnlaces(t('mas.atribucion'))}</p>
         <p>{conEnlaces(t('mas.mapa'))}</p>
         <p>{conEnlaces(t('mas.direcciones'))}</p>
         <p>{t('mas.privacidad')}</p>
+        <p>
+          <a href="/privacidad.html">{t('mas.ver_privacidad')}</a>
+        </p>
         <p>{conEnlaces(t('mas.codigo'))}</p>
         <p>{conEnlaces(t('mas.letras'))}</p>
       </section>
