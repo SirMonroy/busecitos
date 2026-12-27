@@ -110,3 +110,6 @@
   line-height: 1.15;
 }
 .paso-estado { display: block; }
+@media (max-width: 310px) {
+  .propuesta-horas { flex-wrap: wrap; }
+}

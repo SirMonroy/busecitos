@@ -122,3 +122,9 @@
   padding: 24px 20px 0;
 }
 .viaje-pie { padding: 24px 20px 0; }
+@media (max-width: 330px) {
+  .viaje-ahora {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

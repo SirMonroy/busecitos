@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import type { Indice } from '../../core/horario.ts';
 import { paradasCercanas } from '../../core/paradas.ts';
 import { Buscador, Recientes, Resultados } from '../componentes/Buscador.tsx';
+import { Leyenda, lineaDeMuestra } from '../componentes/Leyenda.tsx';
 import { ListaParadas } from '../componentes/ListaParadas.tsx';
 import { favoritas, usarNombres } from '../estado/favoritas.ts';
 import { usarInstalacion } from '../estado/instalar.ts';
@@ -11,6 +12,7 @@ import { usarTextos } from '../i18n/index.ts';
 import './Inicio.css';
 
 const CERCANAS = 5;
+const FAVORITAS = 3; // las que se enseñan aquí si no se sabe dónde está; todas, en su pestaña
 
 /** Buscador y paradas cercanas. */
 export function Inicio({ indice }: { indice: Indice }) {
@@ -48,6 +50,13 @@ function Cercanas({ indice }: { indice: Indice }) {
     nota: t('inicio.a_metros', { n: Math.round(distancia) }),
   }));
 
+  // Sin ubicación, lo que más se acerca a "tus paradas" son las favoritas.
+  const apagada = ubicacion.estado === 'apagada' || ubicacion.estado === 'denegada' || ubicacion.estado === 'sin-senal';
+  const suyas = !apagada ? [] : guardadas.flatMap((id) => {
+    const parada = horario.paradas.find((p) => p[0] === id);
+    return parada ? [{ parada, propio: nombres[id], nota: '' }] : [];
+  });
+
   const lugar =
     ubicacion.estado === 'denegada' ? t('inicio.denegada')
     : ubicacion.estado === 'sin-senal' ? t('inicio.sin_senal')
@@ -57,19 +66,31 @@ function Cercanas({ indice }: { indice: Indice }) {
 
   return (
     <>
-      <ListaParadas filas={lista} indice={indice} />
-      {!lista.length && !hayRecientes && ubicacion.estado !== 'buscando' && (
+      {suyas.length > 0 && (
+        <div className="inicio-favoritas">
+          <h2>{t('inicio.tus_favoritas')}</h2>
+          {suyas.length > FAVORITAS && <a href="#/favoritas">{t('inicio.ver_todas')}</a>}
+        </div>
+      )}
+      <ListaParadas filas={suyas.length ? suyas.slice(0, FAVORITAS) : lista} indice={indice} />
+      {!lista.length && !suyas.length && !hayRecientes && ubicacion.estado !== 'buscando' && (
         <div className="inicio-vacio">
           <h2>{t('inicio.vacio_titulo')}</h2>
           <p>{t('inicio.vacio')}</p>
+          <Leyenda linea={lineaDeMuestra(horario)} />
         </div>
       )}
       <p role="status" className={lugar ? 'inicio-linea' : 'oculto'}>{lugar}</p>
       <div className="inicio-pie">
         {ubicacion.estado !== 'lista' && ubicacion.estado !== 'buscando' && (
-          <button type="button" className={lista.length ? 'pildora pulsa' : 'pildora pildora-llena pulsa'} onClick={pedirUbicacion}>
+          <button type="button" className={suyas.length ? 'pildora pulsa' : 'pildora pildora-llena pulsa'} onClick={pedirUbicacion}>
             {t('inicio.cercanas')}
           </button>
+        )}
+        {!lista.length && !suyas.length && !hayRecientes && ubicacion.estado !== 'buscando' && (
+          <a className="pildora pulsa" href="#/ir">
+            {t('ir.buscar_hasta')}
+          </a>
         )}
       </div>
       <Recientes indice={indice} />

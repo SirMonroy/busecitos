@@ -3,7 +3,7 @@
 import { horaCorta } from './fechas.ts';
 import type { Indice } from './horario.ts';
 import type { Llegada } from './llegadas.ts';
-import { horaEnDirecto, transbordoPeligra, type Opcion } from './planificador.ts';
+import { ANTELACION, horaEnDirecto, transbordoPeligra, type Opcion } from './planificador.ts';
 import { recorridoDe } from './recorrido.ts';
 
 export interface BusSeguido {
@@ -120,6 +120,16 @@ export function momentos(viaje: ViajeSeguido, retrasos: Retrasos, ahora: number)
   }
   if (s.fuente === 'sin-directo') lista.push('pista');
   return lista;
+}
+
+/** Minutos para salir de casa, con la misma cuenta que "Ir a"; 0 es "sal ya". null si no hay que ir a ningún sitio o ya se debería estar en camino. */
+export function saleEn({ buses }: ViajeSeguido, s: Situacion, ahora: number): number | null {
+  const { andar } = buses[s.bus]!;
+  if (s.fase !== 'esperar' || s.bus > 0 || andar <= 0) return null;
+  const salir = s.hora - andar - ANTELACION;
+  if (ahora > salir + 60) return null;
+  if (s.hora - andar - MARGEN_SALIR <= ahora) return 0; // cuando suena el aviso
+  return Math.max(1, Math.floor(salir / 60) - Math.floor(ahora / 60));
 }
 
 /** Cuándo volver a mirar: cada 30 s, o antes si justo entonces cambia algo. Con mucho tiempo por delante, se duerme. */

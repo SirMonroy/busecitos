@@ -31,3 +31,11 @@ export function salidasDeLinea(horario: Horario, idLinea: string, fecha: string)
       salidas: [...horas].sort((a, b) => a - b),
     }));
 }
+
+/** Cada cuántos minutos sale, solo si es siempre igual: "cada 30 min" tiene que ser verdad todo el día. */
+export function frecuenciaDe(salidas: number[]): number | null {
+  if (salidas.length < 4) return null;
+  const saltos = new Set(salidas.slice(1).map((s, i) => s - salidas[i]!));
+  const [salto] = saltos;
+  return saltos.size === 1 && salto! % 60 === 0 ? salto! / 60 : null;
+}

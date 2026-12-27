@@ -60,7 +60,9 @@
     "instalar": "Instala Busecitos no teu móbil",
     "recientes": "Últimas buscas",
     "borrar_corto": "Borrar",
-    "borrar_recientes": "Borrar as últimas buscas"
+    "borrar_recientes": "Borrar as últimas buscas",
+    "tus_favoritas": "As túas favoritas",
+    "ver_todas": "Ver todas"
   },
   "favoritas": {
     "titulo": "Favoritas",
@@ -218,7 +220,8 @@
     "lineas": "Liñas e horarios",
     "beta": "Beta",
     "beta_nota": "Versión beta: aínda a estamos probando e pode fallar. Se dubidas, mira o poste.",
-    "privacidad": "Se segues unha viaxe con avisos, o noso servidor garda os teus buses e paradas ata que remata, e despois bórraos."
+    "privacidad": "Se segues unha viaxe con avisos, o noso servidor garda os teus buses e paradas ata que remata, e despois bórraos.",
+    "iphone_antes": "Instálaa antes de gardar favoritas: as que gardes en Safari non pasan á app."
   },
   "linea": {
     "dia": "Día",
@@ -227,7 +230,10 @@
     "ver_paradas": "Ver as súas {n} paradas",
     "no_circula": "Esta liña non circula ese día.",
     "previstas": "Horas de saída desde a primeira parada, segundo o horario.",
-    "no_existe": "Non existe esa liña"
+    "no_existe": "Non existe esa liña",
+    "de_a": "De {primera} a {ultima}.",
+    "cada": "Cada {n} min.",
+    "proxima": "Próxima saída:"
   },
   "viaje": {
     "seguir": "Seguir esta viaxe",

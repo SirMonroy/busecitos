@@ -23,6 +23,11 @@ export function IrA({ indice, editar }: { indice: Indice; editar: Extremo | null
 function usarSitioActual() {
   const ubicacion = usarUbicacion();
   const { desde, hasta } = usarViaje();
+  // Tras recargar, "Mi ubicación" se había elegido ya: se busca otra vez sin que haya que volver a tocarla.
+  const falta = [desde, hasta].some((l) => l?.tipo === 'ubicacion' && !l.punto);
+  useEffect(() => {
+    if (falta && ubicacion.estado === 'apagada') pedirUbicacion();
+  }, [falta, ubicacion.estado]);
   useEffect(() => {
     if (ubicacion.estado !== 'lista') return;
     const aqui: Lugar = { tipo: 'ubicacion', punto: { lat: ubicacion.lat, lon: ubicacion.lon }, vieja: null };

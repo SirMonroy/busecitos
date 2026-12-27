@@ -11,6 +11,7 @@ import './cartel.css';
 
 export interface PropiedadesCartel {
   nombre: string; // de la parada
+  nota?: string; // la distancia, en inicio
   bus: Proximo;
   ahora: number;
   directo: Directo['estado'];
@@ -21,7 +22,7 @@ const FUERZA = 3.7; // cuánto ondulan las cifras en reposo
 const FASE = 0.6;
 
 /** Cartel grande de un bus. Al cambiar de bus, el nuevo sube como una ola por encima del anterior. */
-export function Cartel({ nombre, bus, ahora, directo, modo }: PropiedadesCartel) {
+export function Cartel({ nombre, nota, bus, ahora, directo, modo }: PropiedadesCartel) {
   // Casi siempre hay una capa. Mientras sube la ola hay dos, o más si se elige otro bus a medias.
   const [capas, setCapas] = useState([{ id: 0, bus }]);
   const ultima = capas.at(-1)!;
@@ -32,13 +33,18 @@ export function Cartel({ nombre, bus, ahora, directo, modo }: PropiedadesCartel)
 
   const Nombre = modo === 'parada' ? 'h1' : 'span';
   return (
-    <div className={`cartel cartel-${modo}`}>
+    <div className={`cartel cartel-${modo}${nota ? ' cartel-con-nota' : ''}`}>
       <Nombre
         className={`cartel-nombre cartel-tinte ${enDosLineas(nombre) ? 'cartel-nombre-largo' : nombre.length > 25 ? 'cartel-nombre-medio' : ''}`}
         style={{ color: tintaDe(bus) }}
       >
         {nombre}
       </Nombre>
+      {nota && (
+        <span className="cartel-nota cartel-tinte" style={{ color: tintaDe(bus) }}>
+          {nota}
+        </span>
+      )}
       {capas.map((c) => (
         <Capa key={c.id} id={c.id} bus={c.bus} ahora={ahora} directo={directo} tapada={c.id !== ultima.id} alTapar={quitarTapadas} />
       ))}

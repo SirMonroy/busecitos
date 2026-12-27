@@ -51,3 +51,10 @@
     color: HighlightText;
   }
 }
+@media (max-width: 310px) {
+  .opciones-fila {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .opciones-fila label + label { margin-left: 0; }
+}
