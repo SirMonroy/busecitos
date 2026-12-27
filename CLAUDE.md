@@ -114,7 +114,7 @@ Móvil (PWA)
 | Interfaz | React, TypeScript estricto, Vite, `vite-plugin-pwa` |
 | Mapa | MapLibre GL con teselas de OpenFreeMap (confirma sus condiciones) |
 | Servidor | Cloudflare Workers y Durable Objects con SQLite |
-| Datos en el móvil | IndexedDB |
+| Datos en el móvil | IndexedDB para el horario; `localStorage` para favoritas, idioma y tema |
 | Textos | `es.json` y `gl.json`, ningún texto suelto en los componentes |
 | Pruebas | Vitest y Playwright |
 
@@ -243,15 +243,21 @@ Dos tipos: **"Tu bus llega"** (faltan X min) y **"Sal ya"** (tiempo de llegada m
 
 ```
 config.ts   todas las direcciones externas
-app/        PWA (pantallas, componentes, i18n)
+app/        PWA (pantallas, componentes, estado, dibujo, i18n)
 core/       lógica pura: horarios, fechas, planificador
 worker/     proxy, avisos, push
 data/       conversor GTFS -> JSON, overrides.json, sitios.json
 fixtures/   GTFS y respuestas guardadas para las pruebas
+pruebas/    pruebas de pantalla (Playwright)
+docs/       diseño aprobado y reparto de la fase en curso
 .github/    pruebas y actualización nocturna
 ```
 
 `core/` no depende del navegador ni de Cloudflare, para poder probarlo entero.
+
+**Órdenes:** `npm run tipos`, `npm test` (lógica), `npm run pantallas` (navegador), `npm run dev` (app y Worker en `localhost:8787`). Todo lo que llega a `main` se publica solo.
+
+**En marcha:** la fase 1, en la rama `fase-1` y repartida entre varios agentes. El reparto está en `docs/fase-1.md` de esa rama.
 
 ## Fases
 
