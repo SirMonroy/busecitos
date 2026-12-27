@@ -45,6 +45,14 @@ jobs:
       - name: Publicar en Cloudflare
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: npm run desplegar
+      # La clave con la que se firman las notificaciones. Se crea una sola vez y nadie la ve: pasa directamente a
+      # Cloudflare. Si no se puede leer la lista de secretos, falla antes de crear otra.
+      - name: Crear la clave de las notificaciones, si falta
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        shell: bash
+        run: |
+          secretos=$(npx wrangler secret list --format json)
+          if ! grep -q '"VAPID"' <<< "$secretos"; then node worker/clave.ts | npx wrangler secret put VAPID; fi
       - name: Falta conectar Cloudflare
         if: env.CLOUDFLARE_API_TOKEN == ''
         run: echo "::warning::No se ha publicado. Faltan los secretos CLOUDFLARE_API_TOKEN y CLOUDFLARE_ACCOUNT_ID."

@@ -30,5 +30,8 @@ export const MAPA = {
   letras: `${TESELAS}/fonts/{fontstack}/{range}.pbf`,
 } as const;
 
+// Servidores de notificaciones de cada navegador. La dirección la da el móvil: el nuestro solo escribe a estos.
+export const AVISADORES = [/^fcm\.googleapis\.com$/, /\.push\.apple\.com$/, /\.push\.services\.mozilla\.com$/, /\.notify\.windows\.com$/];
+
 // Nos identifica ante los servidores de la comunidad y les da un contacto.
 export const USER_AGENT = `Busecitos/0.1 (+${ENLACES.codigo})`;

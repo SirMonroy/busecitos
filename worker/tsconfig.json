@@ -1,5 +1,6 @@
 {
   "extends": "../tsconfig.base.json",
   "compilerOptions": { "lib": ["ES2022"], "types": ["@cloudflare/workers-types"] },
-  "include": ["*.ts", "../config.ts"]
+  "include": ["*.ts", "../config.ts"],
+  "exclude": ["clave.ts"]
 }

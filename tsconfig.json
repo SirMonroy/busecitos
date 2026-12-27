@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": { "lib": ["ES2024", "DOM"], "types": ["node"] },
-  "include": ["*.ts", "core", "data", "pruebas", "app/**/*.test.ts"]
+  "include": ["*.ts", "core", "data", "pruebas", "app/**/*.test.ts", "worker/clave.ts"]
 }
