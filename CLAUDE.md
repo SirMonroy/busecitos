@@ -77,7 +77,7 @@ Compactado son **76 trayectos y 75 perfiles de tiempo: unos 30 KB comprimidos** 
 - La fuente da minutos enteros y el GTFS suma 30 s a partir de la segunda parada: al mostrar la hora, trunca, no redondees.
 - Calcula en `Europe/Madrid`, aunque el móvil esté en otra zona, y ten en cuenta los cambios de hora.
 - Hay nombres cortados en origen, también en la web oficial: líneas 2 ("Hórreo ( Estación"), 10 ("Puerto de"), 5A ("Pardac"), C5 y C6 ("C. Norte -") y la parada `000638` ("st. Aerop"). Los de 2, 10 y 5A se completan con los destinos y paradas del propio GTFS; el final de C5 y C6 no se conoce. Corrígelos en un `overrides.json`, no en el código.
-- Los colores de línea vienen en `routes.txt`. En las circulares, `route_text_color` funciona bien. En las líneas 3, 5, 5A, 7 y 9 no: es blanco sobre un color claro (contraste de 2,3 a 3,4; el mínimo es 4,5). Ahí usa texto negro.
+- Los colores de línea vienen en `routes.txt`. En las circulares, `route_text_color` funciona bien. En las líneas 3, 5, 5A, 7 y 9 no: es blanco sobre un color claro (contraste de 2,3 a 3,4; el mínimo es 4,5). Ahí usa texto negro. La 1 (4,29) y la 1A (4,499) tampoco llegan con blanco: con negro puro dan 4,90 y 4,67.
 - La fuente no identifica cada viaje; el feed lo deduce y a veces falla. Una llegada puede cambiar de `trip_id` o desaparecer.
 - Las predicciones de 2 a 5 min salen hasta 1 min adelantadas a propósito. No añadas otro margen encima.
 - Tarifas incluidas: billete 1,00 €, escolar 0,55 €, bono ordinario 0,36 €, juvenil 0,20 €, infantil gratis. La línea 2 (aeropuerto) tiene tarifa propia que **no está publicada**: muestra "consulta la tarifa".
