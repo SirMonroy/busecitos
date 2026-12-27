@@ -53,7 +53,18 @@
     "instalar": "Instala Busecitos no teu móbil"
   },
   "parada": {
-    "codigo": "Parada {codigo}"
+    "codigo": "Parada {codigo}",
+    "volver": "Volver",
+    "favorita": "Favorita",
+    "siguientes": "Seguintes buses",
+    "bus": "Liña {linea}, {destino}, {cuando}",
+    "elegir": "Ver liña {linea}, {destino}, {cuando}",
+    "dia_previsto": "{dia}, previsto",
+    "dia_sin_directo": "{dia}, sen directo",
+    "dia_sin_conexion": "{dia}, sen conexión",
+    "horario_guardado": "Horario gardado, del {fecha}.",
+    "no_existe": "Non existe a parada {codigo}",
+    "ver_paradas": "Ver as paradas"
   },
   "mas": {
     "titulo": "Máis",

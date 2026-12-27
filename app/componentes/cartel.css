@@ -1,0 +1,174 @@
+/* Medidas del diseño, en una caja de 390 x 490. "--arriba" es el hueco de la barra de estado del móvil. */
+.cartel {
+  --arriba: 0px;
+  position: relative;
+  display: block;
+  width: var(--ancho);
+  height: calc(300 * var(--u));
+  overflow: hidden;
+  text-align: left;
+}
+.cartel-parada {
+  --arriba: env(safe-area-inset-top, 0px);
+  height: calc(490 * var(--u) + var(--arriba));
+}
+
+.capa {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--campo);
+  color: var(--letra);
+}
+.capa-prevista {
+  --campo: var(--papel);
+  --letra: var(--tinta);
+}
+
+.cartel-escena, .cartel-etiquetas, .cartel-destino, .cartel-numero, .cartel-nombre { position: absolute; }
+.cartel-escena {
+  left: 0;
+  top: var(--arriba);
+}
+.cartel-escena svg {
+  display: block;
+  width: var(--ancho);
+  height: calc(490 * var(--u));
+  overflow: visible;
+}
+
+.cartel-nombre {
+  z-index: 1;
+  left: calc(60 * var(--u));
+  top: calc(13 * var(--u) + var(--arriba));
+  max-width: calc(272 * var(--u));
+  overflow: hidden;
+  font: 600 calc(23 * var(--u))/1.1 var(--letra-texto);
+  letter-spacing: -.02em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cartel-nombre-medio, .cartel-nombre-largo { font-size: max(14px, calc(17 * var(--u))); }
+.cartel-nombre-medio { padding-top: calc(4 * var(--u)); }
+.cartel-nombre-largo {
+  max-height: 2.2em;
+  white-space: normal;
+}
+/* Lo escrito encima cambia de color cuando la ola le llega */
+.cartel-tinte { transition: color 140ms ease 210ms; }
+
+.cartel-etiquetas {
+  left: calc(20 * var(--u));
+  top: calc(74 * var(--u) + var(--arriba));
+  display: flex;
+  height: calc(38 * var(--u));
+  font: 600 max(16px, calc(16 * var(--u)))/1 var(--letra-texto);
+  transform-origin: 0 0;
+}
+.cartel-linea, .cartel-estado {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(19 * var(--u));
+  white-space: nowrap;
+}
+.cartel-linea {
+  min-width: calc(54 * var(--u));
+  padding: 0 calc(12 * var(--u));
+  background: var(--placa);
+  color: var(--placa-letra);
+  font-size: calc(22 * var(--u));
+  font-weight: 700;
+}
+.cartel-estado {
+  margin-left: -2px;
+  padding: 0 calc(13 * var(--u));
+  border: 2px solid;
+}
+
+.cartel-destino {
+  left: calc(19 * var(--u));
+  top: calc(122 * var(--u) + var(--arriba));
+  max-width: calc(356 * var(--u));
+  overflow: hidden;
+  font-weight: 500;
+  line-height: calc(40 * var(--u));
+  letter-spacing: -.035em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transform-origin: 0 0;
+}
+
+.cartel-numero {
+  left: calc(20 * var(--u));
+  top: calc(172 * var(--u) + var(--arriba));
+  display: flex;
+  align-items: flex-end;
+  height: calc(140 * var(--u));
+  transform-origin: 0 100%;
+}
+.cartel-numero svg {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+.capa-prevista .cartel-numero svg { margin-bottom: calc(8 * var(--u)); }
+.cartel-unidad {
+  margin-left: calc(12 * var(--u));
+  font: 600 max(28px, calc(28 * var(--u)))/.82 var(--letra-texto); /* en inicio va a la mitad: 14 px */
+  letter-spacing: -.02em;
+}
+
+/* Recortado, como en el inicio. El detalle parte de aquí al abrirse y vuelve aquí al cerrarse. */
+.cartel-inicio .cartel-nombre, [data-pose='cartel'] .cartel-nombre { transform: translate(calc(-40 * var(--u)), 0); }
+.cartel-inicio .cartel-nombre-largo, [data-pose='cartel'] .cartel-nombre-largo {
+  max-width: calc(350 * var(--u));
+  white-space: nowrap;
+}
+.cartel-inicio .cartel-etiquetas, [data-pose='cartel'] .cartel-etiquetas { transform: translate(0, calc(-32 * var(--u))) scale(.88); }
+.cartel-inicio .cartel-destino, [data-pose='cartel'] .cartel-destino { transform: translate(0, calc(-44 * var(--u))) scale(.82); }
+.cartel-inicio .cartel-numero, [data-pose='cartel'] .cartel-numero { transform: translate(0, calc(-127 * var(--u))) scale(.5); }
+/* Con dos cifras hay menos sitio: la onda queda justo debajo, y sobre ella no puede ir nada escrito. */
+.cartel-numero-ancho .cartel-unidad {
+  transform-origin: 0 100%;
+  transform: translate(0, calc(-10 * var(--u)));
+}
+.cartel-inicio .cartel-numero-ancho, [data-pose='cartel'] .cartel-numero-ancho { transform: translate(0, calc(-137 * var(--u))) scale(.43); }
+.cartel-inicio .cartel-numero-ancho .cartel-unidad, [data-pose='cartel'] .cartel-numero-ancho .cartel-unidad { transform: translate(0, calc(-38 * var(--u))) scale(1.17); }
+.cartel-inicio .cartel-escena, [data-pose='cartel'] .cartel-escena { transform: translate(0, calc(-190 * var(--u))); }
+
+/* Dibujo */
+.onda { fill: var(--onda); }
+.cinta { fill: #FFFFFF; }
+.cinta-reves { fill: var(--campo); }
+.poste-palo {
+  stroke: var(--cuerpo);
+  stroke-width: 4;
+}
+.poste, .bus-cuerpo { fill: var(--cuerpo); }
+.poste-ojo { fill: var(--campo); }
+.bus-cristal { fill: var(--cristal); }
+.bus-goma { fill: var(--goma); }
+
+/* Solo horario: a trazos y sin color */
+.capa-prevista .cinta, .capa-prevista .bus-cuerpo, .capa-prevista .bus-goma {
+  fill: var(--papel);
+  stroke: var(--tinta);
+}
+.capa-prevista .cinta {
+  stroke-width: 1.6;
+  stroke-dasharray: 6 5;
+}
+.capa-prevista .bus-cuerpo, .capa-prevista .bus-goma { stroke-width: 2.6; }
+.capa-prevista .bus-cuerpo { stroke-dasharray: 8 6; }
+.capa-prevista .bus-cristal {
+  fill: var(--tinta);
+  fill-opacity: .16;
+}
+.capa-prevista .bus-llanta { display: none; }
+.capa-prevista .poste { fill: var(--tinta); }
+.capa-prevista .poste-palo { stroke: var(--tinta); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cartel-tinte { transition: color 220ms ease; }
+}
