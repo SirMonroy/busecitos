@@ -1,0 +1,42 @@
+.inicio-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 14px;
+}
+.inicio-cabecera img {
+  flex: none;
+  display: block;
+}
+.inicio-linea { padding: 4px 20px 14px; }
+.inicio-aviso {
+  padding-top: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.inicio-vacio {
+  display: grid;
+  gap: 12px;
+  padding: 28px 20px 20px;
+}
+.inicio-vacio h2 {
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.inicio-pie {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 5px 20px 0;
+}
+.inicio-instalar {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
