@@ -19,17 +19,16 @@ test('sin favoritas ni ubicación explica qué hacer y no consulta nada', async 
 });
 
 test('las favoritas salen en su orden, la primera en grande, y se abren', async ({ page }) => {
-  await abrir(page, '/', { favoritas: [SENRA, CLINICO] });
+  await abrir(page, '/#/favoritas', { favoritas: [SENRA, CLINICO] });
   await expect(filas(page)).toHaveCount(2);
   await expect(filas(page).first().getByRole('link')).toHaveAccessibleName('Senra nº 14: Línea 10, Puerto de Conxo, 5 minutos, en directo');
   const clinico = filas(page).nth(1).getByRole('link');
-  await expect(clinico).toContainText('Favorita');
   await expect(clinico).toContainText('Línea C2, Vite, 42 minutos, en directo');
   await expect(clinico).toHaveAttribute('href', `#/parada/${CLINICO}`);
   await clinico.click();
   await expect(page).toHaveURL(`/#/parada/${CLINICO}`);
   await page.goBack();
-  await expect(page).toHaveURL(/\/(#\/)?$/);
+  await expect(page).toHaveURL('/#/favoritas');
   await expect(filas(page)).toHaveCount(2);
 });
 
@@ -42,13 +41,12 @@ test('la ubicación no se pide al arrancar, solo al pulsar el botón', async ({ 
     };
   });
   const llamadas = () => page.evaluate(() => (window as unknown as { llamadas: number[] }).llamadas.length);
-  await abrir(page, '/', { favoritas: [CLINICO] });
-  await expect(filas(page)).toHaveCount(1);
+  await abrir(page);
+  await expect(cercanas(page)).toBeVisible();
   expect(await llamadas()).toBe(0);
   await cercanas(page).click();
   await expect(page.getByText('Sin permiso de ubicación.')).toBeVisible();
   expect(await llamadas()).toBe(1);
-  await expect(filas(page)).toHaveCount(1); // lo demás sigue igual
   await buscador(page).fill('senra');
   await expect(filas(page)).toHaveCount(2);
 });
@@ -56,26 +54,24 @@ test('la ubicación no se pide al arrancar, solo al pulsar el botón', async ({ 
 test.describe('con el permiso de ubicación ya dado', () => {
   test.use({ permissions: ['geolocation'], geolocation: JUNTO_A_SENRA });
 
-  test('salen hasta 5 cercanas, sin repetir las favoritas y sin pulsar nada', async ({ page }) => {
-    await abrir(page, '/', { favoritas: [GALICIA] });
-    await expect(filas(page)).toHaveCount(6);
-    await expect(filas(page).first().getByRole('link')).toHaveAccessibleName(/^Praza de Galicia nº 3/);
-    await expect(filas(page).nth(1)).toContainText('Senra nº 14');
-    await expect(filas(page).nth(1)).toContainText('a 3 m');
-    await expect(filas(page).filter({ hasText: 'Praza de Galicia nº 3' })).toHaveCount(1);
+  test('salen 5 cercanas sin pulsar nada, y las favoritas con su nombre', async ({ page }) => {
+    await abrir(page, '/', { favoritas: [GALICIA], nombres: { [GALICIA]: 'Trabajo' } });
+    await expect(filas(page)).toHaveCount(5);
+    await expect(filas(page).first().getByRole('link')).toHaveAccessibleName(/^Senra nº 14/);
+    await expect(filas(page).filter({ hasText: 'Trabajo' })).toContainText(/a \d+ m/);
     await expect(cercanas(page)).toHaveCount(0);
   });
 
-  test('lejos de Santiago lo dice y conserva las favoritas', async ({ page, context }) => {
+  test('lejos de Santiago lo dice', async ({ page, context }) => {
     await context.setGeolocation({ latitude: 42.24, longitude: -8.72 });
-    await abrir(page, '/', { favoritas: [CLINICO] });
+    await abrir(page);
     await expect(page.getByText('No hay paradas a menos de 1 km de donde estás.')).toBeVisible();
-    await expect(filas(page)).toHaveCount(1);
+    await expect(filas(page)).toHaveCount(0);
   });
 });
 
 test('busca sin tildes y por código, y borra', async ({ page }) => {
-  await abrir(page, '/', { favoritas: [CLINICO] });
+  await abrir(page);
   await buscador(page).fill('fontinas ceip');
   await expect(filas(page)).toHaveCount(2);
   await expect(filas(page).first()).toContainText('Rúa das Fontiñas (CEIP Monte dos Postes 1)');
@@ -85,7 +81,7 @@ test('busca sin tildes y por código, y borra', async ({ page }) => {
   await page.getByRole('button', { name: 'Borrar la búsqueda' }).click();
   await expect(buscador(page)).toHaveValue('');
   await expect(buscador(page)).toBeFocused();
-  await expect(filas(page).first().getByRole('link')).toHaveAccessibleName(/^Hospital Clínico/);
+  await expect(filas(page)).toHaveCount(0);
 });
 
 test('una búsqueda sin resultados lo dice', async ({ page }) => {
@@ -97,7 +93,7 @@ test('una búsqueda sin resultados lo dice', async ({ page }) => {
 
 test('con el directo caído lo dice y enseña el horario; al volver, se quita', async ({ page }) => {
   const opciones: Opciones = { favoritas: [SENRA, CLINICO], directo: () => 'caido' };
-  await abrir(page, '/', opciones);
+  await abrir(page, '/#/favoritas', opciones);
   const aviso = page.getByText('Sin datos en directo. Las horas son las del horario.');
   await expect(aviso).toBeVisible();
   await expect(filas(page).nth(1)).toContainText('previsto');
@@ -110,7 +106,7 @@ test('con el directo caído lo dice y enseña el horario; al volver, se quita', 
 
 test('sin conexión lo dice, con la fecha del horario', async ({ page, context }) => {
   const opciones: Opciones = { favoritas: [SENRA, CLINICO] };
-  await abrir(page, '/', opciones);
+  await abrir(page, '/#/favoritas', opciones);
   await expect(filas(page).nth(1)).toContainText('en directo');
   opciones.directo = () => 'caido';
   await context.setOffline(true);
@@ -122,7 +118,7 @@ test('sin conexión lo dice, con la fecha del horario', async ({ page, context }
 test('solo consulta las paradas que se ven', async ({ page }) => {
   const pedidas: string[] = [];
   const ids = [SENRA, CLINICO, GALICIA, '000598', '000409', '000276', '000247', '000197', '000135'];
-  await abrir(page, '/', {
+  await abrir(page, '/#/favoritas', {
     favoritas: ids,
     directo: (id) => {
       pedidas.push(id);
@@ -148,14 +144,14 @@ test('solo consulta las paradas que se ven', async ({ page }) => {
 });
 
 test('sin más buses hoy enseña los de mañana', async ({ page }) => {
-  await abrir(page, '/', { ahora: 1798412100, favoritas: [SENRA, CLINICO] }); // domingo, 23:55
+  await abrir(page, '/#/favoritas', { ahora: 1798412100, favoritas: [SENRA, CLINICO] }); // domingo, 23:55
   await expect(filas(page).nth(1)).toContainText('Mañana');
 });
 
 test('en gallego y a 320 px nada se sale de la pantalla', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  await abrir(page, '/', { favoritas: [SENRA, CLINICO], idioma: 'gl' });
+  await abrir(page, '/#/favoritas', { favoritas: [SENRA, CLINICO], idioma: 'gl' });
   await expect(filas(page).nth(1)).toContainText('Liña 1');
-  await expect(page.getByRole('button', { name: 'Ver paradas próximas' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Cambiar nomes' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });

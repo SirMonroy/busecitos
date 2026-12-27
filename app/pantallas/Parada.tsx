@@ -12,7 +12,7 @@ import { quieto } from '../dibujo/anima.ts';
 import { coloresDe } from '../dibujo/colores.ts';
 import { idioma } from '../estado/ajustes.ts';
 import { usarDirecto } from '../estado/directo.ts';
-import { cambiarFavorita, favoritas } from '../estado/favoritas.ts';
+import { cambiarFavorita, favoritas, usarNombres } from '../estado/favoritas.ts';
 import { usarAhora } from '../estado/reloj.ts';
 import { abrirRecorrido, enlaceParada, medir, origenDeParada, volver, type Origen } from '../estado/ruta.ts';
 import { fechaLarga, usarTextos } from '../i18n/index.ts';
@@ -47,17 +47,18 @@ function Detalle({ stopId, recorrido, indice, abierta, alCerrarse }: Propiedades
   const esFavorita = favoritas.usar().includes(stopId);
   const lineas = useMemo(() => lineasDeParada(indice, stopId), [indice, stopId]);
   const [filtro, setFiltro] = useState<string | null>(null); // id de la única línea que se quiere ver
-  if (!abierta && filtro !== null) setFiltro(null); // el cartel del inicio enseña el primer bus de cualquier línea
   const lista = useMemo(
     () => (filtro === null ? proximos(indice, stopId, ahora, llegadas) : proximos(indice, stopId, ahora, llegadas, 200).filter((b) => b.linea.id === filtro).slice(0, 12)),
     [indice, stopId, ahora, llegadas, filtro],
   );
+  const propio = usarNombres()[stopId]?.trim();
 
   const [elegido, setElegido] = useState<string | null>(null);
   const [vez, setVez] = useState(0);
-  if (!abierta && elegido !== null) {
-    // El cartel del inicio enseña el primer bus: para encajar con él se cambia de golpe, sin ola.
+  if (!abierta && (elegido !== null || filtro !== null)) {
+    // El cartel del inicio enseña el primer bus de cualquier línea: para encajar con él se cambia de golpe, sin ola.
     setElegido(null);
+    setFiltro(null);
     setVez(vez + 1);
   }
   // El bus del recorrido abierto es también el del cartel: al volver sigue ahí.
@@ -95,7 +96,10 @@ function Detalle({ stopId, recorrido, indice, abierta, alCerrarse }: Propiedades
     botonRecorrido.current?.focus({ preventScroll: true });
   };
 
-  const nombre = parada?.[1] ?? t('parada.no_existe', { codigo: stopId });
+  const oficial = parada?.[1] ?? t('parada.no_existe', { codigo: stopId });
+  const nombre = (parada && esFavorita && propio) || oficial;
+  // Con nombre propio, el oficial (el que pone en el poste) se sigue viendo junto al código.
+  const codigo = t('parada.codigo', { codigo: stopId }) + (nombre === oficial ? '' : ` · ${oficial}`);
   return (
     <main ref={pantalla} className="parada" tabIndex={-1} aria-label={nombre} inert={!abierta}>
       <div className="parada-fondo" />
@@ -116,7 +120,7 @@ function Detalle({ stopId, recorrido, indice, abierta, alCerrarse }: Propiedades
             ) : (
               <div className="parada-sin-cartel">
                 <h1>{nombre}</h1>
-                {parada && <p className="parada-codigo-suelto">{t('parada.codigo', { codigo: stopId })}</p>}
+                {parada && <p className="parada-codigo-suelto">{codigo}</p>}
                 {parada ? (
                   <p>{t('comun.sin_buses')}</p>
                 ) : (
@@ -128,7 +132,7 @@ function Detalle({ stopId, recorrido, indice, abierta, alCerrarse }: Propiedades
             )}
             {bus && (
               <p className={enDosLineas(nombre) ? 'parada-codigo parada-codigo-largo parada-mando cartel-tinte' : 'parada-codigo parada-mando cartel-tinte'}>
-                {t('parada.codigo', { codigo: stopId })}
+                {codigo}
               </p>
             )}
             <button type="button" className="parada-volver parada-mando cartel-tinte" aria-label={t('parada.volver')} onClick={volver}>

@@ -4,7 +4,10 @@ import { idioma, tema } from './estado/ajustes.ts';
 import { cargarHorario, usarHorario } from './estado/horario.ts';
 import { usarRuta } from './estado/ruta.ts';
 import { usarTextos } from './i18n/index.ts';
+import { Favoritas } from './pantallas/Favoritas.tsx';
 import { Inicio } from './pantallas/Inicio.tsx';
+import { IrA } from './pantallas/IrA.tsx';
+import { Mapa } from './pantallas/Mapa.tsx';
 import { Mas } from './pantallas/Mas.tsx';
 import { Parada } from './pantallas/Parada.tsx';
 
@@ -38,14 +41,19 @@ export function App() {
     );
   }
 
-  const parada = ruta.pantalla === 'paradas' ? ruta.parada : null;
-  const bus = ruta.pantalla === 'paradas' ? ruta.bus : null;
+  const { pantalla, parada, bus, editar } = ruta;
   return (
     <>
-      {/* El inicio sigue debajo mientras se mira una parada, para volver al mismo sitio de la lista. */}
-      <div inert={parada !== null}>{ruta.pantalla === 'mas' ? <Mas indice={indice} /> : <Inicio indice={indice} />}</div>
+      {/* La pantalla sigue debajo mientras se mira una parada, para volver al mismo sitio. */}
+      <div inert={parada !== null}>
+        {pantalla === 'favoritas' ? <Favoritas indice={indice} />
+        : pantalla === 'mapa' ? <Mapa indice={indice} tapado={parada !== null} />
+        : pantalla === 'ir' ? <IrA indice={indice} editar={editar} />
+        : pantalla === 'mas' ? <Mas indice={indice} />
+        : <Inicio indice={indice} />}
+      </div>
       <Parada stopId={parada} recorrido={bus} indice={indice} />
-      <Navegacion actual={ruta.pantalla} />
+      <Navegacion actual={pantalla} />
     </>
   );
 }

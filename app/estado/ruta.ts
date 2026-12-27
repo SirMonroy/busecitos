@@ -1,7 +1,24 @@
 import { useSyncExternalStore } from 'react';
 
 // Las direcciones van detrás de "#" (/#/parada/000599): funcionan sin conexión y sin configurar el servidor.
-export type Ruta = { pantalla: 'paradas'; parada: string | null; bus: string | null } | { pantalla: 'mas' };
+export type Pantalla = 'paradas' | 'favoritas' | 'mapa' | 'ir' | 'mas';
+/** Los dos campos del planificador. */
+export type Extremo = 'desde' | 'hasta';
+
+/** La parada se abre encima de la pantalla desde la que se ha tocado, y al cerrarla se vuelve a ella. */
+export interface Ruta {
+  pantalla: Pantalla;
+  parada: string | null;
+  bus: string | null; // la clave de un Proximo: con ella se ven todas sus paradas, encima de la parada
+  editar: Extremo | null; // el campo del planificador que se está eligiendo
+}
+
+/** Lo que se apunta en el historial al abrir algo desde la app. */
+interface Paso {
+  desdeLaApp: true; // así "volver" sabe que detrás hay una pantalla nuestra
+  pantalla: Pantalla;
+}
+const paso = () => history.state as Partial<Paso> | null;
 
 /** De dónde sale el cartel al abrir una parada: el sitio de la pantalla que se ha tocado. */
 export interface Origen {
@@ -18,11 +35,13 @@ const suscribir = (f: () => void) => {
   return () => removeEventListener('hashchange', f);
 };
 
-export function leerRuta(hash: string): Ruta {
-  if (hash === '#/mas') return { pantalla: 'mas' };
-  // "bus" es la clave de un Proximo: con ella se ven todas sus paradas.
+const PANTALLAS: Record<string, Pantalla> = { '#/favoritas': 'favoritas', '#/mapa': 'mapa', '#/ir': 'ir', '#/mas': 'mas' };
+
+function leerRuta(hash: string): Ruta {
   const [, parada = null, bus = null] = /^#\/parada\/(\w+)(?:\/bus\/(\w+))?$/.exec(hash) ?? [];
-  return { pantalla: 'paradas', parada, bus };
+  if (parada) return { pantalla: paso()?.pantalla ?? 'paradas', parada, bus, editar: null };
+  const editar = (/^#\/ir\/(desde|hasta)$/.exec(hash)?.[1] as Extremo | undefined) ?? null;
+  return { pantalla: editar ? 'ir' : (PANTALLAS[hash] ?? 'paradas'), parada, bus, editar };
 }
 
 export const usarRuta = (): Ruta => leerRuta(useSyncExternalStore(suscribir, leer));
@@ -42,23 +61,31 @@ export function medir(elemento: Element): DOMRect {
 export function abrirParada(stopId: string, elemento?: Element, tipo: Origen['tipo'] = 'fila'): void {
   const caja = elemento && medir(elemento);
   origen = caja ? { tipo, arriba: caja.top, alto: caja.height } : null;
-  location.hash = enlaceParada(stopId);
-  history.replaceState({ desdeLaApp: true }, ''); // así "volver" sabe que detrás hay una pantalla nuestra
+  avanzar(enlaceParada(stopId));
 }
 
 /** Abre las paradas de un bus, encima de la parada desde la que se mira. */
 export function abrirRecorrido(stopId: string, clave: string): void {
-  location.hash = `${enlaceParada(stopId)}/bus/${clave}`;
-  history.replaceState({ desdeLaApp: true }, '');
+  avanzar(`${enlaceParada(stopId)}/bus/${clave}`);
+}
+
+/** Va a otra dirección recordando qué pantalla hay debajo, para que "volver" lo sepa. */
+export function avanzar(enlace: string): void {
+  const { pantalla } = leerRuta(location.hash);
+  location.hash = enlace;
+  history.replaceState({ desdeLaApp: true, pantalla } satisfies Paso, '');
 }
 
 export const origenDeParada = () => origen;
 
+/** Cierra lo que esté encima: del recorrido a su parada, y de la parada a la pantalla de debajo. */
 export function volver(): void {
-  if ((history.state as { desdeLaApp?: boolean } | null)?.desdeLaApp) history.back();
-  else {
-    // Se entró directamente por un enlace: del recorrido a su parada, y de la parada al inicio.
-    const ruta = leerRuta(location.hash);
-    location.replace(ruta.pantalla === 'paradas' && ruta.parada && ruta.bus ? enlaceParada(ruta.parada) : '#/');
-  }
+  const { parada, bus } = leerRuta(location.hash);
+  volverA(parada && bus ? enlaceParada(parada) : '#/');
+}
+
+/** Atrás, o a ese enlace si se entró directamente por una dirección. */
+export function volverA(siNoHay: string): void {
+  if (paso()?.desdeLaApp) history.back();
+  else location.replace(siNoHay);
 }

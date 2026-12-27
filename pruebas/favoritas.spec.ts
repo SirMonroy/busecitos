@@ -1,0 +1,49 @@
+import { expect, test, type Page } from '@playwright/test';
+import { abrir, CLINICO, SENRA } from './preparar.ts';
+
+const filas = (page: Page) => page.getByRole('main').getByRole('listitem');
+const campo = (page: Page, parada: string) => page.getByRole('textbox', { name: `Tu nombre para ${parada}` });
+
+test('sin favoritas explica cómo añadirlas', async ({ page }) => {
+  await abrir(page);
+  await page.getByRole('link', { name: 'Favoritas' }).click();
+  await expect(page.getByText('Aún no tienes ninguna.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Cambiar nombres' })).toHaveCount(0);
+});
+
+test('se les pone nombre, se conserva al recargar y al borrarlo vuelve el oficial', async ({ page }) => {
+  await abrir(page, '/#/favoritas', { favoritas: [SENRA, CLINICO] });
+  const cambiar = page.getByRole('button', { name: 'Cambiar nombres' });
+  await cambiar.click();
+  await campo(page, 'Senra nº 14').fill('Casa');
+  await campo(page, 'Hospital Clínico').fill('  Prácticas ');
+  await campo(page, 'Hospital Clínico').press('Enter');
+  await expect(cambiar).toBeFocused();
+  await page.reload();
+  await expect(filas(page).first().getByRole('link')).toHaveAccessibleName('Casa: Línea 10, Puerto de Conxo, 5 minutos, en directo');
+  await expect(filas(page).nth(1)).toContainText('Prácticas');
+  await expect(filas(page).nth(1)).toContainText('Hospital Clínico');
+
+  await cambiar.click();
+  await campo(page, 'Senra nº 14').fill('');
+  await page.getByRole('button', { name: 'Listo' }).click();
+  await expect(filas(page).first().getByRole('link')).toHaveAccessibleName(/^Senra nº 14:/);
+});
+
+test('la parada abierta lleva el nombre propio y también el oficial, y vuelve a Favoritas', async ({ page }) => {
+  await abrir(page, '/#/favoritas', { favoritas: [SENRA], nombres: { [SENRA]: 'Casa' } });
+  await filas(page).first().getByRole('link').click();
+  await expect(page.getByRole('heading', { name: 'Casa' })).toBeVisible();
+  await expect(page.getByText('Parada 000599 · Senra nº 14')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Favoritas' })).toHaveAttribute('aria-current', 'page');
+
+  // Sin la estrella sale el oficial. Si ha sido sin querer, al volver a tocarla regresa el nombre.
+  const estrella = page.getByRole('button', { name: 'Favorita' });
+  await estrella.click();
+  await expect(page.getByRole('heading', { name: 'Senra nº 14' })).toBeVisible();
+  await estrella.click();
+  await expect(page.getByRole('heading', { name: 'Casa' })).toBeVisible();
+  await page.getByRole('button', { name: 'Volver' }).click();
+  await expect(page).toHaveURL('/#/favoritas');
+  await expect(filas(page)).toHaveCount(1);
+});

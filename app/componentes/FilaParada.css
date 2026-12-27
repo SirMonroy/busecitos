@@ -19,9 +19,14 @@
   text-wrap: balance;
 }
 .fila-parada-nota {
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 56px; /* la distancia cabe siempre */
+  overflow: hidden;
   color: var(--suave);
   font-size: 16px;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .fila-parada-buses {
   display: grid;
