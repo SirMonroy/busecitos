@@ -4,11 +4,13 @@ import type { Emblema } from '../../core/lugares.ts';
 import datosEmblemas from '../../data/emblemas.json';
 import { Placa } from '../componentes/Placa.tsx';
 import { coloresDe } from '../dibujo/colores.ts';
-import { EMBLEMAS, type IdEmblema } from '../dibujo/emblemas.ts';
+import { ALTO, ANCHO, CATEDRAL, COLORES_CATEDRAL } from '../dibujo/catedral.ts';
+import { EMBLEMAS, ES_CATEDRAL, type IdEmblema } from '../dibujo/emblemas.ts';
 import { usarBuses } from '../estado/buses.ts';
 import { FilaParada } from '../componentes/FilaParada.tsx';
 import { idioma, tema } from '../estado/ajustes.ts';
 import { favoritas, usarIconos, usarNombres } from '../estado/favoritas.ts';
+import { usarTrazados } from '../estado/trazados.ts';
 import { pedirUbicacion, usarUbicacion } from '../estado/ubicacion.ts';
 import { avanzar } from '../estado/ruta.ts';
 import { ponerLugar } from '../estado/viaje.ts';
@@ -17,7 +19,8 @@ import type { Ficha, Lienzo } from '../mapa/lienzo.ts';
 import './mapa.css';
 
 const SITIOS: Emblema[] = datosEmblemas;
-const MARGEN = 0.03; // grados alrededor de las paradas hasta donde se puede mover el mapa
+const MARGEN = 0.03; // grados alrededor de las paradas que cuentan como dentro de la zona
+const HOLGURA = 0.1; // y otros más hasta donde se mueve el mapa: así cabe entera en la pantalla la línea más larga
 
 const modoOscuro = matchMedia('(prefers-color-scheme: dark)');
 const alCambiarModo = (f: () => void) => {
@@ -42,6 +45,12 @@ export function Mapa({ indice, tapado }: { indice: Indice; tapado: boolean }) {
     const suyas = new Set(trayectos.filter((tr) => lineas[tr.linea]!.id === filtro).flatMap((tr) => tr.paradas));
     return horario.paradas.filter((_, i) => suyas.has(i));
   }, [horario, lineas, trayectos, filtro]);
+
+  const trazados = usarTrazados();
+  const recorridos = useMemo(
+    () => lineas.filter((l) => !filtro || l.id === filtro).map((l) => ({ color: coloresDe(l).fondo, puntos: trazados.get(l.id) ?? [] })),
+    [lineas, trazados, filtro],
+  );
 
   const [estado, ponerEstado] = useState<'cargando' | 'listo' | 'error'>('cargando');
   const [intento, ponerIntento] = useState(0);
@@ -91,7 +100,7 @@ export function Mapa({ indice, tapado }: { indice: Indice; tapado: boolean }) {
     lienzo.current?.encuadrar(suyas.map((i) => ({ lat: horario.paradas[i]![2], lon: horario.paradas[i]![3] })));
   };
 
-  const vista = { oscuro, datos: { paradas, sitios: SITIOS, iconos, idioma: lengua, elegida, yo }, textos: { mapa: t('mapa.titulo'), atribucion: t('mas.acerca') } };
+  const vista = { oscuro, datos: { recorridos, unaLinea: filtro !== null, paradas, sitios: SITIOS, iconos, idioma: lengua, elegida, yo }, textos: { mapa: t('mapa.titulo'), atribucion: t('mas.acerca') } };
   const ultima = useRef(vista);
   ultima.current = vista;
 
@@ -104,7 +113,7 @@ export function Mapa({ indice, tapado }: { indice: Indice; tapado: boolean }) {
         if (!vivo) return;
         const { oscuro: modo, datos, textos } = ultima.current;
         lienzo.current = crearLienzo(contenedor.current!, modo, datos, {
-          limites: [limites.oeste, limites.sur, limites.este, limites.norte],
+          limites: [limites.oeste - HOLGURA, limites.sur - HOLGURA, limites.este + HOLGURA, limites.norte + HOLGURA],
           textos,
           alTocar: (id) => elegir({ parada: id }),
           alTocarSitio: (id) => elegir({ sitio: id }),
@@ -123,7 +132,7 @@ export function Mapa({ indice, tapado }: { indice: Indice; tapado: boolean }) {
 
   useEffect(() => {
     lienzo.current?.pintar(ultima.current.oscuro, ultima.current.datos);
-  }, [estado, oscuro, paradas, iconos, lengua, elegida, yo]);
+  }, [estado, oscuro, recorridos, paradas, iconos, lengua, elegida, yo]);
 
   const firma = JSON.stringify(fichas.map(({ edad: _, linea: __, ...f }) => f)); // solo se tocan cuando algo se ve distinto
   const ultimas = useRef(fichas);
@@ -244,7 +253,7 @@ export function Mapa({ indice, tapado }: { indice: Indice; tapado: boolean }) {
               <Dibujo trazo="M6 6 L18 18 M18 6 L6 18" />
             </button>
             <div className="mapa-bus-titulo">
-              <Silueta icono={sitio.icono as IdEmblema} />
+              {sitio.icono === ES_CATEDRAL ? <Catedral /> : <Silueta icono={sitio.icono as IdEmblema} />}
               <h2>{sitio[lengua]}</h2>
             </div>
             <button
@@ -283,6 +292,19 @@ function Boton({ nombre, dibujo, alPulsar }: { nombre: string; dibujo: string; a
     <button type="button" className="mapa-boton pulsa" aria-label={nombre} onClick={alPulsar}>
       <Dibujo trazo={dibujo} />
     </button>
+  );
+}
+
+function Catedral() {
+  return (
+    <svg className="mapa-silueta" viewBox={`0 0 ${ANCHO} ${ALTO}`} height="96" stroke={COLORES_CATEDRAL.linea} strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {CATEDRAL.map(({ d, color, espejo }) => (
+        <g key={d} fill={color ? COLORES_CATEDRAL[color] : 'none'}>
+          <path d={d} />
+          {espejo && <path d={d} transform={`matrix(-1 0 0 1 ${ANCHO} 0)`} />}
+        </g>
+      ))}
+    </svg>
   );
 }
 

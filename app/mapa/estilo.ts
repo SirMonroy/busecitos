@@ -3,6 +3,7 @@ import type { ExpressionSpecification, LayerSpecification, StyleSpecification } 
 import { MAPA } from '../../config.ts';
 import type { Emblema } from '../../core/lugares.ts';
 import type { Parada } from '../../core/tipos.ts';
+import type { PuntoTrazado } from '../../core/trazados.ts';
 import type { Idioma } from '../estado/ajustes.ts';
 import type { IdIcono } from '../dibujo/emblemas.ts';
 
@@ -10,6 +11,9 @@ const CLARO = { papel: '#FFFFFF', tinta: '#17101A', suave: '#5C5560', agua: '#CF
 const OSCURO: typeof CLARO = { papel: '#121014', tinta: '#F6F2F4', suave: '#B5AEB4', agua: '#1D2B33', verde: '#18211A', edificio: '#1E1B21', calle: '#322E36', principal: '#47414C', tren: '#5A5360', sitio: '#D3B0FF' };
 
 export interface DatosMapa {
+  /** Por dónde va cada línea. Con una sola elegida, solo la suya. */
+  recorridos: readonly { color: string; puntos: PuntoTrazado[][] }[];
+  unaLinea: boolean;
   paradas: readonly Parada[];
   sitios: readonly Emblema[];
   /** El icono de cada favorita que lo tenga, por código de parada. */
@@ -29,7 +33,7 @@ const deClase = (...clases: string[]): ExpressionSpecification => ['in', ['get',
  * El dibujo del mapa. Las calles vienen de OpenFreeMap (esquema de OpenMapTiles); las paradas, del horario guardado.
  * Por eso, sin conexión, faltan las calles pero no las paradas.
  */
-export function estiloMapa(oscuro: boolean, { paradas, sitios, iconos, idioma, elegida, yo }: DatosMapa): StyleSpecification {
+export function estiloMapa(oscuro: boolean, { recorridos, unaLinea, paradas, sitios, iconos, idioma, elegida, yo }: DatosMapa): StyleSpecification {
   const c = oscuro ? OSCURO : CLARO;
   const modo = oscuro ? 'oscuro' : 'claro';
   const emblemas = conjunto(sitios.map((s) => punto(s.lat, s.lon, s.es, { nombre: s[idioma], imagen: `sitio/${s.icono}/${modo}`, principal: !!s.principal })));
@@ -52,6 +56,13 @@ export function estiloMapa(oscuro: boolean, { paradas, sitios, iconos, idioma, e
     sources: {
       calles: { type: 'vector', url: MAPA.calles },
       paradas: conjunto(paradas.map(([id, , lat, lon]) => punto(lat, lon, id))),
+      recorridos: conjunto(
+        recorridos.map(({ color, puntos }) => ({
+          type: 'Feature',
+          properties: { color },
+          geometry: { type: 'MultiLineString', coordinates: puntos.map((linea) => linea.map(([lat, lon]) => [lon, lat])) },
+        })),
+      ),
       sitios: emblemas,
       // Aparte: si faltan las letras (sin conexión), los nombres no se llevan por delante los dibujos.
       'nombres-sitios': emblemas,
@@ -69,6 +80,21 @@ export function estiloMapa(oscuro: boolean, { paradas, sitios, iconos, idioma, e
       calles('calle', ['minor', 'service'], c.calle, segunZoom(12, 0.5, 15, 3, 18, 14), 12),
       calles('principal', ['primary', 'secondary', 'tertiary', 'trunk', 'motorway'], c.principal, segunZoom(10, 1, 14, 3.5, 18, 20)),
       { ...calles('tren', ['rail'], c.tren, segunZoom(11, 1, 17, 3)), layout: {} } as LayerSpecification,
+      {
+        id: 'recorrido-borde', // hay líneas de color muy claro, que sobre el papel no se verían
+        type: 'line',
+        source: 'recorridos',
+        layout: { 'line-cap': 'round', 'line-join': 'round', visibility: unaLinea ? 'visible' : 'none' },
+        paint: { 'line-color': c.tinta, 'line-width': segunZoom(10, 4, 14, 8, 18, 14) },
+      },
+      {
+        id: 'recorrido',
+        type: 'line',
+        source: 'recorridos',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        // Todas a la vez van muy transparentes, para que no tapen las calles ni los buses.
+        paint: { 'line-color': ['get', 'color'], 'line-opacity': unaLinea ? 1 : 0.28, 'line-width': unaLinea ? segunZoom(10, 2.5, 14, 5, 18, 10) : segunZoom(10, 1.5, 14, 4, 18, 9) },
+      },
       {
         id: 'nombre-calle',
         type: 'symbol',

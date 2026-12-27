@@ -183,3 +183,39 @@ test.describe('junto a una favorita', () => {
     expect(await ver(otra)).not.toBe(con);
   });
 });
+
+/** Cuántos píxeles del mapa, por debajo de los botones de las líneas, son exactamente de un color. */
+const pixeles = async (page: Page, color: [number, number, number]) => {
+  const foto = (await page.screenshot({ clip: { x: 0, y: 120, width: 390, height: 600 } })).toString('base64');
+  return page.evaluate(
+    async ([png, rgb]) => {
+      const imagen = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
+      const p = new OffscreenCanvas(imagen.width, imagen.height).getContext('2d')!;
+      p.drawImage(imagen, 0, 0);
+      const { data } = p.getImageData(0, 0, imagen.width, imagen.height);
+      let n = 0;
+      for (let i = 0; i < data.length; i += 4) if (rgb.every((v, k) => data[i + k] === v)) n++;
+      return n;
+    },
+    [foto, color] as const,
+  );
+};
+
+test('al elegir una línea se dibuja su recorrido con su color', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await abrir(page, '/#/mapa');
+  const suColor: [number, number, number] = [0x01, 0xa0, 0x9a];
+  const boton = page.getByRole('list', { name: 'Ver solo una línea' }).getByRole('button', { name: 'Línea 3', exact: true });
+  await expect(boton).toBeVisible();
+  expect(await pixeles(page, suColor)).toBeLessThan(20); // con todas a la vez va transparente
+  await boton.click();
+  await expect.poll(() => pixeles(page, suColor)).toBeGreaterThan(300);
+});
+
+test('si no se puede bajar el recorrido de las líneas, el mapa sigue', async ({ page }) => {
+  const errores: string[] = [];
+  page.on('pageerror', (e) => errores.push(e.message));
+  await abrir(page, '/#/mapa', { trazados: false, buses: BUSES });
+  await expect(page.locator('.mapa-lienzo').getByRole('button', { name: /^Línea 3\b/ })).toBeVisible();
+  expect(errores).toEqual([]);
+});
