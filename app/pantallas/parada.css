@@ -66,7 +66,11 @@
   z-index: 1;
   left: calc(60 * var(--u));
   top: calc(38.3 * var(--u) + var(--arriba));
+  max-width: calc(272 * var(--u)); /* hasta la estrella */
+  overflow: hidden;
   font: 500 max(14px, calc(15 * var(--u)))/1.2 var(--letra-texto);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 /* Debajo de un nombre en dos líneas */
 .parada-codigo-largo { top: calc(13 * var(--u) + 2.2 * max(14px, calc(17 * var(--u))) + var(--arriba)); }

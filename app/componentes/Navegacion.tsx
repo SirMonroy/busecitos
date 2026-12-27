@@ -5,6 +5,7 @@ import './navegacion.css';
 // Mapa e "Ir a" se añaden cuando existan (fases 2 y 4).
 const PESTANAS = [
   { pantalla: 'paradas', texto: 'menu.paradas', enlace: '#/' },
+  { pantalla: 'favoritas', texto: 'menu.favoritas', enlace: '#/favoritas' },
   { pantalla: 'mas', texto: 'menu.mas', enlace: '#/mas' },
 ] as const;
 

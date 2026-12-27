@@ -11,7 +11,7 @@ import { quieto } from '../dibujo/anima.ts';
 import { coloresDe } from '../dibujo/colores.ts';
 import { idioma } from '../estado/ajustes.ts';
 import { usarDirecto } from '../estado/directo.ts';
-import { cambiarFavorita, favoritas } from '../estado/favoritas.ts';
+import { cambiarFavorita, favoritas, usarNombres } from '../estado/favoritas.ts';
 import { usarAhora } from '../estado/reloj.ts';
 import { abrirRecorrido, enlaceParada, medir, origenDeParada, volver, type Origen } from '../estado/ruta.ts';
 import { fechaLarga, usarTextos } from '../i18n/index.ts';
@@ -44,6 +44,7 @@ function Detalle({ stopId, recorrido, indice, abierta, alCerrarse }: Propiedades
   const parada = indice.horario.paradas.find((p) => p[0] === stopId);
   const { estado, llegadas } = usarDirecto(parada ? stopId : null);
   const esFavorita = favoritas.usar().includes(stopId);
+  const propio = usarNombres()[stopId]?.trim();
   const lista = useMemo(() => proximos(indice, stopId, ahora, llegadas), [indice, stopId, ahora, llegadas]);
 
   const [elegido, setElegido] = useState<string | null>(null);
@@ -85,7 +86,10 @@ function Detalle({ stopId, recorrido, indice, abierta, alCerrarse }: Propiedades
     botonRecorrido.current?.focus({ preventScroll: true });
   };
 
-  const nombre = parada?.[1] ?? t('parada.no_existe', { codigo: stopId });
+  const oficial = parada?.[1] ?? t('parada.no_existe', { codigo: stopId });
+  const nombre = (parada && esFavorita && propio) || oficial;
+  // Con nombre propio, el oficial (el que pone en el poste) se sigue viendo junto al código.
+  const codigo = t('parada.codigo', { codigo: stopId }) + (nombre === oficial ? '' : ` · ${oficial}`);
   return (
     <main ref={pantalla} className="parada" tabIndex={-1} aria-label={nombre} inert={!abierta}>
       <div className="parada-fondo" />
@@ -106,7 +110,7 @@ function Detalle({ stopId, recorrido, indice, abierta, alCerrarse }: Propiedades
             ) : (
               <div className="parada-sin-cartel">
                 <h1>{nombre}</h1>
-                {parada && <p className="parada-codigo-suelto">{t('parada.codigo', { codigo: stopId })}</p>}
+                {parada && <p className="parada-codigo-suelto">{codigo}</p>}
                 {parada ? (
                   <p>{t('comun.sin_buses')}</p>
                 ) : (
@@ -118,7 +122,7 @@ function Detalle({ stopId, recorrido, indice, abierta, alCerrarse }: Propiedades
             )}
             {bus && (
               <p className={enDosLineas(nombre) ? 'parada-codigo parada-codigo-largo parada-mando cartel-tinte' : 'parada-codigo parada-mando cartel-tinte'}>
-                {t('parada.codigo', { codigo: stopId })}
+                {codigo}
               </p>
             )}
             <button type="button" className="parada-volver parada-mando cartel-tinte" aria-label={t('parada.volver')} onClick={volver}>

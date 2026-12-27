@@ -23,13 +23,14 @@ export const LLEGADAS: Record<string, Llegada[]> = {
 export interface Opciones {
   ahora?: number;
   favoritas?: string[];
+  nombres?: Record<string, string>;
   idioma?: 'es' | 'gl';
   /** Qué responde el directo a cada parada. 'caido' = error 502. Se puede cambiar durante la prueba. */
   directo?: (stopId: string) => { edad: number; llegadas: Llegada[] } | 'caido';
 }
 
 export async function abrir(page: Page, ruta = '/', opciones: Opciones = {}): Promise<void> {
-  const { ahora = AHORA, favoritas, idioma } = opciones;
+  const { ahora = AHORA, favoritas, nombres, idioma } = opciones;
   opciones.directo ??= (id) => ({ edad: 2, llegadas: LLEGADAS[id] ?? [] });
   await page.clock.install({ time: ahora * 1000 }); // a partir de ahí el reloj avanza solo; se adelanta con page.clock
   await page.route('**/datos/horario.json', (r) => r.fulfill({ json: horario }));
@@ -41,7 +42,7 @@ export async function abrir(page: Page, ruta = '/', opciones: Opciones = {}): Pr
     (guardado) => {
       for (const [clave, valor] of Object.entries(guardado)) if (valor && !localStorage.getItem(clave)) localStorage.setItem(clave, JSON.stringify(valor));
     },
-    { 'busecitos.favoritas': favoritas, 'busecitos.idioma': idioma },
+    { 'busecitos.favoritas': favoritas, 'busecitos.nombres': nombres, 'busecitos.idioma': idioma },
   );
   await page.goto(ruta);
 }
