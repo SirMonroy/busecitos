@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { aBase64, cifrar, clavePublica, deBase64, enviar, firmar } from './push.ts';
+import { aBase64, cifrar, claveBuena, clavePublica, deBase64, enviar, firmar } from './push.ts';
 
 const EC = { name: 'ECDH', namedCurve: 'P-256' };
 
@@ -33,10 +33,20 @@ it('la clave que crea la publicación sirve para firmar, y la firma se puede com
 
 afterEach(() => vi.unstubAllGlobals());
 
-it.each([[201, 'bien'], [404, 'caducada'], [410, 'caducada'], [429, 'fallo'], [500, 'fallo']] as const)('si el servidor responde %i: %s', async (status, resultado) => {
+it.each([[201, 'bien'], [404, 'caducada'], [410, 'caducada'], [400, 'rechazada'], [403, 'rechazada'], [413, 'rechazada'], [408, 'fallo'], [429, 'fallo'], [500, 'fallo']] as const)('si el servidor responde %i: %s', async (status, resultado) => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status })));
   const { publicKey } = (await crypto.subtle.generateKey(EC, true, ['deriveBits'])) as CryptoKeyPair;
   const p256dh = aBase64(new Uint8Array((await crypto.subtle.exportKey('raw', publicKey)) as ArrayBuffer));
   expect(await enviar({ endpoint: 'https://fcm.googleapis.com/x', p256dh, auth: aBase64(new Uint8Array(16)) }, { cabecera: '', caduca: 0 }, {}, 60)).toBe(resultado);
+});
+
+it('con una clave que no es un punto de la curva, ni se envía ni se vuelve a intentar', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  const fetch = vi.fn();
+  vi.stubGlobal('fetch', fetch);
+  const falsa = { endpoint: 'https://fcm.googleapis.com/x', p256dh: aBase64(new Uint8Array(65).fill(4)), auth: aBase64(new Uint8Array(16)) };
+  expect(await claveBuena(falsa)).toBe(false);
+  expect(await enviar(falsa, { cabecera: '', caduca: 0 }, {}, 60)).toBe('caducada');
+  expect(fetch).not.toHaveBeenCalled();
 });

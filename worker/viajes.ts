@@ -2,7 +2,7 @@
 import { AVISADORES } from '../config.ts';
 import { DURACION_MAXIMA, situacion, type BusSeguido, type ViajeSeguido } from '../core/seguimiento.ts';
 import { LINEAS, PARADAS } from './horario.ts';
-import { clavePublica, deBase64, type Suscripcion } from './push.ts';
+import { claveBuena, clavePublica, deBase64, type Suscripcion } from './push.ts';
 import { responder } from './responder.ts';
 
 export interface Entorno {
@@ -18,7 +18,7 @@ export interface Encargo {
   viaje: ViajeSeguido;
 }
 
-const MAXIMO = 16_384; // caracteres
+const MAXIMO = 16_384; // caracteres; en bytes, cuatro veces más como mucho
 
 const esHora = (x: unknown, desde: number, hasta: number): x is number => typeof x === 'number' && Number.isInteger(x) && x >= desde && x <= hasta;
 
@@ -64,9 +64,17 @@ async function idDe({ endpoint }: Suscripcion): Promise<string> {
   return [...huella].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+/** Una petición hecha desde la página de otra web. Las que no salen de un navegador no traen Origin. */
+function esAjena(peticion: Request): boolean {
+  const origen = peticion.headers.get('Origin');
+  if (peticion.method === 'GET' || origen === null) return false;
+  return origen !== new URL(peticion.url).origin && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origen);
+}
+
 const noPermitido = (Allow: string) => responder({ error: 'metodo_no_permitido' }, 405, { Allow });
 
 export async function atenderViajes(peticion: Request, ruta: string, { SEGUIMIENTO, VAPID }: Entorno): Promise<Response> {
+  if (esAjena(peticion)) return responder({ error: 'otra_web' }, 403);
   if (!VAPID) return responder({ error: 'sin_avisos' }, 503);
   const objeto = (id: string) => SEGUIMIENTO.get(SEGUIMIENTO.idFromName(id));
 
@@ -76,7 +84,9 @@ export async function atenderViajes(peticion: Request, ruta: string, { SEGUIMIEN
     if (peticion.method !== 'POST') return noPermitido('POST');
     let encargo: Encargo;
     try {
+      if (Number(peticion.headers.get('Content-Length')) > MAXIMO * 4) throw new Error('demasiado grande'); // sin leerlo
       encargo = leerEncargo(await peticion.text(), Date.now() / 1000);
+      if (!(await claveBuena(encargo.suscripcion))) throw new Error('claves');
     } catch {
       return responder({ error: 'peticion_no_valida' }, 400);
     }

@@ -256,6 +256,7 @@
     "aviso_baja": "Prepárate para baixar: {parada}",
     "aviso_peligra": "O transbordo á liña {siguiente} vai moi xusto",
     "aviso_pista": "Perdín a pista da liña {linea}",
+    "aviso_sin_directo": "Non hai datos en directo. Sigo co horario",
     "aproximado": "As paradas que quedan calcúlanse co horario e o atraso do bus. Son aproximadas: mira tamén pola xanela.",
     "sin_viaje": "Agora non segues ningunha viaxe",
     "sin_viaje_ayuda": "Escolle a onde vas en «Ir a» e toca «Seguir esta viaxe».",
