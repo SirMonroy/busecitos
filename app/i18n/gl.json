@@ -30,6 +30,7 @@
   "menu": {
     "nombre": "Principal",
     "paradas": "Paradas",
+    "mapa": "Mapa",
     "mas": "Máis"
   },
   "inicio": {
@@ -51,6 +52,18 @@
     "lejos": "Non hai paradas a menos de 1 km de onde estás.",
     "segun_horario": "As horas son as do horario.",
     "instalar": "Instala Busecitos no teu móbil"
+  },
+  "mapa": {
+    "titulo": "Mapa de paradas",
+    "ayuda": "Toca unha parada para ver os seus buses. Se buscas unha polo seu nome, usa o buscador de «Paradas».",
+    "cargando": "Cargando o mapa…",
+    "sin_calles": "Non se puideron cargar as rúas. As paradas si están no seu sitio.",
+    "sin_mapa": "Non se puido abrir o mapa neste dispositivo.",
+    "acercar": "Achegar",
+    "alejar": "Afastar",
+    "donde": "Onde estou",
+    "fuera": "Estás fóra da zona do mapa.",
+    "cerrar": "Pechar"
   },
   "parada": {
     "codigo": "Parada {codigo}",
@@ -86,6 +99,7 @@
     "acerca": "Acerca de",
     "horario": "Horario con data do {version}. Vale do {desde} ao {hasta}.",
     "atribucion": "Datos: Concello de Santiago de Compostela, STELA, a través de buses-compostela (CC BY-SA 4.0). App non oficial",
+    "mapa": "Mapa: OpenFreeMap © OpenMapTiles, con datos de OpenStreetMap. As rúas descárganse do seu servidor, que recibe a zona do mapa que miras.",
     "codigo": "O código está en GitHub.",
     "letras": "Letras: Familjen Grotesk e Sofia Sans (OFL)."
   }

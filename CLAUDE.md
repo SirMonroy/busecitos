@@ -112,7 +112,7 @@ Móvil (PWA)
 | Pieza | Tecnología |
 |---|---|
 | Interfaz | React, TypeScript estricto, Vite, `vite-plugin-pwa` |
-| Mapa | MapLibre GL con teselas de OpenFreeMap (confirma sus condiciones) |
+| Mapa | MapLibre GL con teselas de OpenFreeMap. Condiciones vistas el 27-12-2026: gratis, sin clave ni límite de uso, citando la fuente y sin garantía de que siga funcionando |
 | Servidor | Cloudflare Workers y Durable Objects con SQLite |
 | Datos en el móvil | IndexedDB para el horario; `localStorage` para favoritas, idioma y tema |
 | Textos | `es.json` y `gl.json`, ningún texto suelto en los componentes |
@@ -139,10 +139,10 @@ De momento solo existe `/api/llegadas/:stopId`; las demás son de fases siguient
 
 ## Pantallas
 
-Barra inferior con cuatro pestañas. En la fase 1 solo están **Paradas** y **Más**, y Más aún no tiene líneas ni avisos: cada parte se añade en su fase, sin botones que no hagan nada.
+Barra inferior con cuatro pestañas. De momento están **Paradas**, **Mapa** (solo las paradas) y **Más**, y Más aún no tiene líneas ni avisos: cada parte se añade en su fase, sin botones que no hagan nada.
 
 1. **Paradas** (inicio): favoritas arriba, luego las cercanas y un buscador por nombre o código, sin distinguir tildes.
-2. **Mapa**: paradas y buses en vivo, con filtro por línea.
+2. **Mapa**: paradas y buses en vivo, con filtro por línea. De momento, solo paradas: al tocar una salen sus próximos buses, y desde ahí se abre su detalle.
 3. **Ir a**: origen, destino y hora de salida o llegada.
 4. **Más**: líneas y horarios, avisos activos, idioma, tema, ayuda para instalar, acerca de.
 
@@ -238,6 +238,7 @@ Dos tipos: **"Tu bus llega"** (faltan X min) y **"Sal ya"** (tiempo de llegada m
 ## Privacidad
 
 - La ubicación no sale del móvil. Favoritos e historial, tampoco.
+- El móvil pide las calles del mapa directamente a OpenFreeMap, que recibe la zona que se mira (no la ubicación, aunque al pulsar "Dónde estoy" la zona es la de alrededor). Se explica en "Acerca de".
 - El servidor solo guarda la suscripción push, la parada y el viaje, mientras el aviso esté activo.
 - Sin cookies ni rastreadores. Ninguna clave en el repositorio.
 
@@ -245,7 +246,7 @@ Dos tipos: **"Tu bus llega"** (faltan X min) y **"Sal ya"** (tiempo de llegada m
 
 ```
 config.ts   todas las direcciones externas
-app/        PWA (pantallas, componentes, estado, dibujo, i18n)
+app/        PWA (pantallas, componentes, estado, dibujo, mapa, i18n)
 core/       lógica pura: horarios, fechas, planificador
 worker/     proxy, avisos, push
 data/       conversor GTFS -> JSON, overrides.json, sitios.json
@@ -269,7 +270,7 @@ Hecho cuando: el conversor da 20 líneas y unas 759 paradas, y las salidas de 3 
 **1. Próximos buses.** Paradas, favoritas, cercanas, buscador, detalle, instalación, sin conexión y los dos idiomas.
 Hecho cuando: la uso en la calle, y en modo avión sigue enseñando horarios.
 
-**2. Mapa en vivo.** Paradas, trazados y buses.
+**2. Mapa en vivo.** Paradas (hechas), trazados y buses.
 Hecho cuando: va fluido en un móvil normal y los buses con datos viejos se atenúan o desaparecen.
 
 **3. Avisos.** Los dos tipos, en iPhone y Android.

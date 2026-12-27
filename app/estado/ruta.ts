@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 // Las direcciones van detrás de "#" (/#/parada/000599): funcionan sin conexión y sin configurar el servidor.
-export type Ruta = { pantalla: 'paradas'; parada: string | null } | { pantalla: 'mas' };
+export type Ruta = { pantalla: 'paradas'; parada: string | null } | { pantalla: 'mapa' } | { pantalla: 'mas' };
 
 /** De dónde sale el cartel al abrir una parada: el sitio de la pantalla que se ha tocado. */
 export interface Origen {
@@ -19,6 +19,7 @@ const suscribir = (f: () => void) => {
 };
 
 export function leerRuta(hash: string): Ruta {
+  if (hash === '#/mapa') return { pantalla: 'mapa' };
   if (hash === '#/mas') return { pantalla: 'mas' };
   return { pantalla: 'paradas', parada: /^#\/parada\/(\w+)$/.exec(hash)?.[1] ?? null };
 }

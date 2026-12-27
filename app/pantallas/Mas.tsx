@@ -13,6 +13,8 @@ const NOMBRES = {
   'buses-compostela': ENLACES.datos,
   'CC BY-SA 4.0': ENLACES.licencia,
   GitHub: ENLACES.codigo,
+  OpenFreeMap: ENLACES.mapa,
+  OpenStreetMap: ENLACES.calles,
   'Familjen Grotesk': licenciaFamiljen,
   'Sofia Sans': licenciaSofia,
 };
@@ -47,6 +49,7 @@ export function Mas({ indice }: { indice: Indice }) {
         <h2>{t('mas.acerca')}</h2>
         <p>{t('mas.horario', { version: dia(version), desde: dia(desde), hasta: dia(hasta) })}</p>
         <p>{conEnlaces(t('mas.atribucion'))}</p>
+        <p>{conEnlaces(t('mas.mapa'))}</p>
         <p>{conEnlaces(t('mas.codigo'))}</p>
         <p>{conEnlaces(t('mas.letras'))}</p>
       </section>

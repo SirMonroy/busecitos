@@ -1,10 +1,11 @@
-import { useLayoutEffect } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { Navegacion } from './componentes/Navegacion.tsx';
 import { idioma, tema } from './estado/ajustes.ts';
 import { cargarHorario, usarHorario } from './estado/horario.ts';
-import { usarRuta } from './estado/ruta.ts';
+import { usarRuta, type Ruta } from './estado/ruta.ts';
 import { usarTextos } from './i18n/index.ts';
 import { Inicio } from './pantallas/Inicio.tsx';
+import { Mapa } from './pantallas/Mapa.tsx';
 import { Mas } from './pantallas/Mas.tsx';
 import { Parada } from './pantallas/Parada.tsx';
 
@@ -12,6 +13,7 @@ export function App() {
   const t = usarTextos();
   const ruta = usarRuta();
   const { estado, indice } = usarHorario();
+  const [fondo, ponerFondo] = useState<Ruta['pantalla']>('paradas'); // la pantalla que hay debajo de una parada abierta
   const lengua = idioma.usar();
   const aspecto = tema.usar();
 
@@ -39,12 +41,16 @@ export function App() {
   }
 
   const parada = ruta.pantalla === 'paradas' ? ruta.parada : null;
+  const debajo = parada === null ? ruta.pantalla : fondo;
+  if (debajo !== fondo) ponerFondo(debajo);
   return (
     <>
-      {/* El inicio sigue debajo mientras se mira una parada, para volver al mismo sitio de la lista. */}
-      <div inert={parada !== null}>{ruta.pantalla === 'mas' ? <Mas indice={indice} /> : <Inicio indice={indice} />}</div>
+      {/* El inicio o el mapa siguen debajo mientras se mira una parada, para volver al mismo sitio. */}
+      <div inert={parada !== null}>
+        {debajo === 'mas' ? <Mas indice={indice} /> : debajo === 'mapa' ? <Mapa indice={indice} tapado={parada !== null} /> : <Inicio indice={indice} />}
+      </div>
       <Parada stopId={parada} indice={indice} />
-      <Navegacion actual={ruta.pantalla} />
+      <Navegacion actual={debajo} />
     </>
   );
 }

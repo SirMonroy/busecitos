@@ -1,6 +1,7 @@
 // Prepara la app para una prueba: reloj, horario y directo guardados. Nunca llama a los servidores reales.
 import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
+import { MAPA } from '../config.ts';
 import { leerLlegadas, type Llegada } from '../core/llegadas.ts';
 import { convertir, type Overrides } from '../data/convertir.ts';
 import { abrirGtfs } from '../data/zip.ts';
@@ -26,6 +27,8 @@ export interface Opciones {
   idioma?: 'es' | 'gl';
   /** Qué responde el directo a cada parada. 'caido' = error 502. Se puede cambiar durante la prueba. */
   directo?: (stopId: string) => { edad: number; llegadas: Llegada[] } | 'caido';
+  /** Si el servidor de las calles del mapa responde. Se puede cambiar durante la prueba. */
+  calles?: boolean;
 }
 
 export async function abrir(page: Page, ruta = '/', opciones: Opciones = {}): Promise<void> {
@@ -36,6 +39,13 @@ export async function abrir(page: Page, ruta = '/', opciones: Opciones = {}): Pr
   await page.route('**/api/llegadas/*', (r) => {
     const dato = opciones.directo!(new URL(r.request().url()).pathname.split('/').pop()!);
     return dato === 'caido' ? r.fulfill({ status: 502, json: { error: 'sin_directo' } }) : r.fulfill({ json: dato });
+  });
+  // Calles de mentira: el servidor responde, pero todas las teselas están vacías.
+  await page.route(`${MAPA.servidor}/**`, (r) => {
+    if (opciones.calles === false) return r.abort();
+    return r.request().url() === MAPA.calles
+      ? r.fulfill({ json: { tilejson: '3.0.0', tiles: [`${MAPA.servidor}/{z}/{x}/{y}.pbf`], maxzoom: 14, attribution: '© OpenStreetMap' }, headers: { 'access-control-allow-origin': '*' } })
+      : r.fulfill({ status: 200, body: '', headers: { 'access-control-allow-origin': '*' } });
   });
   await page.addInitScript(
     (guardado) => {

@@ -3,6 +3,8 @@ export const ENLACES = {
   datos: 'https://github.com/buses-compostela/buses-compostela.github.io',
   licencia: 'https://creativecommons.org/licenses/by-sa/4.0/deed.es',
   codigo: 'https://github.com/SirMonroy/busecitos',
+  mapa: 'https://openfreemap.org',
+  calles: 'https://www.openstreetmap.org/copyright',
 } as const;
 
 const TIEMPO_REAL = 'https://manueldeprada.com/stela-gtfs-rt';
@@ -13,6 +15,15 @@ export const FUENTES = {
   posiciones: `${TIEMPO_REAL}/vehicle-positions.json`,
   retrasos: `${TIEMPO_REAL}/trip-updates.json`,
   salud: `${TIEMPO_REAL}/health`,
+} as const;
+
+// Las calles del mapa. Las pide el móvil directamente: si cambia el servidor, hay que cambiarlo también en app/public/_headers.
+const TESELAS = 'https://tiles.openfreemap.org';
+
+export const MAPA = {
+  servidor: TESELAS,
+  calles: `${TESELAS}/planet`,
+  letras: `${TESELAS}/fonts/{fontstack}/{range}.pbf`,
 } as const;
 
 // Nos identifica ante los servidores de la comunidad y les da un contacto.
