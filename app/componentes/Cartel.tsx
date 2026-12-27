@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { minutosHasta, type Proximo } from '../../core/llegadas.ts';
 import { anima, quieto, suave } from '../dibujo/anima.ts';
 import { CINTA, colocar, giroRueda, ONDA, sitioDe, type Sitio } from '../dibujo/carretera.ts';
@@ -52,8 +52,25 @@ export const enDosLineas = (nombre: string) => nombre.length > 33;
 /** Color de lo que se escribe encima del cartel de ese bus. */
 export const tintaDe = (bus: Proximo) => (bus.directo ? coloresDe(bus.linea).letra : 'var(--tinta)');
 
-function estadoDe(bus: Proximo, dia: string, directo: Directo['estado'], t: Traductor): string {
+const PACIENCIA = 600; // ms: con buena conexión el directo llega antes, y no hace falta decir nada
+
+/** Si el directo se está haciendo esperar. */
+function usarBuscando(directo: Directo['estado']): boolean {
+  const [tarda, ponerTarda] = useState(false);
+  useEffect(() => {
+    if (directo !== 'cargando') return;
+    const espera = setTimeout(() => ponerTarda(true), PACIENCIA);
+    return () => {
+      clearTimeout(espera);
+      ponerTarda(false);
+    };
+  }, [directo]);
+  return tarda && directo === 'cargando';
+}
+
+function estadoDe(bus: Proximo, dia: string, directo: Directo['estado'], buscando: boolean, t: Traductor): string {
   if (bus.directo) return t('comun.directo');
+  if (buscando && !dia) return t('comun.buscando_directo');
   if (directo === 'caido') return dia ? t('parada.dia_sin_directo', { dia }) : t('comun.sin_directo');
   if (directo === 'sin-conexion') return dia ? t('parada.dia_sin_conexion', { dia }) : t('comun.sin_conexion');
   return dia ? t('parada.dia_previsto', { dia }) : t('comun.previsto');
@@ -84,6 +101,7 @@ interface PropiedadesCapa {
 function Capa({ id, bus, ahora, directo, tapada, alTapar }: PropiedadesCapa) {
   const t = usarTextos();
   const v = vistaDe(bus, ahora, t);
+  const buscando = usarBuscando(directo);
   const vivo = bus.directo;
   const alto = vivo ? 140 : 118;
   const dibujo = useMemo(() => cifras(v.cifras, alto, vivo ? FUERZA : 0, FASE), [v.cifras, alto, vivo]);
@@ -178,7 +196,7 @@ function Capa({ id, bus, ahora, directo, tapada, alTapar }: PropiedadesCapa) {
           <span aria-hidden="true">{bus.linea.nombre}</span>
           <span className="oculto">{t('comun.linea', { linea: bus.linea.nombre })}</span>
         </span>
-        <span className="cartel-estado">{estadoDe(bus, v.dia, directo, t)}</span>
+        <span className="cartel-estado">{estadoDe(bus, v.dia, directo, buscando, t)}</span>
       </div>
       <div className="cartel-destino" style={{ fontSize: enU(talla(bus.destino)) }}>
         {bus.destino}

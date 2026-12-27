@@ -41,7 +41,7 @@ export function FilaParada({ parada: [id, oficial], propio, nota, grande, tapada
     return (
       <li ref={ref}>
         <a className="fila-parada pulsa" href={enlaceParada(id)} aria-label={`${nombre}: ${leerBus(primero, ahora, t)}`} onClick={(e) => alAbrir(e, id, 'cartel')}>
-          <Cartel nombre={nombre} bus={primero} ahora={ahora} directo={directo.estado} modo="inicio" />
+          <Cartel nombre={nombre} bus={primero} ahora={ahora} directo={visible && !tapada ? directo.estado : 'bien'} modo="inicio" />
         </a>
       </li>
     );
