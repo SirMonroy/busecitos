@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { ENLACES } from '../../config.ts';
 import type { Indice } from '../../core/horario.ts';
+import { Opciones } from '../componentes/Opciones.tsx';
 import { idioma, tema, type Idioma, type Tema } from '../estado/ajustes.ts';
 import { actualizarAhora, usarHayNueva } from '../estado/actualizar.ts';
 import { instalar, usarInstalacion } from '../estado/instalar.ts';
@@ -12,6 +13,7 @@ import './mas.css';
 const NOMBRES = {
   'buses-compostela': ENLACES.datos,
   'CC BY-SA 4.0': ENLACES.licencia,
+  CartoCiudad: ENLACES.direcciones,
   GitHub: ENLACES.codigo,
   'Familjen Grotesk': licenciaFamiljen,
   'Sofia Sans': licenciaSofia,
@@ -41,12 +43,13 @@ export function Mas({ indice }: { indice: Indice }) {
         </section>
       )}
       <Instalar />
-      <Opciones nombre="idioma" titulo={t('mas.idioma')} opciones={IDIOMAS} valor={lengua} elegir={idioma.poner} />
-      <Opciones nombre="tema" titulo={t('mas.tema')} opciones={TEMAS} valor={aspecto} elegir={tema.poner} />
+      <Opciones nombre="idioma" titulo={t('mas.idioma')} opciones={IDIOMAS.map(([id, texto]) => [id, t(texto), id])} valor={lengua} elegir={idioma.poner} />
+      <Opciones nombre="tema" titulo={t('mas.tema')} opciones={TEMAS.map(([id, texto]) => [id, t(texto)])} valor={aspecto} elegir={tema.poner} />
       <section>
         <h2>{t('mas.acerca')}</h2>
         <p>{t('mas.horario', { version: dia(version), desde: dia(desde), hasta: dia(hasta) })}</p>
         <p>{conEnlaces(t('mas.atribucion'))}</p>
+        <p>{conEnlaces(t('mas.direcciones'))}</p>
         <p>{conEnlaces(t('mas.codigo'))}</p>
         <p>{conEnlaces(t('mas.letras'))}</p>
       </section>
@@ -87,31 +90,6 @@ function Paso({ dibujo, children }: { dibujo: string; children: ReactNode }) {
       </svg>
       <span>{children}</span>
     </li>
-  );
-}
-
-interface PropiedadesOpciones<T extends string> {
-  nombre: string;
-  titulo: string;
-  opciones: [T, Clave][];
-  valor: T;
-  elegir: (valor: T) => void;
-}
-
-function Opciones<T extends string>({ nombre, titulo, opciones, valor, elegir }: PropiedadesOpciones<T>) {
-  const t = usarTextos();
-  return (
-    <fieldset>
-      <legend>{titulo}</legend>
-      <div className="mas-opciones">
-        {opciones.map(([id, texto]) => (
-          <label key={id} className="pulsa" lang={nombre === 'idioma' ? id : undefined}>
-            <input type="radio" name={nombre} className="oculto" checked={id === valor} onChange={() => elegir(id)} />
-            {t(texto)}
-          </label>
-        ))}
-      </div>
-    </fieldset>
   );
 }
 

@@ -1,0 +1,45 @@
+.opciones {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.opciones legend {
+  padding: 0 0 12px;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -.02em;
+}
+.opciones legend.oculto { padding: 0; }
+
+/* Como el menú: píldoras que comparten borde */
+.opciones-fila {
+  display: flex;
+}
+.opciones-fila label {
+  position: relative;
+  flex: 1 1 auto;
+  display: grid;
+  place-content: center;
+  height: 48px;
+  padding: 0 10px;
+  border: 2px solid var(--tinta);
+  border-radius: 24px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.opciones-fila label + label { margin-left: -2px; }
+.opciones-fila label:has(:checked) {
+  background: var(--tinta);
+  color: var(--papel);
+}
+.opciones-fila label:has(:focus-visible) {
+  z-index: 1;
+  outline: 3px solid var(--tinta);
+  outline-offset: 2px;
+}

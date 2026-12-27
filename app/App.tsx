@@ -5,6 +5,7 @@ import { cargarHorario, usarHorario } from './estado/horario.ts';
 import { usarRuta } from './estado/ruta.ts';
 import { usarTextos } from './i18n/index.ts';
 import { Inicio } from './pantallas/Inicio.tsx';
+import { IrA } from './pantallas/IrA.tsx';
 import { Mas } from './pantallas/Mas.tsx';
 import { Parada } from './pantallas/Parada.tsx';
 
@@ -42,7 +43,9 @@ export function App() {
   return (
     <>
       {/* El inicio sigue debajo mientras se mira una parada, para volver al mismo sitio de la lista. */}
-      <div inert={parada !== null}>{ruta.pantalla === 'mas' ? <Mas indice={indice} /> : <Inicio indice={indice} />}</div>
+      <div inert={parada !== null}>
+        {ruta.pantalla === 'mas' ? <Mas indice={indice} /> : ruta.pantalla === 'ir' ? <IrA indice={indice} editar={ruta.editar} /> : <Inicio indice={indice} />}
+      </div>
       <Parada stopId={parada} indice={indice} />
       <Navegacion actual={ruta.pantalla} />
     </>

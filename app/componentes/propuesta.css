@@ -1,0 +1,86 @@
+.propuesta { border-top: 2px solid var(--tinta); }
+.propuesta:last-child { border-bottom: 2px solid var(--tinta); }
+.propuesta-titulo {
+  position: relative; /* encierra el texto oculto */
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  padding: 14px 20px;
+  text-align: left;
+}
+.propuesta-titulo:focus-visible { outline-offset: -5px; }
+.propuesta-titulo:active { background: color-mix(in srgb, var(--tinta) 8%, var(--papel)); }
+.propuesta-horas {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.propuesta-duracion {
+  margin-left: auto;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+.propuesta-resumen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.propuesta-pie {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  font-weight: 600;
+}
+.propuesta-motivos {
+  margin-left: auto;
+  color: var(--suave);
+  font-size: 16px;
+}
+
+/* El bloque del bus: trazo discontinuo si es el horario, del color de la línea si va en directo */
+.pasos {
+  margin: 0;
+  padding: 4px 20px 20px;
+  list-style: none;
+}
+.paso {
+  position: relative;
+  padding: 0 0 18px 64px;
+}
+.paso p { line-height: 1.25; }
+.paso-hora {
+  position: absolute;
+  left: 0;
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.paso .paso-nota, .paso-estado { font-size: 15px; }
+.paso .paso-nota { color: var(--suave); }
+.paso-fin { padding-bottom: 0; font-weight: 600; }
+.paso-aviso {
+  margin-top: 4px;
+  font-weight: 700;
+}
+.paso-parada {
+  padding-block: 11px; /* 44 px para el dedo, sin separar las líneas */
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+.paso-bloque {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 2px dashed var(--tinta);
+}
+.paso-textos { min-width: 0; }
+.paso-destino {
+  display: block;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.paso-estado { display: block; }

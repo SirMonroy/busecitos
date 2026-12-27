@@ -1,7 +1,10 @@
 import { useSyncExternalStore } from 'react';
 
 // Las direcciones van detrás de "#" (/#/parada/000599): funcionan sin conexión y sin configurar el servidor.
-export type Ruta = { pantalla: 'paradas'; parada: string | null } | { pantalla: 'mas' };
+export type Ruta = { pantalla: 'paradas'; parada: string | null } | { pantalla: 'ir'; editar: Extremo | null } | { pantalla: 'mas' };
+
+/** Los dos campos del planificador. */
+export type Extremo = 'desde' | 'hasta';
 
 /** De dónde sale el cartel al abrir una parada: el sitio de la pantalla que se ha tocado. */
 export interface Origen {
@@ -20,6 +23,8 @@ const suscribir = (f: () => void) => {
 
 export function leerRuta(hash: string): Ruta {
   if (hash === '#/mas') return { pantalla: 'mas' };
+  const ir = /^#\/ir(?:\/(desde|hasta))?$/.exec(hash);
+  if (ir) return { pantalla: 'ir', editar: (ir[1] as Extremo | undefined) ?? null };
   return { pantalla: 'paradas', parada: /^#\/parada\/(\w+)$/.exec(hash)?.[1] ?? null };
 }
 
@@ -40,13 +45,21 @@ export function medir(elemento: Element): DOMRect {
 export function abrirParada(stopId: string, elemento?: Element, tipo: Origen['tipo'] = 'fila'): void {
   const caja = elemento && medir(elemento);
   origen = caja ? { tipo, arriba: caja.top, alto: caja.height } : null;
-  location.hash = enlaceParada(stopId);
-  history.replaceState({ desdeLaApp: true }, ''); // así "volver" sabe que detrás hay una pantalla nuestra
+  avanzar(enlaceParada(stopId));
+}
+
+/** Abre otra pantalla recordando que detrás hay una nuestra, para que "volver" lo sepa. */
+export function avanzar(enlace: string): void {
+  location.hash = enlace;
+  history.replaceState({ desdeLaApp: true }, '');
 }
 
 export const origenDeParada = () => origen;
 
-export function volver(): void {
+export const volver = (): void => volverA('#/');
+
+/** Atrás, o a ese enlace si se entró directamente por una dirección. */
+export function volverA(siNoHay: string): void {
   if ((history.state as { desdeLaApp?: boolean } | null)?.desdeLaApp) history.back();
-  else location.replace('#/'); // se entró directamente por un enlace
+  else location.replace(siNoHay);
 }

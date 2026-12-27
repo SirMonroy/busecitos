@@ -2,9 +2,10 @@ import type { Ruta } from '../estado/ruta.ts';
 import { usarTextos } from '../i18n/index.ts';
 import './navegacion.css';
 
-// Mapa e "Ir a" se añaden cuando existan (fases 2 y 4).
+// El mapa se añade cuando exista (fase 2).
 const PESTANAS = [
   { pantalla: 'paradas', texto: 'menu.paradas', enlace: '#/' },
+  { pantalla: 'ir', texto: 'menu.ir', enlace: '#/ir' },
   { pantalla: 'mas', texto: 'menu.mas', enlace: '#/mas' },
 ] as const;
 
