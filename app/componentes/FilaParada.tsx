@@ -15,7 +15,8 @@ import './FilaParada.css';
 
 export interface PropiedadesFilaParada {
   parada: Parada;
-  nota: string; // "Favorita" o la distancia
+  propio?: string; // el nombre que le ha puesto la persona
+  nota: string; // la distancia, o el nombre oficial si tiene uno propio
   grande: boolean; // la primera del inicio, con su cartel
   tapada: boolean; // hay otra pantalla encima: no se consulta el directo
   indice: Indice;
@@ -23,8 +24,9 @@ export interface PropiedadesFilaParada {
 }
 
 /** Una parada del inicio con sus próximos buses. Solo consulta el directo mientras se ve. */
-export function FilaParada({ parada: [id, nombre], nota, grande, tapada, indice, alSaber }: PropiedadesFilaParada) {
+export function FilaParada({ parada: [id, oficial], propio, nota, grande, tapada, indice, alSaber }: PropiedadesFilaParada) {
   const t = usarTextos();
+  const nombre = propio?.trim() || oficial;
   const ahora = usarAhora();
   const [ref, visible] = usarVisible();
   const directo = usarDirecto(visible && !tapada ? id : null);
@@ -49,7 +51,7 @@ export function FilaParada({ parada: [id, nombre], nota, grande, tapada, indice,
       <a className="fila-parada pulsa" href={enlaceParada(id)} onClick={(e) => alAbrir(e, id, 'fila')}>
         <span className="fila-parada-titulo">
           <span className="fila-parada-nombre">{nombre}</span>
-          <span className="fila-parada-nota">{nota}</span>
+          {nota && <span className="fila-parada-nota">{nota}</span>}
         </span>
         {primero ? (
           <span className="fila-parada-buses" data-franja>

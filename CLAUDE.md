@@ -112,7 +112,7 @@ Móvil (PWA)
 | Pieza | Tecnología |
 |---|---|
 | Interfaz | React, TypeScript estricto, Vite, `vite-plugin-pwa` |
-| Mapa | MapLibre GL con teselas de OpenFreeMap (confirma sus condiciones) |
+| Mapa | MapLibre GL con teselas de OpenFreeMap. Condiciones vistas el 27-12-2026: gratis, sin clave ni límite de uso, citando la fuente y sin garantía de que siga funcionando |
 | Servidor | Cloudflare Workers y Durable Objects con SQLite |
 | Datos en el móvil | IndexedDB para el horario; `localStorage` para favoritas, idioma y tema |
 | Textos | `es.json` y `gl.json`, ningún texto suelto en los componentes |
@@ -122,12 +122,13 @@ Móvil (PWA)
 
 ### API propia
 
-De momento solo existe `/api/llegadas/:stopId`; las demás son de fases siguientes.
+De momento existen `/api/llegadas/:stopId`, `/api/buses` y `/api/direcciones`; las demás son de fases siguientes.
 
 | Ruta | Qué hace | Caché |
 |---|---|---|
 | `GET /api/llegadas/:stopId` | Llegadas de una parada | 10 s |
-| `GET /api/buses` | Posiciones reducidas: línea, lat, lon, rumbo, hora | 10 s |
+| `GET /api/direcciones?q=` | Busca calles y portales de Santiago; con `id`, `tipo` y `portal`, el punto de una | no |
+| `GET /api/buses` | Posiciones reducidas: línea, viaje, lat, lon, rumbo y edad en segundos | 10 s |
 | `GET /api/retrasos` | Retrasos para el planificador | 20 s |
 | `POST /api/avisos` | Crea un aviso | no |
 | `DELETE /api/avisos/:id` | Cancela un aviso | no |
@@ -139,14 +140,19 @@ De momento solo existe `/api/llegadas/:stopId`; las demás son de fases siguient
 
 ## Pantallas
 
-Barra inferior con cuatro pestañas. En la fase 1 solo están **Paradas** y **Más**, y Más aún no tiene líneas ni avisos: cada parte se añade en su fase, sin botones que no hagan nada.
+Barra inferior con cinco pestañas: **Paradas**, **Favoritas**, **Mapa**, **Ir a** y **Más**. Más aún no tiene avisos: cada parte se añade en su fase, sin botones que no hagan nada.
 
-1. **Paradas** (inicio): favoritas arriba, luego las cercanas y un buscador por nombre o código, sin distinguir tildes.
-2. **Mapa**: paradas y buses en vivo, con filtro por línea.
-3. **Ir a**: origen, destino y hora de salida o llegada.
-4. **Más**: líneas y horarios, avisos activos, idioma, tema, ayuda para instalar, acerca de.
+1. **Paradas** (inicio): buscador por nombre o código, sin distinguir tildes, y las paradas cercanas. Guarda en el móvil las 5 últimas búsquedas, y una favorita se encuentra también por su nombre propio.
+2. **Favoritas**: solo las marcadas con la estrella, cada una con el nombre que se le quiera poner. Pestaña propia, decidido el 27-12-2026. En «Editar» se ordenan, se quitan y se les pone nombre.
+3. **Mapa**: paradas y buses en vivo, con filtro por línea. Al tocar una parada salen sus próximos buses, y desde ahí se abre su detalle. Un bus con más de 60 s sin noticias se atenúa, y con más de 3 min desaparece. Faltan los trazados: el horario compacto no los lleva.
+4. **Ir a**: origen, destino y hora de salida o llegada.
+5. **Más**: líneas y horarios (salidas de cada trayecto por día, desde su primera parada), avisos activos, idioma, tema, ayuda para instalar, acerca de.
 
 **Detalle de parada** (la pantalla más importante): por cada bus, línea con su color, destino, minutos en grande, si es en directo o previsto, y un botón "Avísame".
+
+**Recorrido de un bus:** al tocar un bus de la lista pasa al cartel; al tocar el cartel, o "Ver todas sus paradas", se ven todas las paradas de ese viaje con su hora (decidido el 27-12-2026). Solo tu parada lleva minutos en directo. En las demás la hora es aproximada, y así se dice: la del horario más el retraso o adelanto que lleva el bus en tu parada.
+
+Con esas mismas horas se calcula a cuántas paradas está el bus y por dónde va: siempre "unas N paradas", y solo si va en directo. Las paradas ya pasadas salen plegadas. En el detalle, si paran varias líneas, se puede ver una sola; el filtro se quita al cerrar.
 
 ### Estados que siempre hay que cubrir
 
@@ -217,12 +223,16 @@ El fondo se lee de `routes.txt`; aquí está para comprobarlo. Si un color ofici
 
 ### Cómo llegar de A a B
 
-- Connection Scan Algorithm (CSA) o RAPTOR en un Web Worker del navegador, sobre el horario compacto.
-- Hasta 2 transbordos, 2 min mínimos para cambiar de bus y caminata configurable (15 min por defecto).
+- Hecho con RAPTOR (`core/planificador.ts`) sobre el horario compacto. Tarda unos 5 ms en un ordenador, así que no usa un Web Worker.
+- Hasta 2 transbordos, 2 min mínimos para cambiar de bus y caminata configurable (15 min por defecto, en todo el viaje).
 - Al principio, caminata = distancia en línea recta x 1,3 a 4,5 km/h. Indica que es aproximada: Santiago tiene cuestas.
 - Devuelve hasta 3 opciones (llega antes, menos transbordos, menos caminar) y también "ir andando" si compensa.
-- Primero calcula con el horario; después añade los retrasos y avisa si un transbordo peligra.
-- Destino: parada, punto del mapa o lista propia de sitios (Obradoiro, Campus Sur, Campus Norte, Hospital Clínico, estación, aeropuerto...). La búsqueda de calles es opcional: propónme un servicio gratuito y sus condiciones.
+- Las rutas se eligen con el horario. La opción abierta sigue sus buses en directo con `/api/llegadas` (los que salen en la próxima hora) y avisa si un transbordo peligra. Elegir ya con los retrasos queda pendiente: hace falta `/api/retrasos`.
+- El plan no cambia solo mientras se sigue: se recalcula al cambiar algo o al pulsar "Actualizar".
+- Cada opción dice en cuánto hay que salir y dibuja lo que dura cada parte. "Antes" y "Más tarde" buscan otros buses, y el viaje se puede compartir como texto.
+- Los 5 últimos sitios elegidos se guardan solo en el móvil y se pueden borrar.
+- Origen y destino: ubicación, parada, sitio de `data/sitios.json` o calle. Los sitios usan la posición de la parada que lleva su nombre; el Obradoiro, que no tiene, sus coordenadas. Falta elegir un punto en el mapa.
+- Calles: **CartoCiudad** (oficial, gratis, sin cuenta, CC BY 4.0, hay que citarlo; no publica límites de uso). Con "calle del Franco" no encuentra "RUA FRANCO (DO)" y le faltan números: por eso `intentosDeCalle` quita el tipo de vía y, si no hay nada, el número. Aprobado el 27-12-2026. Solo se le pregunta al pulsar "Buscar la calle", nunca mientras se escribe.
 
 ### Avisos
 
@@ -237,7 +247,8 @@ Dos tipos: **"Tu bus llega"** (faltan X min) y **"Sal ya"** (tiempo de llegada m
 
 ## Privacidad
 
-- La ubicación no sale del móvil. Favoritos e historial, tampoco.
+- La ubicación no sale del móvil. Favoritos e historial, tampoco. La única excepción es el texto de una calle, que pasa por nuestro servidor hasta CartoCiudad al pulsar "Buscar la calle"; no se guarda.
+- El móvil pide las calles del mapa directamente a OpenFreeMap, que recibe la zona que se mira (no la ubicación, aunque al pulsar "Dónde estoy" la zona es la de alrededor). Se explica en "Acerca de".
 - El servidor solo guarda la suscripción push, la parada y el viaje, mientras el aviso esté activo.
 - Sin cookies ni rastreadores. Ninguna clave en el repositorio.
 
@@ -245,7 +256,7 @@ Dos tipos: **"Tu bus llega"** (faltan X min) y **"Sal ya"** (tiempo de llegada m
 
 ```
 config.ts   todas las direcciones externas
-app/        PWA (pantallas, componentes, estado, dibujo, i18n)
+app/        PWA (pantallas, componentes, estado, dibujo, mapa, i18n)
 core/       lógica pura: horarios, fechas, planificador
 worker/     proxy, avisos, push
 data/       conversor GTFS -> JSON, overrides.json, sitios.json
@@ -269,7 +280,7 @@ Hecho cuando: el conversor da 20 líneas y unas 759 paradas, y las salidas de 3 
 **1. Próximos buses.** Paradas, favoritas, cercanas, buscador, detalle, instalación, sin conexión y los dos idiomas.
 Hecho cuando: la uso en la calle, y en modo avión sigue enseñando horarios.
 
-**2. Mapa en vivo.** Paradas, trazados y buses.
+**2. Mapa en vivo.** Paradas y buses (hechos) y trazados.
 Hecho cuando: va fluido en un móvil normal y los buses con datos viejos se atenúan o desaparecen.
 
 **3. Avisos.** Los dos tipos, en iPhone y Android.

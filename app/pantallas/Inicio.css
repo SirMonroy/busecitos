@@ -27,6 +27,7 @@
   letter-spacing: -.035em;
   text-wrap: balance;
 }
+.inicio-vacio p { text-wrap: pretty; }
 .inicio-pie {
   display: grid;
   justify-items: start;

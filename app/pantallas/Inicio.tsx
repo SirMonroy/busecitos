@@ -1,21 +1,18 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { Indice } from '../../core/horario.ts';
 import { paradasCercanas } from '../../core/paradas.ts';
-import type { Parada } from '../../core/tipos.ts';
-import { Buscador, Resultados } from '../componentes/Buscador.tsx';
-import { FilaParada } from '../componentes/FilaParada.tsx';
-import { idioma } from '../estado/ajustes.ts';
-import { usarDirecto, type Directo } from '../estado/directo.ts';
-import { favoritas } from '../estado/favoritas.ts';
+import { Buscador, Recientes, Resultados } from '../componentes/Buscador.tsx';
+import { ListaParadas } from '../componentes/ListaParadas.tsx';
+import { favoritas, usarNombres } from '../estado/favoritas.ts';
 import { usarInstalacion } from '../estado/instalar.ts';
-import { usarRuta } from '../estado/ruta.ts';
+import { recientes } from '../estado/recientes.ts';
 import { pedirUbicacion, usarUbicacion } from '../estado/ubicacion.ts';
-import { fechaLarga, usarTextos } from '../i18n/index.ts';
+import { usarTextos } from '../i18n/index.ts';
 import './Inicio.css';
 
 const CERCANAS = 5;
 
-/** Buscador, favoritas y paradas cercanas. */
+/** Buscador y paradas cercanas. */
 export function Inicio({ indice }: { indice: Indice }) {
   const t = usarTextos();
   const [texto, ponerTexto] = useState('');
@@ -26,37 +23,30 @@ export function Inicio({ indice }: { indice: Indice }) {
         <img src="/icono.svg" alt="" width="48" height="48" />
         <Buscador texto={texto} alCambiar={ponerTexto} />
       </header>
-      {texto.trim() ? <Resultados texto={texto} indice={indice} /> : <MisParadas indice={indice} />}
+      {texto.trim() ? <Resultados texto={texto} indice={indice} /> : <Cercanas indice={indice} />}
     </main>
   );
 }
 
-function MisParadas({ indice }: { indice: Indice }) {
+function Cercanas({ indice }: { indice: Indice }) {
   const t = usarTextos();
-  const tapada = usarTapada();
   const guardadas = favoritas.usar();
+  const nombres = usarNombres();
   const ubicacion = usarUbicacion();
+  const hayRecientes = recientes.usar().length > 0;
   const instalada = usarInstalacion() === 'instalada';
   const { horario } = indice;
 
-  const porId = useMemo(() => new Map(horario.paradas.map((p) => [p[0], p])), [horario]);
   const cerca = useMemo(
     () => (ubicacion.estado === 'lista' ? paradasCercanas(horario, ubicacion.lat, ubicacion.lon, Infinity) : []),
     [horario, ubicacion],
   );
-  const lista: { parada: Parada; nota: string }[] = [
-    ...guardadas.flatMap((id) => {
-      const parada = porId.get(id);
-      return parada ? [{ parada, nota: t('inicio.favorita') }] : [];
-    }),
-    ...cerca
-      .filter((c) => !guardadas.includes(c.parada[0]))
-      .slice(0, CERCANAS)
-      .map((c) => ({ parada: c.parada, nota: t('inicio.a_metros', { n: Math.round(c.distancia) }) })),
-  ];
-
-  const [estados, ponerEstados] = useState<Record<string, Directo['estado'] | null>>({});
-  const alSaber = useCallback((id: string, estado: Directo['estado'] | null) => ponerEstados((e) => (e[id] === estado ? e : { ...e, [id]: estado })), []);
+  // Las favoritas también salen aquí si están cerca, con su nombre.
+  const lista = cerca.slice(0, CERCANAS).map(({ parada, distancia }) => ({
+    parada,
+    propio: guardadas.includes(parada[0]) ? nombres[parada[0]] : undefined,
+    nota: t('inicio.a_metros', { n: Math.round(distancia) }),
+  }));
 
   const lugar =
     ubicacion.estado === 'denegada' ? t('inicio.denegada')
@@ -67,13 +57,8 @@ function MisParadas({ indice }: { indice: Indice }) {
 
   return (
     <>
-      <Aviso estados={lista.map(({ parada }) => estados[parada[0]])} version={horario.version} />
-      <ul>
-        {lista.map(({ parada, nota }, i) => (
-          <FilaParada key={parada[0]} parada={parada} nota={nota} grande={i === 0} tapada={tapada} indice={indice} alSaber={alSaber} />
-        ))}
-      </ul>
-      {!lista.length && ubicacion.estado !== 'buscando' && (
+      <ListaParadas filas={lista} indice={indice} />
+      {!lista.length && !hayRecientes && ubicacion.estado !== 'buscando' && (
         <div className="inicio-vacio">
           <h2>{t('inicio.vacio_titulo')}</h2>
           <p>{t('inicio.vacio')}</p>
@@ -86,6 +71,9 @@ function MisParadas({ indice }: { indice: Indice }) {
             {t('inicio.cercanas')}
           </button>
         )}
+      </div>
+      <Recientes indice={indice} />
+      <div className="inicio-pie">
         {!instalada && (
           <a className="inicio-instalar" href="#/mas">
             {t('inicio.instalar')}
@@ -94,33 +82,4 @@ function MisParadas({ indice }: { indice: Indice }) {
       </div>
     </>
   );
-}
-
-/** Dice arriba que no hay directo. Si alguna parada sí lo tiene, el problema no es general y no se dice nada. */
-function Aviso({ estados, version }: { estados: (Directo['estado'] | null | undefined)[]; version: string }) {
-  const t = usarTextos();
-  const lengua = idioma.usar();
-  const sinConexion = usarDirecto(null).estado === 'sin-conexion';
-  let aviso = '';
-  if (!estados.includes('bien')) {
-    if (sinConexion) aviso = `${t('comun.sin_conexion')}. ${t('comun.horario_guardado', { fecha: fechaLarga(version, lengua) })}`;
-    else if (estados.includes('caido')) aviso = `${t('comun.sin_directo')}. ${t('inicio.segun_horario')}`;
-  }
-  return <p role="status" className={aviso ? 'inicio-linea inicio-aviso' : 'oculto'}>{aviso}</p>;
-}
-
-/**
- * Si hay una parada abierta encima del inicio. Tarda un poco en decir que sí, para que los colores no se apaguen
- * mientras el cartel todavía está creciendo.
- */
-function usarTapada(): boolean {
-  const ruta = usarRuta();
-  const abierta = ruta.pantalla === 'paradas' && ruta.parada !== null;
-  const [tapada, ponerTapada] = useState(abierta);
-  useEffect(() => {
-    if (!abierta) return ponerTapada(false);
-    const espera = setTimeout(() => ponerTapada(true), 600);
-    return () => clearTimeout(espera);
-  }, [abierta]);
-  return abierta && tapada;
 }

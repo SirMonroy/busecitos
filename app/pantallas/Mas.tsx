@@ -1,9 +1,15 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { ENLACES } from '../../config.ts';
 import type { Indice } from '../../core/horario.ts';
+import type { Linea } from '../../core/tipos.ts';
+import { Opciones } from '../componentes/Opciones.tsx';
+import { Placa } from '../componentes/Placa.tsx';
+import { cifras } from '../dibujo/cifras.ts';
+import { coloresDe } from '../dibujo/colores.ts';
 import { idioma, tema, type Idioma, type Tema } from '../estado/ajustes.ts';
 import { actualizarAhora, usarHayNueva } from '../estado/actualizar.ts';
 import { instalar, usarInstalacion } from '../estado/instalar.ts';
+import { avanzar, enlaceLinea } from '../estado/ruta.ts';
 import licenciaFamiljen from '../fuentes/OFL-familjen-grotesk.txt?no-inline';
 import licenciaSofia from '../fuentes/OFL-sofia-sans.txt?no-inline';
 import { fechaLarga, usarTextos, type Clave } from '../i18n/index.ts';
@@ -12,7 +18,10 @@ import './mas.css';
 const NOMBRES = {
   'buses-compostela': ENLACES.datos,
   'CC BY-SA 4.0': ENLACES.licencia,
+  CartoCiudad: ENLACES.direcciones,
   GitHub: ENLACES.codigo,
+  OpenFreeMap: ENLACES.mapa,
+  OpenStreetMap: ENLACES.calles,
   'Familjen Grotesk': licenciaFamiljen,
   'Sofia Sans': licenciaSofia,
 };
@@ -41,16 +50,72 @@ export function Mas({ indice }: { indice: Indice }) {
         </section>
       )}
       <Instalar />
-      <Opciones nombre="idioma" titulo={t('mas.idioma')} opciones={IDIOMAS} valor={lengua} elegir={idioma.poner} />
-      <Opciones nombre="tema" titulo={t('mas.tema')} opciones={TEMAS} valor={aspecto} elegir={tema.poner} />
+      <Leyenda linea={indice.horario.lineas.find((l) => l.nombre === '4') ?? indice.horario.lineas[0]!} />
+      <section>
+        <h2>{t('mas.lineas')}</h2>
+        <ul className="mas-lineas">
+          {indice.horario.lineas.map((l) => (
+            <li key={l.id}>
+              <a
+                className="pulsa"
+                href={enlaceLinea(l.id)}
+                aria-label={`${t('comun.linea', { linea: l.nombre })}: ${l.recorrido}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  avanzar(enlaceLinea(l.id));
+                }}
+              >
+                <Placa linea={l} grande />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <Opciones nombre="idioma" titulo={t('mas.idioma')} opciones={IDIOMAS.map(([id, texto]) => [id, t(texto), id])} valor={lengua} elegir={idioma.poner} />
+      <Opciones nombre="tema" titulo={t('mas.tema')} opciones={TEMAS.map(([id, texto]) => [id, t(texto)])} valor={aspecto} elegir={tema.poner} />
       <section>
         <h2>{t('mas.acerca')}</h2>
         <p>{t('mas.horario', { version: dia(version), desde: dia(desde), hasta: dia(hasta) })}</p>
         <p>{conEnlaces(t('mas.atribucion'))}</p>
+        <p>{conEnlaces(t('mas.mapa'))}</p>
+        <p>{conEnlaces(t('mas.direcciones'))}</p>
         <p>{conEnlaces(t('mas.codigo'))}</p>
         <p>{conEnlaces(t('mas.letras'))}</p>
       </section>
     </main>
+  );
+}
+
+/** La regla de los carteles: con color va en directo; sin color, es el horario. */
+function Leyenda({ linea }: { linea: Linea }) {
+  const t = usarTextos();
+  const { fondo, letra } = coloresDe(linea);
+  return (
+    <section>
+      <h2>{t('mas.leer')}</h2>
+      <div className="mas-leyenda">
+        <p>
+          <Muestra texto="4" onda={2.8} estilo={{ background: fondo, borderColor: fondo, color: letra }} />
+          <span>{t('mas.leer_directo')}</span>
+        </p>
+        <p>
+          <Muestra texto="18:32" onda={0} />
+          <span>{t('mas.leer_previsto')}</span>
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function Muestra({ texto, onda, estilo }: { texto: string; onda: number; estilo?: CSSProperties }) {
+  const { d, ancho } = cifras(texto, 34, onda);
+  return (
+    <span className="mas-muestra" style={estilo} aria-hidden="true">
+      <svg viewBox={`0 0 ${ancho} 34`} width={ancho} height="34" className="cifras">
+        <path d={d} fill="currentColor" />
+      </svg>
+      {onda > 0 && 'min'}
+    </span>
   );
 }
 
@@ -87,31 +152,6 @@ function Paso({ dibujo, children }: { dibujo: string; children: ReactNode }) {
       </svg>
       <span>{children}</span>
     </li>
-  );
-}
-
-interface PropiedadesOpciones<T extends string> {
-  nombre: string;
-  titulo: string;
-  opciones: [T, Clave][];
-  valor: T;
-  elegir: (valor: T) => void;
-}
-
-function Opciones<T extends string>({ nombre, titulo, opciones, valor, elegir }: PropiedadesOpciones<T>) {
-  const t = usarTextos();
-  return (
-    <fieldset>
-      <legend>{titulo}</legend>
-      <div className="mas-opciones">
-        {opciones.map(([id, texto]) => (
-          <label key={id} className="pulsa" lang={nombre === 'idioma' ? id : undefined}>
-            <input type="radio" name={nombre} className="oculto" checked={id === valor} onChange={() => elegir(id)} />
-            {t(texto)}
-          </label>
-        ))}
-      </div>
-    </fieldset>
   );
 }
 

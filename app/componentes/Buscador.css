@@ -66,6 +66,12 @@
   letter-spacing: -.02em;
   text-wrap: balance;
 }
+.resultado-oficial {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
 .resultado-codigo {
   color: var(--suave);
   font-size: 15px;
@@ -77,4 +83,25 @@
   flex-wrap: wrap;
   gap: 5px;
   margin-top: 5px;
+}
+
+.recientes { padding-top: 20px; }
+.recientes-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+}
+.recientes-titulo h2 {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+.recientes-titulo button {
+  min-width: 48px;
+  min-height: 48px;
+  font-weight: 600;
+  text-align: right;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

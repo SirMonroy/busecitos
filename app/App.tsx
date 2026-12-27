@@ -1,10 +1,15 @@
 import { useLayoutEffect } from 'react';
+import { Espera, Fallo, Protegida } from './componentes/Estados.tsx';
 import { Navegacion } from './componentes/Navegacion.tsx';
 import { idioma, tema } from './estado/ajustes.ts';
 import { cargarHorario, usarHorario } from './estado/horario.ts';
 import { usarRuta } from './estado/ruta.ts';
 import { usarTextos } from './i18n/index.ts';
+import { Favoritas } from './pantallas/Favoritas.tsx';
 import { Inicio } from './pantallas/Inicio.tsx';
+import { IrA } from './pantallas/IrA.tsx';
+import { Linea } from './pantallas/Linea.tsx';
+import { Mapa } from './pantallas/Mapa.tsx';
 import { Mas } from './pantallas/Mas.tsx';
 import { Parada } from './pantallas/Parada.tsx';
 
@@ -25,26 +30,37 @@ export function App() {
     }
   }, [lengua, aspecto]);
 
+  // Cada pestaña empieza por arriba. Al cerrar una parada no cambia de pestaña, y se vuelve al mismo sitio.
+  useLayoutEffect(() => void scrollTo(0, 0), [ruta.pantalla, ruta.linea]);
+
   if (!indice) {
-    return (
-      <main className="pantalla" style={{ display: 'grid', placeContent: 'center', justifyItems: 'center', gap: 16 }}>
-        <p role="status">{t(estado === 'error' ? 'comun.sin_horario' : 'comun.cargando')}</p>
-        {estado === 'error' && (
-          <button type="button" className="pildora pulsa" onClick={() => void cargarHorario()}>
-            {t('comun.reintentar')}
-          </button>
-        )}
-      </main>
+    return estado === 'error' ? (
+      <Fallo titulo={t('comun.sin_horario')} texto={t('comun.sin_horario_ayuda')} boton={t('comun.reintentar')} alPulsar={() => void cargarHorario()} />
+    ) : (
+      <>
+        <Espera texto={t('comun.cargando')} />
+        <Navegacion actual={ruta.pantalla} />
+      </>
     );
   }
 
-  const parada = ruta.pantalla === 'paradas' ? ruta.parada : null;
+  const { pantalla, parada, bus, editar, linea } = ruta;
   return (
-    <>
-      {/* El inicio sigue debajo mientras se mira una parada, para volver al mismo sitio de la lista. */}
-      <div inert={parada !== null}>{ruta.pantalla === 'mas' ? <Mas indice={indice} /> : <Inicio indice={indice} />}</div>
-      <Parada stopId={parada} indice={indice} />
-      <Navegacion actual={ruta.pantalla} />
-    </>
+    <Protegida
+      donde={location.hash}
+      siFalla={<Fallo titulo={t('comun.fallo')} texto={t('comun.fallo_ayuda')} boton={t('comun.recargar')} alPulsar={() => location.reload()} />}
+      siempre={<Navegacion actual={pantalla} />}
+    >
+      {/* La pantalla sigue debajo mientras se mira una parada, para volver al mismo sitio. */}
+      <div inert={parada !== null}>
+        {pantalla === 'favoritas' ? <Favoritas indice={indice} />
+        : pantalla === 'mapa' ? <Mapa indice={indice} tapado={parada !== null} />
+        : pantalla === 'ir' ? <IrA indice={indice} editar={editar} />
+        : linea ? <Linea key={linea} id={linea} horario={indice.horario} />
+        : pantalla === 'mas' ? <Mas indice={indice} />
+        : <Inicio indice={indice} />}
+      </div>
+      <Parada stopId={parada} recorrido={bus} indice={indice} />
+    </Protegida>
   );
 }

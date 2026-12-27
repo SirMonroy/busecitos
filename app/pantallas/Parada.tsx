@@ -1,62 +1,88 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import type { Indice } from '../../core/horario.ts';
+import { lineasDeParada, type Indice } from '../../core/horario.ts';
 import { proximos, type Proximo } from '../../core/llegadas.ts';
+import { proximaParada, recorridoDe } from '../../core/recorrido.ts';
 import { Cartel, enDosLineas, tintaDe } from '../componentes/Cartel.tsx';
 import { FilaBus } from '../componentes/FilaBus.tsx';
+import { Icono } from '../componentes/Icono.tsx';
+import { Placa } from '../componentes/Placa.tsx';
+import { Recorrido } from '../componentes/Recorrido.tsx';
 import { vistaDe } from '../componentes/vista.ts';
 import { quieto } from '../dibujo/anima.ts';
 import { coloresDe } from '../dibujo/colores.ts';
 import { idioma } from '../estado/ajustes.ts';
 import { usarDirecto } from '../estado/directo.ts';
-import { cambiarFavorita, favoritas } from '../estado/favoritas.ts';
+import { cambiarFavorita, favoritas, usarNombres } from '../estado/favoritas.ts';
 import { usarAhora } from '../estado/reloj.ts';
-import { enlaceParada, medir, origenDeParada, volver, type Origen } from '../estado/ruta.ts';
+import { abrirRecorrido, enlaceParada, medir, origenDeParada, volver, type Origen } from '../estado/ruta.ts';
 import { fechaLarga, usarTextos } from '../i18n/index.ts';
 import './parada.css';
 
 /**
  * Detalle de una parada, por encima del inicio. Está siempre montado para poder animar la salida: con
- * stopId = null no hay ninguna abierta.
+ * stopId = null no hay ninguna abierta. "recorrido" es la clave del bus del que se ven todas las paradas.
  */
-export function Parada({ stopId, indice }: { stopId: string | null; indice: Indice }) {
+export function Parada({ stopId, recorrido, indice }: { stopId: string | null; recorrido: string | null; indice: Indice }) {
   // La última abierta se queda hasta que termina de cerrarse.
   const [vista, setVista] = useState(stopId);
   if (stopId !== null && stopId !== vista) setVista(stopId);
   if (vista === null) return null;
-  return <Detalle key={vista} stopId={vista} indice={indice} abierta={stopId !== null} alCerrarse={() => setVista(null)} />;
+  return <Detalle key={vista} stopId={vista} recorrido={recorrido} indice={indice} abierta={stopId !== null} alCerrarse={() => setVista(null)} />;
 }
 
 interface PropiedadesDetalle {
   stopId: string;
+  recorrido: string | null;
   indice: Indice;
   abierta: boolean; // false mientras se cierra
   alCerrarse: () => void;
 }
 
-function Detalle({ stopId, indice, abierta, alCerrarse }: PropiedadesDetalle) {
+function Detalle({ stopId, recorrido, indice, abierta, alCerrarse }: PropiedadesDetalle) {
   const t = usarTextos();
   const lengua = idioma.usar();
   const ahora = usarAhora();
   const parada = indice.horario.paradas.find((p) => p[0] === stopId);
   const { estado, llegadas } = usarDirecto(parada ? stopId : null);
   const esFavorita = favoritas.usar().includes(stopId);
-  const lista = useMemo(() => proximos(indice, stopId, ahora, llegadas), [indice, stopId, ahora, llegadas]);
+  const lineas = useMemo(() => lineasDeParada(indice, stopId), [indice, stopId]);
+  const [filtro, setFiltro] = useState<string | null>(null); // id de la única línea que se quiere ver
+  const lista = useMemo(
+    () => (filtro === null ? proximos(indice, stopId, ahora, llegadas) : proximos(indice, stopId, ahora, llegadas, 200).filter((b) => b.linea.id === filtro).slice(0, 12)),
+    [indice, stopId, ahora, llegadas, filtro],
+  );
+  const propio = usarNombres()[stopId]?.trim();
 
   const [elegido, setElegido] = useState<string | null>(null);
   const [vez, setVez] = useState(0);
-  if (!abierta && elegido !== null) {
-    // El cartel del inicio enseña el primer bus: para encajar con él se cambia de golpe, sin ola.
+  if (!abierta && (elegido !== null || filtro !== null)) {
+    // El cartel del inicio enseña el primer bus de cualquier línea: para encajar con él se cambia de golpe, sin ola.
     setElegido(null);
+    setFiltro(null);
     setVez(vez + 1);
   }
+  // El bus del recorrido abierto es también el del cartel: al volver sigue ahí.
+  if (abierta && recorrido !== null && recorrido !== elegido) setElegido(recorrido);
   const bus = lista.find((b) => b.clave === elegido) ?? lista[0];
+  const claveBus = bus?.clave;
+  const datosBus = useMemo(() => (claveBus === undefined ? null : recorridoDe(indice, claveBus, stopId)), [indice, claveBus, stopId]);
+  const tieneRecorrido = datosBus !== null;
+  const siguiente = datosBus && bus?.directo ? proximaParada(datosBus, bus.hora - datosBus.paradas[datosBus.aqui]!.hora, ahora) : null;
+  const faltan = datosBus && siguiente !== null ? datosBus.aqui - siguiente + 1 : 0;
+
+  // El último recorrido abierto se queda hasta que termina de cerrarse.
+  const [visto, setVisto] = useState(recorrido);
+  if (recorrido !== null && recorrido !== visto) setVisto(recorrido);
+  const datosVisto = useMemo(() => (visto === null ? null : recorridoDe(indice, visto, stopId)), [indice, visto, stopId]);
+  const busVisto = lista.find((b) => b.clave === visto);
 
   const pantalla = useRef<HTMLElement>(null);
   const rollo = useRef<HTMLDivElement>(null);
   const cartel = useRef<HTMLDivElement>(null);
   usarApertura(pantalla, rollo, cartel, stopId, abierta, alCerrarse);
   usarFondoQuieto(abierta);
-  usarColorDelSistema(abierta && bus?.directo ? coloresDe(bus.linea).fondo : null);
+  const enCabecera = recorrido === null ? bus : busVisto;
+  usarColorDelSistema(abierta && enCabecera?.directo ? coloresDe(enCabecera.linea).fondo : null);
 
   const elegir = (b: Proximo) => {
     setElegido(b.clave);
@@ -64,16 +90,27 @@ function Detalle({ stopId, indice, abierta, alCerrarse }: PropiedadesDetalle) {
     rollo.current?.scrollTo({ top: 0, behavior: quieto() ? 'auto' : 'smooth' });
   };
 
-  const nombre = parada?.[1] ?? t('parada.no_existe', { codigo: stopId });
+  const botonRecorrido = useRef<HTMLButtonElement>(null);
+  const alCerrarRecorrido = () => {
+    setVisto(null);
+    botonRecorrido.current?.focus({ preventScroll: true });
+  };
+
+  const oficial = parada?.[1] ?? t('parada.no_existe', { codigo: stopId });
+  const nombre = (parada && esFavorita && propio) || oficial;
+  // Con nombre propio, el oficial (el que pone en el poste) se sigue viendo junto al código.
+  const codigo = t('parada.codigo', { codigo: stopId }) + (nombre === oficial ? '' : ` · ${oficial}`);
   return (
     <main ref={pantalla} className="parada" tabIndex={-1} aria-label={nombre} inert={!abierta}>
       <div className="parada-fondo" />
-      <div ref={rollo} className="parada-rollo">
+      <div ref={rollo} className="parada-rollo" inert={recorrido !== null}>
         <div className="parada-columna">
           <div className="parada-heroe" style={{ color: bus && tintaDe(bus) }}>
             {bus ? (
               <div
                 ref={cartel}
+                className={tieneRecorrido ? 'parada-tocable' : undefined}
+                onClick={tieneRecorrido ? () => abrirRecorrido(stopId, bus.clave) : undefined} // con teclado, el botón de debajo
                 tabIndex={-1}
                 role="group"
                 aria-label={t('parada.bus', { linea: bus.linea.nombre, destino: bus.destino, cuando: vistaDe(bus, ahora, t).leer })}
@@ -83,7 +120,7 @@ function Detalle({ stopId, indice, abierta, alCerrarse }: PropiedadesDetalle) {
             ) : (
               <div className="parada-sin-cartel">
                 <h1>{nombre}</h1>
-                {parada && <p className="parada-codigo-suelto">{t('parada.codigo', { codigo: stopId })}</p>}
+                {parada && <p className="parada-codigo-suelto">{codigo}</p>}
                 {parada ? (
                   <p>{t('comun.sin_buses')}</p>
                 ) : (
@@ -95,7 +132,7 @@ function Detalle({ stopId, indice, abierta, alCerrarse }: PropiedadesDetalle) {
             )}
             {bus && (
               <p className={enDosLineas(nombre) ? 'parada-codigo parada-codigo-largo parada-mando cartel-tinte' : 'parada-codigo parada-mando cartel-tinte'}>
-                {t('parada.codigo', { codigo: stopId })}
+                {codigo}
               </p>
             )}
             <button type="button" className="parada-volver parada-mando cartel-tinte" aria-label={t('parada.volver')} onClick={volver}>
@@ -114,6 +151,33 @@ function Detalle({ stopId, indice, abierta, alCerrarse }: PropiedadesDetalle) {
             )}
           </div>
           <div className="parada-lista">
+            {bus && tieneRecorrido && (
+              <button
+                ref={botonRecorrido}
+                type="button"
+                className="parada-recorrido"
+                style={bus.directo ? { background: coloresDe(bus.linea).fondo, color: coloresDe(bus.linea).letra } : undefined}
+                onClick={() => abrirRecorrido(stopId, bus.clave)}
+              >
+                <span>
+                  {t('recorrido.ver')}
+                  {faltan > 0 && <span className="parada-faltan">{t(faltan === 1 ? 'recorrido.falta_una' : 'recorrido.faltan', { n: faltan })}</span>}
+                </span>
+                <Icono d="M4 12 H19.5 M13 5 L20 12 L13 19" />
+              </button>
+            )}
+            {lineas.length > 1 && (
+              <div className="parada-filtro" role="group" aria-label={t('parada.filtro')}>
+                <button type="button" className="parada-todas" aria-pressed={filtro === null} onClick={() => setFiltro(null)}>
+                  {t('parada.todas')}
+                </button>
+                {lineas.map((l) => (
+                  <button key={l.id} type="button" aria-label={t('comun.linea', { linea: l.nombre })} aria-pressed={filtro === l.id} onClick={() => setFiltro(filtro === l.id ? null : l.id)}>
+                    <Placa linea={l} grande />
+                  </button>
+                ))}
+              </div>
+            )}
             {lista.length > 1 && (
               <ul aria-label={t('parada.siguientes')}>
                 {lista.map((b) =>
@@ -131,15 +195,10 @@ function Detalle({ stopId, indice, abierta, alCerrarse }: PropiedadesDetalle) {
           </div>
         </div>
       </div>
+      {visto !== null && (
+        <Recorrido key={visto} datos={datosVisto} bus={busVisto} ahora={ahora} abierto={recorrido !== null} alCerrarse={alCerrarRecorrido} />
+      )}
     </main>
-  );
-}
-
-function Icono({ d, relleno = false }: { d: string; relleno?: boolean }) {
-  return (
-    <svg viewBox="0 0 24 24" fill={relleno ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={d} />
-    </svg>
   );
 }
 

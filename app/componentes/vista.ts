@@ -13,6 +13,14 @@ export interface Vista {
 const DIAS = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'] as const;
 const PRONTO = 4 * 3600; // un bus de las 00:10 visto a las 23:30 no necesita que le digan "mañana"
 
+/** "Mañana" o el día de la semana; nada si es hoy o falta poco. */
+export function diaDe(hora: number, ahora: number, t: Traductor): string {
+  const hoy = enMadrid(ahora).fecha;
+  const { fecha } = enMadrid(hora);
+  if (fecha === hoy || hora - ahora <= PRONTO) return '';
+  return fecha === sumarDias(hoy, 1) ? t('comun.manana') : t(`dias.${DIAS[diaSemana(fecha)]!}`);
+}
+
 export function vistaDe(p: Proximo, ahora: number, t: Traductor): Vista {
   if (p.directo) {
     const n = minutosHasta(p.hora, ahora);
@@ -20,9 +28,6 @@ export function vistaDe(p: Proximo, ahora: number, t: Traductor): Vista {
     return { cifras: String(n), unidad: t('comun.min'), dia: '', leer: t(n === 1 ? 'comun.leer_minuto' : 'comun.leer_minutos', { n }) };
   }
   const hora = horaCorta(p.hora);
-  const hoy = enMadrid(ahora).fecha;
-  const { fecha } = enMadrid(p.hora);
-  let dia = '';
-  if (fecha !== hoy && p.hora - ahora > PRONTO) dia = fecha === sumarDias(hoy, 1) ? t('comun.manana') : t(`dias.${DIAS[diaSemana(fecha)]!}`);
+  const dia = diaDe(p.hora, ahora, t);
   return { cifras: hora, unidad: '', dia, leer: t('comun.leer_previsto', { hora: dia ? `${dia}, ${hora}` : hora }) };
 }

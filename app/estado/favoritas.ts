@@ -10,3 +10,24 @@ export function cambiarFavorita(stopId: string): void {
   // Pide al navegador que no borre estos datos si al móvil le falta espacio.
   if (!quitar) navigator.storage?.persist?.().catch(() => {});
 }
+
+export const LARGO_NOMBRE = 30; // lo que cabe en una línea del cartel
+
+/**
+ * Los nombres puestos por la persona, por código de parada. Van aparte de la lista para no tocar las favoritas ya
+ * guardadas. Al quitar una favorita su nombre se queda, por si ha sido sin querer.
+ */
+const nombres = crearAlmacen<Record<string, string>>(
+  'nombres',
+  {},
+  (x): x is Record<string, string> => typeof x === 'object' && x !== null && !Array.isArray(x) && Object.values(x).every((n) => typeof n === 'string'),
+);
+
+/** Tal como se está escribiendo. Vacío: vuelve a salir el nombre oficial. */
+export function ponerNombre(stopId: string, nombre: string): void {
+  const { [stopId]: _, ...resto } = nombres.leer();
+  nombres.poner(nombre ? { ...resto, [stopId]: nombre } : resto);
+}
+
+/** El nombre propio de cada favorita que lo tenga. */
+export const usarNombres = nombres.usar;

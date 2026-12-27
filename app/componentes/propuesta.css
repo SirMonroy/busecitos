@@ -1,0 +1,108 @@
+.propuesta { border-top: 2px solid var(--tinta); }
+.propuesta:last-child { border-bottom: 2px solid var(--tinta); }
+.propuesta-titulo {
+  position: relative; /* encierra el texto oculto */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  width: 100%;
+  padding: 14px 20px;
+  text-align: left;
+}
+.propuesta-titulo:focus-visible { outline-offset: -5px; }
+.propuesta-titulo:active { background: color-mix(in srgb, var(--tinta) 8%, var(--papel)); }
+.propuesta-horas {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+}
+.propuesta-horas > svg:not(.cifras) { width: calc(20 * var(--u)); }
+.propuesta-duracion {
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: calc(21 * var(--u));
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+.propuesta-tira {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.propuesta-tira > span { min-width: 0; }
+.propuesta-tira .propuesta-bus, .propuesta-tira .propuesta-pie { flex-shrink: 0; }
+.propuesta-bus { display: flex; }
+.propuesta-bus .placa {
+  flex: 1;
+  height: 28px;
+  border-radius: 14px;
+}
+.propuesta-pie {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  height: 28px;
+  border-bottom: 3px dotted var(--tinta);
+  font-size: 16px;
+  font-weight: 600;
+}
+.propuesta-resumen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+.propuesta-resumen:empty { display: none; }
+.propuesta-motivos {
+  color: var(--suave);
+  font-size: 16px;
+}
+.propuesta-compartir { padding: 0 20px 20px 84px; }
+
+/* El bloque del bus: trazo discontinuo si es el horario, del color de la línea si va en directo */
+.pasos {
+  margin: 0;
+  padding: 4px 20px 20px;
+  list-style: none;
+}
+.paso {
+  position: relative;
+  padding: 0 0 18px 64px;
+}
+.paso p { line-height: 1.25; }
+.paso-hora {
+  position: absolute;
+  left: 0;
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.paso .paso-nota, .paso-estado { font-size: 15px; }
+.paso .paso-nota { color: var(--suave); }
+.paso-fin { padding-bottom: 0; font-weight: 600; }
+.paso-aviso {
+  margin-top: 4px;
+  font-weight: 700;
+}
+.paso-parada {
+  padding-block: 11px; /* 44 px para el dedo, sin separar las líneas */
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+.paso-bloque {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 2px dashed var(--tinta);
+}
+.paso-textos { min-width: 0; }
+.paso-destino {
+  display: block;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.paso-estado { display: block; }
