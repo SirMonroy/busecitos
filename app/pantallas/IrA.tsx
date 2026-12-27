@@ -178,6 +178,18 @@ function Resultados({ indice, viaje, destino }: { indice: Indice; viaje: Viaje; 
               />
             ))}
           </ul>
+          {mejor && (
+            <div className="ir-otros">
+              {modo !== 'ahora' && (
+                <button type="button" className="pildora pulsa" onClick={() => cambiarViaje({ modo: 'llegar', hora: Math.floor((mejor.llega - 1) / 60) * 60 })}>
+                  {t('ir.mas_pronto')}
+                </button>
+              )}
+              <button type="button" className="pildora pulsa" onClick={() => cambiarViaje({ modo: 'salir', hora: Math.floor(Math.min(...opciones.map((o) => o.sale)) / 60) * 60 + 60 })}>
+                {t('ir.mas_tarde')}
+              </button>
+            </div>
+          )}
           <p className="ir-linea ir-nota">{t('ir.aproximado')}</p>
         </>
       )}

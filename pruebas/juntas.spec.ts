@@ -99,3 +99,19 @@ test.describe('junto a Senra', () => {
     await expect(tarjeta).toContainText('Casa');
   });
 });
+
+test('las últimas búsquedas de Paradas y los sitios recientes de Ir a no se pisan', async ({ page }) => {
+  await abrir(page);
+  await page.getByRole('searchbox').fill('senra 14');
+  await page.getByRole('main').getByRole('listitem').getByRole('link').first().click();
+  await page.getByRole('button', { name: 'Volver' }).click();
+  await pestana(page, 'Ir a').click();
+  await page.getByRole('button', { name: /^Hasta/ }).click();
+  await page.getByRole('button', { name: /^Aeropuerto$/ }).click();
+  await page.reload();
+  await page.getByRole('button', { name: /^Hasta/ }).click();
+  await expect(page.getByRole('button', { name: 'Aeropuerto Reciente' })).toBeVisible();
+  await page.getByRole('button', { name: 'Borrar los recientes' }).click();
+  await pestana(page, 'Paradas').click();
+  await expect(page.getByRole('region', { name: 'Últimas búsquedas' }).getByRole('link')).toContainText('Senra nº 14');
+});

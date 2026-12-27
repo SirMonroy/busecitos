@@ -14,7 +14,7 @@ async function elegir(page: Page, campo: 'Desde' | 'Hasta', buscar: string, fila
 async function intermodalAeropuerto(page: Page, opciones: Opciones = {}) {
   await abrir(page, '/#/ir', opciones);
   await elegir(page, 'Desde', 'intermodal', /^Estación Intermodal/);
-  await elegir(page, 'Hasta', '', /^Aeropuerto$/);
+  await elegir(page, 'Hasta', '', /^Aeropuerto( Reciente)?$/);
 }
 
 test('de la estación al aeropuerto: propone la línea 2 y enseña los pasos', async ({ page }) => {
@@ -34,15 +34,16 @@ test('de la estación al aeropuerto: propone la línea 2 y enseña los pasos', a
 
 test('el plan se queda igual al volver de una parada, y no cambia solo', async ({ page }) => {
   await intermodalAeropuerto(page);
-  const antes = await propuestas(page).first().textContent();
+  // La cuenta atrás sí se mueve; el viaje, no.
+  const antes = new RegExp(/^De .*? min\. Línea \w+/.exec((await propuestas(page).first().textContent())!)![0]);
   await page.getByRole('link', { name: 'AEROPORTO' }).click();
   await expect(page).toHaveURL('/#/parada/000321');
   await page.goBack();
-  await expect(propuestas(page).first()).toHaveText(antes!);
+  await expect(propuestas(page).first()).toHaveText(antes);
   await page.clock.runFor('01:00:00');
-  await expect(propuestas(page).first()).toHaveText(antes!);
+  await expect(propuestas(page).first()).toHaveText(antes);
   await page.getByRole('button', { name: 'Actualizar' }).click();
-  await expect(propuestas(page).first()).not.toHaveText(antes!);
+  await expect(propuestas(page).first()).not.toHaveText(antes);
 });
 
 test('el bus en directo se distingue y trae su hora', async ({ page }) => {
@@ -83,7 +84,7 @@ test('intercambia, avisa si es el mismo sitio y recuerda cuánto se quiere andar
   await page.getByRole('button', { name: 'Intercambiar origen y destino' }).click();
   await expect(page.getByRole('button', { name: /^Desde Aeropuerto/ })).toBeVisible();
   await expect(page.getByText('Sube en AEROPORTO')).toBeVisible();
-  await elegir(page, 'Hasta', '', /^Aeropuerto$/);
+  await elegir(page, 'Hasta', '', /^Aeropuerto( Reciente)?$/);
   await expect(page.getByText('El origen y el destino son el mismo sitio.')).toBeVisible();
   await page.getByText('30', { exact: true }).click();
   expect(await page.evaluate(() => localStorage.getItem('busecitos.andar'))).toBe('"30"');
@@ -98,7 +99,7 @@ test('las calles solo se buscan al pulsar el botón', async ({ page }) => {
     return r.fulfill({ json: [{ id: 'abc', tipo: 'callejero', portal: 0, nombre: 'CALLE DE PRUEBA', punto: null }] });
   });
   await abrir(page, '/#/ir');
-  await elegir(page, 'Hasta', '', /^Aeropuerto$/);
+  await elegir(page, 'Hasta', '', /^Aeropuerto( Reciente)?$/);
   await page.getByRole('button', { name: /^Desde/ }).click();
   await page.getByRole('searchbox').fill('calle de prueba');
   expect(pedidas).toEqual([]);
@@ -124,7 +125,7 @@ test('ubicación denegada: se puede elegir otro sitio', async ({ page }) => {
     navigator.geolocation.getCurrentPosition = (_, mal) => mal?.({ code: 1, PERMISSION_DENIED: 1 } as GeolocationPositionError);
   });
   await abrir(page, '/#/ir');
-  await elegir(page, 'Hasta', '', /^Aeropuerto$/);
+  await elegir(page, 'Hasta', '', /^Aeropuerto( Reciente)?$/);
   await elegir(page, 'Desde', '', 'Mi ubicación');
   await expect(page.getByText('Sin permiso de ubicación.')).toBeVisible();
   await elegir(page, 'Desde', 'senra', /^Senra nº 14/);
@@ -155,4 +156,49 @@ test.describe('con el permiso de ubicación ya dado', () => {
 test('sale en gallego', async ({ page }) => {
   await abrir(page, '/#/ir', { idioma: 'gl' });
   await expect(page.getByText('Escolle de onde saes e a onde vas')).toBeVisible();
+});
+
+test('cuenta atrás, y buses más tarde y antes', async ({ page }) => {
+  await intermodalAeropuerto(page);
+  const primera = propuestas(page).first();
+  await expect(primera).toHaveAccessibleName(/Sal (ya|en \d+ min)/);
+  const antes = await primera.textContent();
+  const salida = (texto: string | null) => /De (\d\d:\d\d)/.exec(texto!)![1]!;
+  await page.getByRole('button', { name: 'Más tarde' }).click();
+  await expect(primera).not.toHaveText(antes!);
+  expect(salida(await primera.textContent()) > salida(antes)).toBe(true);
+  await page.getByRole('button', { name: 'Antes', exact: true }).click();
+  await expect.poll(async () => salida(await primera.textContent())).toBe(salida(antes));
+});
+
+test('recuerda los últimos sitios en el móvil, y se pueden borrar', async ({ page }) => {
+  await intermodalAeropuerto(page);
+  await page.reload();
+  await page.getByRole('button', { name: /^Hasta/ }).click();
+  const filas = page.getByRole('main').getByRole('listitem');
+  await expect(filas.nth(1)).toHaveText('AeropuertoReciente');
+  await expect(filas.filter({ hasText: /^Aeropuerto/ })).toHaveCount(1);
+  await page.getByRole('button', { name: 'Borrar los recientes' }).click();
+  await expect(page.getByText('Reciente', { exact: true })).toHaveCount(0);
+  await expect(filas.filter({ hasText: /^Aeropuerto$/ })).toHaveCount(1);
+});
+
+test('comparte el viaje', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.share = async (dato) => void ((window as unknown as { compartido: unknown }).compartido = dato);
+  });
+  await intermodalAeropuerto(page);
+  await page.getByRole('button', { name: 'Compartir el viaje' }).click();
+  const { text } = await page.evaluate(() => (window as unknown as { compartido: { text: string } }).compartido);
+  expect(text).toMatch(/^Voy a Aeropuerto en bus\. Salgo a las \d\d:\d\d y llego sobre las \d\d:\d\d\.\n\d\d:\d\d Línea 2: .* → AEROPORTO \(\d\d:\d\d\)$/);
+});
+
+test('cabe en un móvil estrecho', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await abrir(page, '/#/ir');
+  await elegir(page, 'Desde', 'aeropuerto', /^Aeropuerto/);
+  await elegir(page, 'Hasta', 'clínico', /^Hospital Clínico/);
+  await expect(propuestas(page).first()).toBeVisible();
+  const sobra = await propuestas(page).evaluateAll((botones) => Math.max(...botones.map((b) => b.scrollWidth - b.clientWidth)));
+  expect(sobra).toBe(0);
 });
