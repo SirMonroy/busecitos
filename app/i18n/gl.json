@@ -63,7 +63,9 @@
     "dia_sin_directo": "{dia}, sen directo",
     "dia_sin_conexion": "{dia}, sen conexión",
     "no_existe": "Non existe a parada {codigo}",
-    "ver_paradas": "Ver as paradas"
+    "ver_paradas": "Ver as paradas",
+    "filtro": "Filtrar por liña",
+    "todas": "Todas"
   },
   "recorrido": {
     "ver": "Ver todas as súas paradas",
@@ -72,7 +74,11 @@
     "pasado": "Xa pasou pola túa parada",
     "aproximadas": "Horas aproximadas: as do horario, co atraso ou adianto que leva o bus na túa parada.",
     "horario": "Horas do horario.",
-    "sin_datos": "O horario non trae as paradas deste bus."
+    "sin_datos": "O horario non trae as paradas deste bus.",
+    "anteriores": "Ver {n} paradas anteriores",
+    "bus_aqui": "O bus vai por aquí, máis ou menos. Seguinte parada:",
+    "faltan": "O bus está a unhas {n} paradas",
+    "falta_una": "A próxima parada do bus é a túa"
   },
   "mas": {
     "titulo": "Máis",

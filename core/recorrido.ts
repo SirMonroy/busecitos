@@ -36,3 +36,13 @@ export function recorridoDe({ horario }: Indice, clave: string, stopId: string):
   }
   return null;
 }
+
+/**
+ * Posición de la próxima parada del bus, calculada con las horas del horario más su retraso: es aproximada.
+ * null si aún no ha salido de la cabecera. Si ya ha terminado, el número de paradas.
+ */
+export function proximaParada({ paradas }: Recorrido, retraso: number, ahora: number): number | null {
+  if (ahora < paradas[0]!.hora + retraso) return null;
+  const i = paradas.findIndex((p) => p.hora + retraso >= ahora);
+  return i < 0 ? paradas.length : i;
+}
