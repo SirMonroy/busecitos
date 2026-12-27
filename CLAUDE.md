@@ -72,7 +72,8 @@ Compactado son **76 trayectos y 75 perfiles de tiempo: unos 30 KB comprimidos** 
 - Usa siempre `calendar.txt` **y** `calendar_dates.txt`: los festivos van como domingo mediante excepciones.
 - La web oficial muestra en festivo el horario **laborable** (comprobado en la línea 10 para el 1 y el 6 de enero de 2027). El GTFS pone el de domingo, según el contrato. No la uses para validar festivos.
 - Para comparar con la web oficial, usa `https://bus.stela.gal/horarios/?linea=000006&dia=2026-12-28`: da todas las variantes de una línea con una sola petición. La página de cada línea solo enseña las variantes que circulan hoy. Ve despacio (una consulta cada 3 s): con unas 500 peticiones en pocos minutos empezó a dar errores 503.
-- Diferencias normales con esa web: repite 7 salidas laborables de la línea 1, pone los nocturnos de C2 y C4 en la víspera, y los días sin servicio no lista las líneas 12, 1A, 5A y 8A.
+- Diferencias normales con esa web: repite 7 salidas laborables de la línea 1, y pone los nocturnos de C2 y C4 en la víspera.
+- Esa web solo ofrece las líneas que circulan el día en que la consultas, aunque pidas otra fecha: en domingo no salen la 12, 1A, 5A y 8A en el menú (comprobado el 27-12-2026; con la 12 tampoco sirve la dirección directa). Para compararlas hay que entrar un día en que circulen. **Pendiente: la línea 12**, en laborable y sábado.
 - El GTFS ya recoge los horarios especiales del 31 de diciembre y el 1 de enero, salvo dos nocturnos del 1 de enero (C2 a las 5:30 y C4 a las 6:00).
 - Las salidas de madrugada van en el día en que circulan (no hay horas de 24:00 o más). Cerca de medianoche hay que mirar también el día siguiente.
 - La fuente da minutos enteros y el GTFS suma 30 s a partir de la segunda parada: al mostrar la hora, trunca, no redondees.
