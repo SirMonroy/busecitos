@@ -71,7 +71,9 @@
     "estrella": "{parada}, favorita",
     "nombre_para": "Tu nombre para {parada}",
     "ejemplo": "Casa, clase, gimnasio…",
-    "vacio": "Aún no tienes ninguna. Abre una parada y toca la estrella: la tendrás aquí, y podrás ponerle el nombre que quieras."
+    "vacio_titulo": "¿Qué paradas usas más?",
+    "vacio": "Aún no tienes ninguna. Abre una parada y toca la estrella: la tendrás aquí con el nombre que quieras.",
+    "buscar": "Buscar una parada"
   },
   "mapa": {
     "titulo": "Mapa de paradas y buses",

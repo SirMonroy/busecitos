@@ -71,13 +71,15 @@ function Cercanas({ indice }: { indice: Indice }) {
             {t('inicio.cercanas')}
           </button>
         )}
+      </div>
+      <Recientes indice={indice} />
+      <div className="inicio-pie">
         {!instalada && (
           <a className="inicio-instalar" href="#/mas">
             {t('inicio.instalar')}
           </a>
         )}
       </div>
-      <Recientes indice={indice} />
     </>
   );
 }

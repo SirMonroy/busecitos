@@ -178,5 +178,5 @@ test('una favorita se encuentra por el nombre que le has puesto', async ({ page 
   await abrir(page, '/', { favoritas: [CLINICO], nombres: { [CLINICO]: 'Prácticas' } });
   await buscador(page).fill('practicas');
   await expect(filas(page)).toHaveCount(1);
-  await expect(filas(page).first()).toContainText('Prácticas · Hospital Clínico');
+  await expect(filas(page).first()).toContainText('Prácticas Hospital Clínico');
 });

@@ -9,6 +9,8 @@ test('sin favoritas explica cómo añadirlas', async ({ page }) => {
   await page.getByRole('link', { name: 'Favoritas' }).click();
   await expect(page.getByText('Aún no tienes ninguna.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Editar' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'Buscar una parada' }).click();
+  await expect(page.getByRole('searchbox', { name: 'Buscar parada' })).toBeVisible();
 });
 
 test('se les pone nombre, se conserva al recargar y al borrarlo vuelve el oficial', async ({ page }) => {
