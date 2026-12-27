@@ -1,0 +1,80 @@
+.buscador {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.buscador-campo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 48px;
+  padding: 0 16px;
+  border: 2px solid var(--tinta);
+  border-radius: 24px;
+  cursor: text;
+}
+.buscador-campo svg { flex: none; }
+.buscador-campo:focus-within {
+  outline: 3px solid var(--tinta);
+  outline-offset: 1px;
+}
+.buscador input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none; /* el foco lo enseña la píldora entera */
+  background: none;
+  -webkit-appearance: none;
+  appearance: none;
+  font: 500 17px/1.2 var(--letra-texto); /* con menos de 16 px, el iPhone hace zoom */
+  text-overflow: ellipsis;
+}
+.buscador input::placeholder {
+  color: var(--suave);
+  opacity: 1;
+}
+.buscador input::-webkit-search-cancel-button { display: none; }
+.buscador:has(.buscador-borrar) .buscador-campo { padding-right: 48px; }
+.buscador-borrar {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  display: grid;
+  place-content: center;
+  width: 48px;
+  height: 48px;
+}
+.buscador-borrar:focus-visible { outline-offset: -5px; border-radius: 24px; }
+
+.resultado {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  align-items: baseline;
+  padding: 12px 20px 13px;
+  border-top: 2px solid var(--tinta);
+  text-decoration: none;
+}
+.resultado:focus-visible { outline-offset: -5px; }
+.resultado:active { background: color-mix(in srgb, var(--tinta) 8%, var(--papel)); }
+.resultado-nombre {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+.resultado-codigo {
+  color: var(--suave);
+  font-size: 15px;
+  white-space: nowrap;
+}
+.resultado-lineas {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 5px;
+}
