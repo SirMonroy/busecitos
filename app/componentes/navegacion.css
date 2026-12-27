@@ -7,7 +7,7 @@
   width: var(--ancho);
   height: var(--menu);
   margin-left: calc(var(--ancho) / -2);
-  padding: 13px 12px 0;
+  padding: 10px 12px 0;
   background: var(--papel);
 }
 .menu-pestana {
@@ -15,10 +15,14 @@
   min-width: 44px;
   display: grid;
   place-content: center;
-  height: 48px;
+  justify-items: center;
+  gap: 1px;
+  height: 58px;
   border: 2px solid var(--tinta);
-  border-radius: 24px;
+  border-radius: 29px;
+  font-size: 14px;
   font-weight: 600;
+  line-height: 18px;
   letter-spacing: -.01em;
   text-decoration: none;
 }
@@ -26,4 +30,17 @@
 .menu-pestana[aria-current='page'] {
   background: var(--tinta);
   color: var(--papel);
+}
+.menu-pestana svg {
+  width: 22px;
+  height: 22px;
+}
+/* Con el alto contraste del sistema los fondos desaparecen: la pestaña actual se marca con los colores de selección */
+@media (forced-colors: active) {
+  .menu-pestana[aria-current='page'] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
 }
