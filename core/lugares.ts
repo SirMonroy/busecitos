@@ -31,6 +31,16 @@ export function buscarSitios(sitios: Sitio[], texto: string): Sitio[] {
   return sitios.filter((s) => palabras.every((p) => simplificar(`${s.es} ${s.gl}`).includes(p)));
 }
 
+/**
+ * CartoCiudad guarda "RUA FRANCO (DO)": con "calle del Franco" o "rúa do Franco" no encuentra nada, y con
+ * "Franco" sí. Tampoco todos los números existen: el segundo intento es la calle sin número.
+ */
+export function intentosDeCalle(texto: string): string[] {
+  const nombre = texto.trim().replace(/^(?:calle|r[uú]a|[cr]\/)\s+(?:(?:del?|do|da|dos|das|el|la|los|las|o|a|os|as)\s+)*/i, '');
+  const sinNumero = nombre.replace(/[\s,]+(?:n[ºo°.]*\s*)?\d+\s*[a-z]?$/i, '');
+  return [...new Set([nombre, sinNumero])].filter((x) => x.length > 1);
+}
+
 const numero = (x: unknown): number => (typeof x === 'number' || (typeof x === 'string' && x !== '') ? Number(x) : NaN);
 
 /** Coordenadas de una respuesta de CartoCiudad. Sin ellas pone 0 o nada. */
@@ -48,6 +58,6 @@ export function leerDirecciones(dato: unknown): Direccion[] {
     if (typeof id !== 'string' || typeof type !== 'string' || typeof address !== 'string' || !id || !address) return [];
     const punto = leerPunto(x);
     if (!punto && (numero(lat) || numero(lng))) return []; // tiene punto, pero fuera de la zona
-    return [{ id, tipo: type, portal: numero(portalNumber) || 0, nombre: address, punto }];
+    return [{ id, tipo: type, portal: numero(portalNumber) || 0, nombre: address.replace(/,? \(?Santiago de Compostela\)?$/, ''), punto }];
   });
 }

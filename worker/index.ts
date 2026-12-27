@@ -1,6 +1,6 @@
 import horario from '../app/public/datos/horario.json' with { type: 'json' };
 import { FUENTES, USER_AGENT } from '../config.ts';
-import { leerDirecciones, leerPunto } from '../core/lugares.ts';
+import { intentosDeCalle, leerDirecciones, leerPunto } from '../core/lugares.ts';
 import { leerLlegadas, type RespuestaLlegadas } from '../core/llegadas.ts';
 
 const ESPERA = 5_000;
@@ -56,6 +56,8 @@ async function llegadas(stopId: string): Promise<Response> {
   }
 }
 
+const FILTRO = { limit: '8', municipio_filter: 'Santiago de Compostela', no_process: 'municipio,poblacion,provincia,comunidad autonoma,expendeduria' };
+
 /** Pregunta a CartoCiudad. No se guarda copia ni se apunta lo que se busca. */
 async function preguntar(url: string, datos: Record<string, string>): Promise<unknown> {
   const r = await fetch(`${url}?${new URLSearchParams(datos)}`, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(ESPERA) });
@@ -76,8 +78,11 @@ async function direcciones(datos: URLSearchParams): Promise<Response> {
       return punto ? responder(punto) : responder({ error: 'no_encontrado' }, 404);
     }
     if (q.length < 3 || q.length > 100) return responder({ error: 'peticion_no_valida' }, 400);
-    const lista = await preguntar(FUENTES.direcciones, { q, limit: '8', municipio_filter: 'Santiago de Compostela', no_process: 'municipio,poblacion,provincia,comunidad autonoma' });
-    return responder(leerDirecciones(lista));
+    for (const intento of intentosDeCalle(q)) {
+      const lista = leerDirecciones(await preguntar(FUENTES.direcciones, { ...FILTRO, q: intento }));
+      if (lista.length) return responder(lista);
+    }
+    return responder([]);
   } catch (e) {
     console.error('Sin direcciones:', e instanceof Error ? e.message : e);
     return responder({ error: 'sin_direcciones' }, 502);
