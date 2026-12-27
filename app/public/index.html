@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Busecitos</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.5; }
+    body { margin: 0; min-height: 100dvh; display: grid; place-content: center; padding: 1.5rem; box-sizing: border-box; }
+    main { max-width: 32rem; }
+    h1 { font-size: 2.5rem; line-height: 1.1; margin: 0 0 .5rem; }
+    p { margin: .5rem 0; }
+    small { display: block; margin-top: 2rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Busecitos</h1>
+    <p>En construcción.</p>
+    <p id="datos" role="status">Cargando el horario…</p>
+    <small>Datos: Concello de Santiago de Compostela, STELA, a través de
+      <a href="https://github.com/buses-compostela/buses-compostela.github.io">buses-compostela</a>
+      (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a>). App no oficial.</small>
+  </main>
+  <script type="module">
+    const salida = document.getElementById('datos');
+    try {
+      const r = await fetch('/datos/meta.json');
+      if (!r.ok) throw new Error(r.status);
+      const m = await r.json();
+      const fecha = (f) => `${f.slice(6)}/${f.slice(4, 6)}/${f.slice(0, 4)}`;
+      salida.textContent = `Horario del ${fecha(m.version.replaceAll('-', ''))}: ${m.lineas} líneas, ${m.paradas} paradas y ${m.viajes} viajes. Válido hasta el ${fecha(m.hasta)}.`;
+    } catch {
+      salida.textContent = 'No se ha podido cargar el horario.';
+    }
+  </script>
+</body>
+</html>
