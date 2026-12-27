@@ -1,0 +1,8 @@
+Los archivos de esta carpeta son datos derivados.
+
+Datos: Concello de Santiago de Compostela, STELA, a través de buses-compostela
+(https://github.com/buses-compostela/buses-compostela.github.io), CC BY-SA 4.0.
+Cambios: convertidos de GTFS a JSON compacto y con algunos nombres corregidos
+(ver data/overrides.json en https://github.com/SirMonroy/busecitos).
+
+Se publican con la misma licencia: https://creativecommons.org/licenses/by-sa/4.0/

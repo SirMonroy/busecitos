@@ -1,0 +1,37 @@
+{
+  "_ayuda": "Nombres mal escritos en origen. Solo se aplican si el original sigue siendo exactamente 'de'; si cambia, el conversor avisa para revisarlos.",
+  "lineas": {
+    "000002": {
+      "de": "Aeroporto - Palacio Congresos - Hórreo ( Estación",
+      "a": "Aeroporto - Palacio Congresos - Hórreo (Estación Intermodal)"
+    },
+    "000010": {
+      "de": "Sigüeiro - Calle Edison - Calle Senra - Puerto de",
+      "a": "Sigüeiro - Calle Edison - Calle Senra - Puerto de Conxo"
+    },
+    "000025": {
+      "de": "Circular Cidade da cultura - Ensanche - C. Norte -",
+      "a": "Circular Cidade da cultura - Ensanche - C. Norte"
+    },
+    "000026": {
+      "de": "Circular Cidade da cultura - Fontiñas - C. Norte -",
+      "a": "Circular Cidade da cultura - Fontiñas - C. Norte"
+    },
+    "000035": {
+      "de": "Sta. Cristina de Fecha - Lamascal - Vrins - Pardac",
+      "a": "Sta. Cristina de Fecha - Lamascal - Vrins - Pardaces"
+    }
+  },
+  "paradas": {
+    "000638": {
+      "de": "Avda. Fernando Casas Novoa (P. Congresos st. Aerop",
+      "a": "Avda. Fernando Casas Novoa (P. Congresos, st. Aeroporto)"
+    }
+  },
+  "destinos": {
+    "Hórreo ( Estación Intermodal )": "Hórreo (Estación Intermodal)",
+    "OS Tilos": "Os Tilos",
+    "Rocha vella": "Rocha Vella",
+    "hospital Provincial": "Hospital Provincial"
+  }
+}
