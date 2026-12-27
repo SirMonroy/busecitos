@@ -33,7 +33,7 @@ for (const idioma of ['es', 'gl'] as const) {
     for (const p of await pestanas.all()) {
       await p.click();
       await expect(p).toHaveAttribute('aria-current', 'page');
-      const { izquierda, derecha, alto, aire } = await p.evaluate((e) => {
+      const { izquierda, derecha, alto, aire } = await p.evaluate((e: HTMLElement) => {
         const caja = e.getBoundingClientRect();
         const texto = document.createRange();
         texto.selectNodeContents(e);
