@@ -21,6 +21,7 @@ jobs:
       - run: npm ci
       - run: npm run tipos
       - run: npm test
+      - run: npm run pantallas
 
   publicar:
     needs: probar

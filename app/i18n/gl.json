@@ -1,0 +1,43 @@
+{
+  "comun": {
+    "directo": "En directo",
+    "previsto": "Previsto",
+    "sin_directo": "Sen datos en directo",
+    "sin_conexion": "Sen conexión",
+    "min": "min",
+    "ya": "Xa",
+    "manana": "Mañá",
+    "leer_minuto": "{n} minuto, en directo",
+    "leer_minutos": "{n} minutos, en directo",
+    "leer_ya": "Chega xa, en directo",
+    "leer_previsto": "{hora}, previsto",
+    "linea": "Liña {linea}",
+    "sin_buses": "Non hai buses previstos nos próximos días.",
+    "cargando": "Cargando o horario…",
+    "sin_horario": "Non se puido cargar o horario.",
+    "reintentar": "Tentar de novo"
+  },
+  "dias": {
+    "lunes": "Luns",
+    "martes": "Martes",
+    "miercoles": "Mércores",
+    "jueves": "Xoves",
+    "viernes": "Venres",
+    "sabado": "Sábado",
+    "domingo": "Domingo"
+  },
+  "menu": {
+    "nombre": "Principal",
+    "paradas": "Paradas",
+    "mas": "Máis"
+  },
+  "inicio": {
+    "titulo": "Paradas"
+  },
+  "parada": {
+    "codigo": "Parada {codigo}"
+  },
+  "mas": {
+    "titulo": "Máis"
+  }
+}

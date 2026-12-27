@@ -1,0 +1,114 @@
+@font-face {
+  font-family: 'Familjen Grotesk';
+  src: url('./fuentes/familjen-grotesk.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --papel: #FFFFFF;
+  --tinta: #17101A;
+  --suave: #5C5560; /* texto secundario, 7:1 sobre el papel */
+  --letra-texto: 'Familjen Grotesk', system-ui, sans-serif;
+  --ancho: min(100vw, 480px); /* en el ordenador, una columna del ancho de un móvil grande */
+  --u: calc(var(--ancho) / 390); /* los carteles están dibujados para 390 px: calc(20 * var(--u)) */
+  --menu: calc(78px + env(safe-area-inset-bottom, 0px));
+  --sale: cubic-bezier(.23, 1, .32, 1); /* respuesta al dedo */
+  --crece: cubic-bezier(.32, .72, 0, 1); /* carteles que se abren */
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema='claro']) {
+    color-scheme: dark;
+    --papel: #121014;
+    --tinta: #F6F2F4;
+    --suave: #B5AEB4;
+  }
+}
+:root[data-tema='oscuro'] {
+  color-scheme: dark;
+  --papel: #121014;
+  --tinta: #F6F2F4;
+  --suave: #B5AEB4;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--papel);
+  color: var(--tinta);
+  font: 500 17px/1.35 var(--letra-texto);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent; /* todo lo que se toca tiene su propio :active */
+}
+body { margin: 0; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+button, a {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* Se encoge un poco al pulsar */
+.pulsa { transition: transform 140ms var(--sale); }
+.pulsa:active { transform: scale(.97); }
+
+/* Botón con forma de píldora */
+.pildora {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 2px solid currentColor;
+  border-radius: 24px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.pildora-llena {
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.cifras {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+
+/* Solo para lectores de pantalla */
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pantalla {
+  width: var(--ancho);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: env(safe-area-inset-top, 0px) 0 calc(var(--menu) + 16px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulsa { transition: none; }
+}

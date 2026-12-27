@@ -1,0 +1,47 @@
+// Prepara la app para una prueba: reloj, horario y directo guardados. Nunca llama a los servidores reales.
+import { readFileSync } from 'node:fs';
+import type { Page } from '@playwright/test';
+import { leerLlegadas, type Llegada } from '../core/llegadas.ts';
+import { convertir, type Overrides } from '../data/convertir.ts';
+import { abrirGtfs } from '../data/zip.ts';
+
+const leer = (ruta: string) => readFileSync(new URL(ruta, import.meta.url));
+const json = (ruta: string): unknown => JSON.parse(leer(ruta).toString());
+
+/** El mismo horario de siempre, aunque el publicado se actualice cada noche. */
+export const { horario } = convertir(abrirGtfs(new Uint8Array(leer('../fixtures/gtfs-2026-12-25.zip'))), json('../data/overrides.json') as Overrides);
+
+export const AHORA = 1798369060; // domingo 27-12-2026, 11:57:40: cuando se guardaron las llegadas
+export const SENRA = '000599'; // Senra nº 14
+export const CLINICO = '000278'; // Hospital Clínico
+
+export const LLEGADAS: Record<string, Llegada[]> = {
+  [SENRA]: leerLlegadas(json('../fixtures/llegadas-000599.json')),
+  [CLINICO]: leerLlegadas(json('../fixtures/llegadas-000278.json')),
+};
+
+export interface Opciones {
+  ahora?: number;
+  favoritas?: string[];
+  idioma?: 'es' | 'gl';
+  /** Qué responde el directo a cada parada. 'caido' = error 502. Se puede cambiar durante la prueba. */
+  directo?: (stopId: string) => { edad: number; llegadas: Llegada[] } | 'caido';
+}
+
+export async function abrir(page: Page, ruta = '/', opciones: Opciones = {}): Promise<void> {
+  const { ahora = AHORA, favoritas, idioma } = opciones;
+  opciones.directo ??= (id) => ({ edad: 2, llegadas: LLEGADAS[id] ?? [] });
+  await page.clock.install({ time: ahora * 1000 }); // a partir de ahí el reloj avanza solo; se adelanta con page.clock
+  await page.route('**/datos/horario.json', (r) => r.fulfill({ json: horario }));
+  await page.route('**/api/llegadas/*', (r) => {
+    const dato = opciones.directo!(new URL(r.request().url()).pathname.split('/').pop()!);
+    return dato === 'caido' ? r.fulfill({ status: 502, json: { error: 'sin_directo' } }) : r.fulfill({ json: dato });
+  });
+  await page.addInitScript(
+    (guardado) => {
+      for (const [clave, valor] of Object.entries(guardado)) if (valor && !localStorage.getItem(clave)) localStorage.setItem(clave, JSON.stringify(valor));
+    },
+    { 'busecitos.favoritas': favoritas, 'busecitos.idioma': idioma },
+  );
+  await page.goto(ruta);
+}

@@ -1,0 +1,28 @@
+.menu {
+  position: fixed;
+  z-index: 20; /* por encima del detalle de parada */
+  left: 50%;
+  bottom: 0;
+  display: flex;
+  width: var(--ancho);
+  height: var(--menu);
+  margin-left: calc(var(--ancho) / -2);
+  padding: 13px 12px 0;
+  background: var(--papel);
+}
+.menu-pestana {
+  flex: 1 1 0;
+  display: grid;
+  place-content: center;
+  height: 48px;
+  border: 2px solid var(--tinta);
+  border-radius: 24px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  text-decoration: none;
+}
+.menu-pestana + .menu-pestana { margin-left: -2px; }
+.menu-pestana[aria-current='page'] {
+  background: var(--tinta);
+  color: var(--papel);
+}
