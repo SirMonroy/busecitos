@@ -30,6 +30,7 @@
   "menu": {
     "nombre": "Principal",
     "paradas": "Paradas",
+    "favoritas": "Favoritas",
     "mas": "Máis"
   },
   "inicio": {
@@ -40,10 +41,9 @@
     "sin_resultados": "Non hai ningunha parada con «{texto}».",
     "encontradas": "Paradas atopadas: {n}",
     "hay_mas": "Hai máis paradas. Escribe algo máis para afinar.",
-    "favorita": "Favorita",
     "a_metros": "a {n} m",
     "vacio_titulo": "Onde colles o bus?",
-    "vacio": "Busca a túa parada e márcaa como favorita coa estrela: terala aquí ao abrir a app. Ou mira as que hai preto de ti.",
+    "vacio": "Busca a túa parada e márcaa como favorita coa estrela: terala en Favoritas. Ou mira as que hai preto de ti.",
     "cercanas": "Ver paradas próximas",
     "buscando": "Buscando onde estás…",
     "denegada": "Sen permiso de localización. Podes activalo nos axustes.",
@@ -51,6 +51,15 @@
     "lejos": "Non hai paradas a menos de 1 km de onde estás.",
     "segun_horario": "As horas son as do horario.",
     "instalar": "Instala Busecitos no teu móbil"
+  },
+  "favoritas": {
+    "titulo": "Favoritas",
+    "cambiar_nombres": "Cambiar nomes",
+    "listo": "Feito",
+    "ayuda": "Ponlles o nome que queiras. Se deixas un baleiro, sae o da parada.",
+    "nombre_para": "O teu nome para {parada}",
+    "ejemplo": "Casa, clase, ximnasio…",
+    "vacio": "Aínda non tes ningunha. Abre unha parada e toca a estrela: terala aquí, e poderás poñerlle o nome que queiras."
   },
   "parada": {
     "codigo": "Parada {codigo}",

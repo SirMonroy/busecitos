@@ -55,7 +55,7 @@ test('de principio a fin: buscar, abrir, favorita, volver y recargar sin conexi�
   await page.getByRole('button', { name: 'Favorita' }).click();
   await page.getByRole('button', { name: 'Volver' }).click();
   await expect(page.locator('.parada')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Borrar la búsqueda' }).click();
+  await page.getByRole('link', { name: 'Favoritas' }).click();
   const favorita = page.getByRole('main').getByRole('listitem').getByRole('link');
   await expect(favorita).toHaveAccessibleName('Senra nº 14: Línea 10, Puerto de Conxo, 5 minutos, en directo');
   await conServiceWorker(page);

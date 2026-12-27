@@ -11,7 +11,8 @@
   background: var(--papel);
 }
 .menu-pestana {
-  flex: 1 1 0;
+  flex: 1 1 auto; /* cada una según su texto: con cinco no caben todas iguales */
+  min-width: 44px;
   display: grid;
   place-content: center;
   height: 48px;

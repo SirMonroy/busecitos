@@ -4,6 +4,7 @@ import { idioma, tema } from './estado/ajustes.ts';
 import { cargarHorario, usarHorario } from './estado/horario.ts';
 import { usarRuta } from './estado/ruta.ts';
 import { usarTextos } from './i18n/index.ts';
+import { Favoritas } from './pantallas/Favoritas.tsx';
 import { Inicio } from './pantallas/Inicio.tsx';
 import { Mas } from './pantallas/Mas.tsx';
 import { Parada } from './pantallas/Parada.tsx';
@@ -38,13 +39,15 @@ export function App() {
     );
   }
 
-  const parada = ruta.pantalla === 'paradas' ? ruta.parada : null;
+  const { pantalla, parada } = ruta;
   return (
     <>
-      {/* El inicio sigue debajo mientras se mira una parada, para volver al mismo sitio de la lista. */}
-      <div inert={parada !== null}>{ruta.pantalla === 'mas' ? <Mas indice={indice} /> : <Inicio indice={indice} />}</div>
+      {/* La lista sigue debajo mientras se mira una parada, para volver al mismo sitio. */}
+      <div inert={parada !== null}>
+        {pantalla === 'mas' ? <Mas indice={indice} /> : pantalla === 'favoritas' ? <Favoritas indice={indice} /> : <Inicio indice={indice} />}
+      </div>
       <Parada stopId={parada} indice={indice} />
-      <Navegacion actual={ruta.pantalla} />
+      <Navegacion actual={pantalla} />
     </>
   );
 }

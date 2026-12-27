@@ -44,7 +44,7 @@ test('directo caído o viejo: horario y "Sin datos en directo"', async ({ page }
 });
 
 test('sin conexión: lo dice y enseña la fecha del horario guardado', async ({ page, context }) => {
-  await abrir(page, '/', { favoritas: [SENRA], directo: () => 'caido' });
+  await abrir(page, '/#/favoritas', { favoritas: [SENRA], directo: () => 'caido' });
   await expect(enlace(page)).toBeVisible();
   await context.setOffline(true);
   await enlace(page).click();
@@ -118,7 +118,7 @@ test('la favorita se conserva al recargar', async ({ page }) => {
 for (const movimiento of ['no-preference', 'reduce'] as const) {
   test(`se vuelve con el botón y con el atrás del navegador (animaciones: ${movimiento})`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: movimiento });
-    await abrir(page, '/', { favoritas: [SENRA] });
+    await abrir(page, '/#/favoritas', { favoritas: [SENRA] });
     for (const volver of [() => page.getByRole('button', { name: 'Volver' }).click(), () => page.goBack()]) {
       await enlace(page).click();
       await expect(cartel(page)).toContainText('Puerto de Conxo');
@@ -134,7 +134,7 @@ for (const movimiento of ['no-preference', 'reduce'] as const) {
 }
 
 test('con el ratón apretado un rato, al volver encoge hasta el cartel y no solo se funde', async ({ page }) => {
-  await abrir(page, '/', { favoritas: [SENRA] });
+  await abrir(page, '/#/favoritas', { favoritas: [SENRA] });
   const alto = (await enlace(page).boundingBox())!.height;
   await enlace(page).click({ delay: 200 }); // .pulsa lo encoge mientras tanto
   await expect(detalle(page)).toHaveAttribute('data-pose', 'abierta');
@@ -149,7 +149,7 @@ test('con el ratón apretado un rato, al volver encoge hasta el cartel y no solo
 });
 
 test('si se reabre mientras se cierra, se queda abierta', async ({ page }) => {
-  await abrir(page, '/', { favoritas: [SENRA] });
+  await abrir(page, '/#/favoritas', { favoritas: [SENRA] });
   await enlace(page).click();
   await page.goBack();
   await page.goForward();

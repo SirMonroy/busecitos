@@ -139,12 +139,13 @@ De momento solo existe `/api/llegadas/:stopId`; las demás son de fases siguient
 
 ## Pantallas
 
-Barra inferior con cuatro pestañas. En la fase 1 solo están **Paradas** y **Más**, y Más aún no tiene líneas ni avisos: cada parte se añade en su fase, sin botones que no hagan nada.
+Barra inferior con cinco pestañas. De momento solo están **Paradas**, **Favoritas** y **Más**, y Más aún no tiene líneas ni avisos: cada parte se añade en su fase, sin botones que no hagan nada.
 
-1. **Paradas** (inicio): favoritas arriba, luego las cercanas y un buscador por nombre o código, sin distinguir tildes.
-2. **Mapa**: paradas y buses en vivo, con filtro por línea.
-3. **Ir a**: origen, destino y hora de salida o llegada.
-4. **Más**: líneas y horarios, avisos activos, idioma, tema, ayuda para instalar, acerca de.
+1. **Paradas** (inicio): buscador por nombre o código, sin distinguir tildes, y las paradas cercanas.
+2. **Favoritas**: solo las marcadas con la estrella, cada una con el nombre que se le quiera poner. Pestaña propia, decidido el 27-12-2026.
+3. **Mapa**: paradas y buses en vivo, con filtro por línea.
+4. **Ir a**: origen, destino y hora de salida o llegada.
+5. **Más**: líneas y horarios, avisos activos, idioma, tema, ayuda para instalar, acerca de.
 
 **Detalle de parada** (la pantalla más importante): por cada bus, línea con su color, destino, minutos en grande, si es en directo o previsto, y un botón "Avísame".
 
