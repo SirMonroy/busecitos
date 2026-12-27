@@ -82,7 +82,13 @@ export function Favoritas({ indice }: { indice: Indice }) {
           <button type="submit" hidden />
         </form>
       ) : !paradas.length ? (
-        <p className="favoritas-vacio">{t('favoritas.vacio')}</p>
+        <div className="favoritas-vacio">
+          <h2>{t('favoritas.vacio_titulo')}</h2>
+          <p>{t('favoritas.vacio')}</p>
+          <a className="pildora pildora-llena pulsa" href="#/">
+            {t('favoritas.buscar')}
+          </a>
+        </div>
       ) : (
         <ListaParadas
           indice={indice}

@@ -123,7 +123,10 @@ function ListaResultados({ paradas, indice }: { paradas: Parada[]; indice: Indic
         return (
           <li key={id}>
             <a className="resultado" href={enlaceParada(id)} onClick={(e) => alAbrir(e, id)}>
-              <span className="resultado-nombre">{propio ? `${propio} · ${oficial}` : oficial}</span>
+              <span className="resultado-nombre">
+                {propio || oficial}
+                {propio && <span className="resultado-oficial"> {oficial}</span>}
+              </span>
               <span className="resultado-codigo">{t('parada.codigo', { codigo: id })}</span>
               <span className="resultado-lineas">
                 {lineasDeParada(indice, id).map((linea) => (
