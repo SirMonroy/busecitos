@@ -6,7 +6,7 @@ import { abrir, SENRA, type Opciones } from './preparar.ts';
 const JUNTO_A_SENRA = { latitude: 42.8768, longitude: -8.54497 };
 const SIN_CALLES = 'No se han podido cargar las calles.';
 
-const lienzo = (page: Page) => page.getByRole('region', { name: 'Mapa de paradas' });
+const lienzo = (page: Page) => page.getByRole('region', { name: 'Mapa de paradas y buses' });
 const donde = (page: Page) => page.getByRole('button', { name: 'Dónde estoy' });
 const tarjeta = (page: Page) => page.getByRole('main').getByRole('listitem').getByRole('link');
 
@@ -108,4 +108,33 @@ test('en gallego y a 320 px nada se sale de la pantalla', async ({ page }) => {
   await abrir(page, '/#/mapa', { idioma: 'gl', calles: false });
   await expect(page.getByText('Non se puideron cargar as rúas.')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+const BUSES = [
+  { id: 'bus-1', viaje: '000003_030012_1652', linea: '000003', lat: 42.8745, lon: -8.5475, rumbo: 130, edad: 5 },
+  { id: 'bus-3', viaje: '000010_100002_1303', linea: '000010', lat: 42.882, lon: -8.541, rumbo: null, edad: 90 },
+  { id: 'bus-9', viaje: '000001_x_1', linea: '000001', lat: 42.88, lon: -8.55, rumbo: 10, edad: 400 },
+];
+
+test('los buses salen en directo, los viejos se atenúan y los caducados no salen', async ({ page }) => {
+  const opciones: Opciones = { buses: BUSES };
+  await abrir(page, '/#/mapa', opciones);
+  const bus = (linea: string) => page.locator('.mapa-lienzo').getByRole('button', { name: new RegExp(`^Línea ${linea}\\b`) });
+  await expect(bus('3')).toHaveCSS('opacity', '1');
+  await expect(bus('10')).toHaveCSS('opacity', '0.45');
+  await expect(bus('1')).toHaveCount(0);
+  await bus('3').click();
+  await expect(page.getByText('En directo. Posición estimada, de hace')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Ver solo la línea 3' }).click();
+  await expect(bus('10')).toHaveCount(0);
+  const filtro = page.getByRole('list', { name: 'Ver solo una línea' }).getByRole('button', { name: 'Línea 3', exact: true });
+  await expect(filtro).toHaveAttribute('aria-pressed', 'true');
+  await filtro.click();
+  await expect(bus('10')).toHaveCount(1);
+
+  opciones.buses = 'caido';
+  await page.clock.fastForward(200_000);
+  await expect(bus('3')).toHaveCount(0);
+  await expect(page.getByText('Ahora no se puede ver dónde están los buses.')).toBeVisible();
 });

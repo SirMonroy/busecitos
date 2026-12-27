@@ -122,13 +122,13 @@ Móvil (PWA)
 
 ### API propia
 
-De momento existen `/api/llegadas/:stopId` y `/api/direcciones`; las demás son de fases siguientes.
+De momento existen `/api/llegadas/:stopId`, `/api/buses` y `/api/direcciones`; las demás son de fases siguientes.
 
 | Ruta | Qué hace | Caché |
 |---|---|---|
 | `GET /api/llegadas/:stopId` | Llegadas de una parada | 10 s |
 | `GET /api/direcciones?q=` | Busca calles y portales de Santiago; con `id`, `tipo` y `portal`, el punto de una | no |
-| `GET /api/buses` | Posiciones reducidas: línea, lat, lon, rumbo, hora | 10 s |
+| `GET /api/buses` | Posiciones reducidas: línea, viaje, lat, lon, rumbo y edad en segundos | 10 s |
 | `GET /api/retrasos` | Retrasos para el planificador | 20 s |
 | `POST /api/avisos` | Crea un aviso | no |
 | `DELETE /api/avisos/:id` | Cancela un aviso | no |
@@ -140,11 +140,11 @@ De momento existen `/api/llegadas/:stopId` y `/api/direcciones`; las demás son 
 
 ## Pantallas
 
-Barra inferior con cinco pestañas: **Paradas**, **Favoritas**, **Mapa** (de momento, solo las paradas), **Ir a** y **Más**. Más aún no tiene líneas ni avisos: cada parte se añade en su fase, sin botones que no hagan nada.
+Barra inferior con cinco pestañas: **Paradas**, **Favoritas**, **Mapa**, **Ir a** y **Más**. Más aún no tiene líneas ni avisos: cada parte se añade en su fase, sin botones que no hagan nada.
 
 1. **Paradas** (inicio): buscador por nombre o código, sin distinguir tildes, y las paradas cercanas.
 2. **Favoritas**: solo las marcadas con la estrella, cada una con el nombre que se le quiera poner. Pestaña propia, decidido el 27-12-2026.
-3. **Mapa**: paradas y buses en vivo, con filtro por línea. De momento, solo paradas: al tocar una salen sus próximos buses, y desde ahí se abre su detalle.
+3. **Mapa**: paradas y buses en vivo, con filtro por línea. Al tocar una parada salen sus próximos buses, y desde ahí se abre su detalle. Un bus con más de 60 s sin noticias se atenúa, y con más de 3 min desaparece. Faltan los trazados: el horario compacto no los lleva.
 4. **Ir a**: origen, destino y hora de salida o llegada.
 5. **Más**: líneas y horarios, avisos activos, idioma, tema, ayuda para instalar, acerca de.
 
@@ -276,7 +276,7 @@ Hecho cuando: el conversor da 20 líneas y unas 759 paradas, y las salidas de 3 
 **1. Próximos buses.** Paradas, favoritas, cercanas, buscador, detalle, instalación, sin conexión y los dos idiomas.
 Hecho cuando: la uso en la calle, y en modo avión sigue enseñando horarios.
 
-**2. Mapa en vivo.** Paradas (hechas), trazados y buses.
+**2. Mapa en vivo.** Paradas y buses (hechos) y trazados.
 Hecho cuando: va fluido en un móvil normal y los buses con datos viejos se atenúan o desaparecen.
 
 **3. Avisos.** Los dos tipos, en iPhone y Android.

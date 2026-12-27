@@ -64,3 +64,92 @@
   width: 48px;
   height: 48px;
 }
+
+/* Un botón por línea. Se desliza de lado. */
+.mapa-lineas {
+  position: absolute;
+  top: calc(56px + env(safe-area-inset-top, 0px));
+  left: 0;
+  right: 0;
+  display: flex;
+  gap: 6px;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 4px 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.mapa-lineas > li { flex: none; }
+.mapa-linea {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 48px;
+  height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--tinta);
+  border-radius: 22px;
+  background: var(--papel);
+  font-size: 18px;
+  font-weight: 700;
+}
+.mapa-linea:focus-visible { outline-offset: -5px; }
+
+/* Un bus: su línea en su color y una punta hacia donde va. El botón es mayor que el dibujo, para el dedo. */
+.mapa-bus {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--letra);
+}
+.mapa-bus::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--fondo);
+  clip-path: polygon(50% 0, 72% 26%, 28% 26%);
+  transform: rotate(var(--rumbo));
+}
+.mapa-bus-sin-rumbo::before { display: none; }
+.mapa-bus-placa {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--papel);
+  border-radius: 50%;
+  background: var(--fondo);
+  font: 700 14px/1 var(--letra-texto);
+}
+.mapa-bus[aria-pressed='true'] { z-index: 2; }
+.mapa-bus[aria-pressed='true'] .mapa-bus-placa {
+  width: 36px;
+  height: 36px;
+  border-color: var(--tinta);
+  border-width: 3px;
+}
+.mapa-bus.mapa-bus-viejo { opacity: .45 !important; } /* MapLibre pone la suya en el propio elemento */
+.mapa-bus:focus-visible { outline-color: var(--tinta); }
+
+.mapa-tarjeta-bus {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 14px 20px 16px;
+}
+.mapa-bus-titulo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 44px;
+}
+.mapa-bus-titulo h2 {
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -.02em;
+}
