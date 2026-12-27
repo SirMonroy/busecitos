@@ -1,6 +1,6 @@
 .mapa {
   position: fixed;
-  inset: 0 0 var(--menu);
+  inset: 0 0 calc(var(--menu) + var(--burbuja));
 }
 .mapa .mapa-lienzo {
   position: absolute;

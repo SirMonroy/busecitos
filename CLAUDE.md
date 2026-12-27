@@ -122,7 +122,7 @@ Móvil (PWA)
 
 ### API propia
 
-De momento existen `/api/llegadas/:stopId`, `/api/buses` y `/api/direcciones`; las demás son de fases siguientes.
+`/api/retrasos` y `/api/avisos` aún no existen.
 
 | Ruta | Qué hace | Caché |
 |---|---|---|
@@ -130,6 +130,10 @@ De momento existen `/api/llegadas/:stopId`, `/api/buses` y `/api/direcciones`; l
 | `GET /api/direcciones?q=` | Busca calles y portales de Santiago; con `id`, `tipo` y `portal`, el punto de una | no |
 | `GET /api/buses` | Posiciones reducidas: línea, viaje, lat, lon, rumbo y edad en segundos | 10 s |
 | `GET /api/retrasos` | Retrasos para el planificador | 20 s |
+| `GET /api/viajes/clave` | Clave pública para suscribirse a las notificaciones | no |
+| `POST /api/viajes` | Empieza a seguir un viaje; sustituye al anterior de ese móvil | no |
+| `GET` y `DELETE /api/viajes/:id` | Si se sigue todavía; dejar de seguirlo | no |
+| `POST /api/viajes/:id/silencio` | Solo los momentos importantes | no |
 | `POST /api/avisos` | Crea un aviso | no |
 | `DELETE /api/avisos/:id` | Cancela un aviso | no |
 
@@ -140,7 +144,7 @@ De momento existen `/api/llegadas/:stopId`, `/api/buses` y `/api/direcciones`; l
 
 ## Pantallas
 
-Barra inferior con cinco pestañas: **Paradas**, **Favoritas**, **Mapa**, **Ir a** y **Más**. Más aún no tiene avisos: cada parte se añade en su fase, sin botones que no hagan nada.
+Barra inferior con cinco pestañas: **Paradas**, **Favoritas**, **Mapa**, **Ir a** y **Más**. Más aún no tiene avisos sueltos: cada parte se añade en su fase, sin botones que no hagan nada.
 
 1. **Paradas** (inicio): buscador por nombre o código, sin distinguir tildes, y las paradas cercanas. Guarda en el móvil las 5 últimas búsquedas, y una favorita se encuentra también por su nombre propio.
 2. **Favoritas**: solo las marcadas con la estrella, cada una con el nombre que se le quiera poner. Pestaña propia, decidido el 27-12-2026. En «Editar» se ordenan, se quitan y se les pone nombre.
@@ -234,7 +238,23 @@ El fondo se lee de `routes.txt`; aquí está para comprobarlo. Si un color ofici
 - Origen y destino: ubicación, parada, sitio de `data/sitios.json` o calle. Los sitios usan la posición de la parada que lleva su nombre; el Obradoiro, que no tiene, sus coordenadas. Falta elegir un punto en el mapa.
 - Calles: **CartoCiudad** (oficial, gratis, sin cuenta, CC BY 4.0, hay que citarlo; no publica límites de uso). Con "calle del Franco" no encuentra "RUA FRANCO (DO)" y le faltan números: por eso `intentosDeCalle` quita el tipo de vía y, si no hay nada, el número. Aprobado el 27-12-2026. Solo se le pregunta al pulsar "Buscar la calle", nunca mientras se escribe.
 
+### Seguir un viaje
+
+Pedido el 27-12-2026: algo siempre a la vista desde que se elige un trayecto, con las paradas que quedan.
+
+- "Seguir este viaje", en la opción abierta de "Ir a", si acaba en menos de 3 h. Se sigue uno cada vez, guardado solo en el móvil.
+- **Dentro de la app:** una burbuja sobre el menú en todas las pestañas; al tocarla (`#/viaje`), las paradas que quedan con su hora.
+- **Fuera:** notificaciones push. En Android es una sola que se actualiza sin sonar y suena en lo importante: sal ya, tu bus llega (3 min), prepárate para bajar (2 min), transbordo en peligro o perdido y bus sin pista. Si se descarta, quedan solo esos momentos.
+- **En iPhone solo los momentos importantes.** Safari no hace caso de `tag` (error 258922 de WebKit, abierto en julio de 2026) y retira el permiso si llega un push que no se enseña.
+- **Lo que una web no puede hacer** (comprobado el 27-12-2026): burbujas de Android, Live Activities de iPhone ni notificación con barra de progreso; piden una app nativa. En Android 17 (Pixel) el propio sistema deja flotar casi cualquier app desde su icono; falta probarlo con esta.
+- `core/seguimiento.ts` calcula lo mismo para la app y para el servidor. Las paradas que quedan salen del horario más el retraso del bus: son aproximadas. No se sabe si la persona ha subido de verdad.
+- Servidor: un Durable Object por móvil (su nombre es la huella de la suscripción). Duerme hasta 10 min antes de tener que salir y luego mira cada 30 s, unas 160 filas escritas en un viaje de 40 min. El límite más cercano es el de duración (13.000 GB-s al día): da para unos 40 viajes diarios en el peor caso, calculado y sin medir.
+- La clave VAPID la crea `publicar.yml` la primera vez y la guarda como secreto de Cloudflare. No se cambia: los móviles suscritos dejarían de recibir avisos.
+- Solo se escribe a los servidores de notificaciones de `AVISADORES` (`config.ts`).
+
 ### Avisos
+
+Aún no están: son avisos de una sola parada, sin planificar un viaje. Pueden aprovechar lo de "Seguir un viaje".
 
 Dos tipos: **"Tu bus llega"** (faltan X min) y **"Sal ya"** (tiempo de llegada menos lo que tardas en ir a la parada menos 2 min de margen).
 
@@ -249,7 +269,7 @@ Dos tipos: **"Tu bus llega"** (faltan X min) y **"Sal ya"** (tiempo de llegada m
 
 - La ubicación no sale del móvil. Favoritos e historial, tampoco. La única excepción es el texto de una calle, que pasa por nuestro servidor hasta CartoCiudad al pulsar "Buscar la calle"; no se guarda.
 - El móvil pide las calles del mapa directamente a OpenFreeMap, que recibe la zona que se mira (no la ubicación, aunque al pulsar "Dónde estoy" la zona es la de alrededor). Se explica en "Acerca de".
-- El servidor solo guarda la suscripción push, la parada y el viaje, mientras el aviso esté activo.
+- El servidor solo guarda la suscripción push, los buses y las paradas del viaje que se sigue, y lo borra al llegar, al dejarlo o media hora después de la hora de llegada. El origen y el destino no salen del móvil.
 - Sin cookies ni rastreadores. Ninguna clave en el repositorio.
 
 ## Estructura
@@ -258,7 +278,7 @@ Dos tipos: **"Tu bus llega"** (faltan X min) y **"Sal ya"** (tiempo de llegada m
 config.ts   todas las direcciones externas
 app/        PWA (pantallas, componentes, estado, dibujo, mapa, i18n)
 core/       lógica pura: horarios, fechas, planificador
-worker/     proxy, avisos, push
+worker/     proxy, seguimiento del viaje, push
 data/       conversor GTFS -> JSON, overrides.json, sitios.json
 fixtures/   GTFS y respuestas guardadas para las pruebas
 pruebas/    pruebas de pantalla (Playwright)
@@ -270,7 +290,7 @@ docs/       imágenes del diseño aprobado
 
 **Órdenes:** `npm run tipos`, `npm test` (lógica), `npm run pantallas` (navegador), `npm run dev` (app y Worker en `localhost:8787`). Todo lo que llega a `main` se publica solo en https://busecitos.busecitos.workers.dev.
 
-**En marcha:** la fase 1 está programada. Falta comprobar en móviles de verdad: instalación en iPhone y Android, ubicación, lectura al sol, fluidez, que alguien que hable gallego revise los textos, y si la caché de 10 s de Cloudflare (`cf.cacheTtl`) funciona en `workers.dev`. Si no funciona, queda la copia en memoria de cada Worker.
+**En marcha:** publicada como beta (marca en Más) desde el 27-12-2026. Faltan las notificaciones en móviles de verdad, con la pantalla bloqueada, en Android y en iPhone. La fase 1 está programada. Falta comprobar en móviles de verdad: instalación en iPhone y Android, ubicación, lectura al sol, fluidez, que alguien que hable gallego revise los textos, y si la caché de 10 s de Cloudflare (`cf.cacheTtl`) funciona en `workers.dev`. Si no funciona, queda la copia en memoria de cada Worker.
 
 ## Fases
 

@@ -404,7 +404,7 @@ export function planificar(red: Red, { origen, destino, hora, modo, andarMaximo 
 }
 
 /** Hora en directo de un bus en una de sus paradas; null si aún no tiene bus o la fuente no lo trae. */
-export function horaEnDirecto(llegadas: Llegada[] | null, { viaje, fecha }: TramoBus, prevista: number): number | null {
+export function horaEnDirecto(llegadas: Llegada[] | null, { viaje, fecha }: Pick<TramoBus, 'viaje' | 'fecha'>, prevista: number): number | null {
   const suyas = (llegadas ?? []).filter((l) => l.bus && l.viaje === viaje && l.fecha === fecha);
   // Una circular pasa dos veces por su cabecera: vale la más parecida.
   const [mejor] = suyas.sort((a, b) => Math.abs(a.prevista - prevista) - Math.abs(b.prevista - prevista));

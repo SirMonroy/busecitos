@@ -59,7 +59,11 @@
   color: var(--suave);
   font-size: 16px;
 }
-.propuesta-compartir { padding: 0 20px 20px 84px; }
+.propuesta-seguir { margin: 2px 20px 18px; }
+.propuesta-botones {
+  position: relative; /* encierra el texto oculto */
+  padding: 0 20px 20px 84px;
+}
 
 /* El bloque del bus: trazo discontinuo si es el horario, del color de la línea si va en directo */
 .pasos {

@@ -40,7 +40,10 @@ export function Mas({ indice }: { indice: Indice }) {
 
   return (
     <main className="pantalla mas">
-      <h1>{t('mas.titulo')}</h1>
+      <h1>
+        {t('mas.titulo')} <span className="mas-beta">{t('mas.beta')}</span>
+      </h1>
+      <p>{t('mas.beta_nota')}</p>
       {hayNueva && (
         <section>
           <h2>{t('mas.version_nueva')}</h2>
@@ -79,6 +82,7 @@ export function Mas({ indice }: { indice: Indice }) {
         <p>{conEnlaces(t('mas.atribucion'))}</p>
         <p>{conEnlaces(t('mas.mapa'))}</p>
         <p>{conEnlaces(t('mas.direcciones'))}</p>
+        <p>{t('mas.privacidad')}</p>
         <p>{conEnlaces(t('mas.codigo'))}</p>
         <p>{conEnlaces(t('mas.letras'))}</p>
       </section>

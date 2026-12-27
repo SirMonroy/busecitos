@@ -10,7 +10,7 @@ export type Instalacion = 'instalada' | 'boton' | 'iphone' | 'menu';
 
 const comoApp = matchMedia('(display-mode: standalone)');
 // El iPad dice que es un Mac, pero ningún Mac tiene pantalla táctil.
-const esIphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1);
+export const esIphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1);
 
 let aviso: AvisoInstalar | null = null;
 let recienInstalada = false;

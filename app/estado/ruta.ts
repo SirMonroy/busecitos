@@ -12,6 +12,7 @@ export interface Ruta {
   bus: string | null; // la clave de un Proximo: con ella se ven todas sus paradas, encima de la parada
   editar: Extremo | null; // el campo del planificador que se está eligiendo
   linea: string | null; // la línea cuyo horario se mira, dentro de "Más"
+  viaje: boolean; // el viaje que se sigue, dentro de "Ir a"
 }
 
 /** Lo que se apunta en el historial al abrir algo desde la app. */
@@ -19,6 +20,7 @@ interface Paso {
   desdeLaApp: true; // así "volver" sabe que detrás hay una pantalla nuestra
   pantalla: Pantalla;
   linea: string | null;
+  viaje: boolean;
 }
 const paso = () => history.state as Partial<Paso> | null;
 
@@ -39,13 +41,16 @@ const suscribir = (f: () => void) => {
 
 const PANTALLAS: Record<string, Pantalla> = { '#/favoritas': 'favoritas', '#/mapa': 'mapa', '#/ir': 'ir', '#/mas': 'mas' };
 
+export const ENLACE_VIAJE = '#/viaje';
+
 function leerRuta(hash: string): Ruta {
   const [, parada = null, bus = null] = /^#\/parada\/(\w+)(?:\/bus\/(\w+))?$/.exec(hash) ?? [];
-  if (parada) return { pantalla: paso()?.pantalla ?? 'paradas', parada, bus, editar: null, linea: paso()?.linea ?? null };
+  if (parada) return { pantalla: paso()?.pantalla ?? 'paradas', parada, bus, editar: null, linea: paso()?.linea ?? null, viaje: paso()?.viaje ?? false };
   const [, linea = null] = /^#\/linea\/(\w+)$/.exec(hash) ?? [];
-  if (linea) return { pantalla: 'mas', parada, bus, editar: null, linea };
+  if (linea) return { pantalla: 'mas', parada, bus, editar: null, linea, viaje: false };
+  if (hash === ENLACE_VIAJE) return { pantalla: 'ir', parada, bus, editar: null, linea, viaje: true };
   const editar = (/^#\/ir\/(desde|hasta)$/.exec(hash)?.[1] as Extremo | undefined) ?? null;
-  return { pantalla: editar ? 'ir' : (PANTALLAS[hash] ?? 'paradas'), parada, bus, editar, linea };
+  return { pantalla: editar ? 'ir' : (PANTALLAS[hash] ?? 'paradas'), parada, bus, editar, linea, viaje: false };
 }
 
 export const usarRuta = (): Ruta => leerRuta(useSyncExternalStore(suscribir, leer));
@@ -76,9 +81,9 @@ export function abrirRecorrido(stopId: string, clave: string): void {
 
 /** Va a otra dirección recordando qué pantalla hay debajo, para que "volver" lo sepa. */
 export function avanzar(enlace: string): void {
-  const { pantalla, linea } = leerRuta(location.hash);
+  const { pantalla, linea, viaje } = leerRuta(location.hash);
   location.hash = enlace;
-  history.replaceState({ desdeLaApp: true, pantalla, linea } satisfies Paso, '');
+  history.replaceState({ desdeLaApp: true, pantalla, linea, viaje } satisfies Paso, '');
 }
 
 export const origenDeParada = () => origen;

@@ -80,3 +80,15 @@
   height: 48px;
   border-radius: 24px;
 }
+
+.mas-beta {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  background: var(--tinta);
+  color: var(--papel);
+  font-size: 17px;
+  letter-spacing: 0;
+  vertical-align: 5px;
+}

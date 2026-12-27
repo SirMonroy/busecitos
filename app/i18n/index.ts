@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { rellenar } from '../../core/textos.ts';
 import { idioma, type Idioma } from '../estado/ajustes.ts';
 import es from './es.json';
 import gl from './gl.json';
@@ -14,7 +15,7 @@ export function traductor(lengua: Idioma): Traductor {
   const textos = TEXTOS[lengua] as Record<string, Record<string, string>>;
   return (clave, datos = {}) => {
     const [seccion, nombre] = clave.split('.') as [string, string];
-    return textos[seccion]![nombre]!.replace(/\{(\w+)\}/g, (_, d: string) => String(datos[d]));
+    return rellenar(textos[seccion]![nombre]!, datos);
   };
 }
 
