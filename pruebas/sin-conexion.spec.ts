@@ -47,6 +47,26 @@ test('se abre sin conexión después de la primera visita y enseña horarios', a
   await expect(page.getByText('En directo')).toHaveCount(0);
 });
 
+test('de principio a fin: buscar, abrir, favorita, volver y recargar sin conexión', async ({ page, context }) => {
+  await abrir(page);
+  await page.getByRole('searchbox', { name: 'Buscar parada' }).fill('senra 14');
+  await page.getByRole('link', { name: /^Senra nº 14/ }).click();
+  await expect(page.getByRole('heading', { name: 'Senra nº 14' })).toBeVisible();
+  await page.getByRole('button', { name: 'Favorita' }).click();
+  await page.getByRole('button', { name: 'Volver' }).click();
+  await expect(page.locator('.parada')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Borrar la búsqueda' }).click();
+  const favorita = page.getByRole('main').getByRole('listitem').getByRole('link');
+  await expect(favorita).toHaveAccessibleName('Senra nº 14: Línea 10, Puerto de Conxo, 5 minutos, en directo');
+  await conServiceWorker(page);
+  await guardado(page);
+  for (const ruta of [HORARIO, '**/api/**']) await page.route(ruta, (r) => r.abort());
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByText('Sin conexión. Horario guardado del 25 de diciembre de 2026.')).toBeVisible();
+  await expect(favorita).toHaveAccessibleName(/^Senra nº 14: Línea .*, previsto$/);
+});
+
 test('el horario nuevo sustituye al viejo sin recargar, a la vuelta y pasadas 6 h', async ({ page }) => {
   await abrir(page, '/#/mas');
   await expect(fecha(page, 25)).toBeVisible();
