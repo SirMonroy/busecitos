@@ -31,6 +31,7 @@
     "nombre": "Principal",
     "paradas": "Paradas",
     "favoritas": "Favoritas",
+    "mapa": "Mapa",
     "mas": "Más"
   },
   "inicio": {
@@ -60,6 +61,18 @@
     "nombre_para": "Tu nombre para {parada}",
     "ejemplo": "Casa, clase, gimnasio…",
     "vacio": "Aún no tienes ninguna. Abre una parada y toca la estrella: la tendrás aquí, y podrás ponerle el nombre que quieras."
+  },
+  "mapa": {
+    "titulo": "Mapa de paradas",
+    "ayuda": "Toca una parada para ver sus buses. Si buscas una por su nombre, usa el buscador de «Paradas».",
+    "cargando": "Cargando el mapa…",
+    "sin_calles": "No se han podido cargar las calles. Las paradas sí están en su sitio.",
+    "sin_mapa": "No se ha podido abrir el mapa en este dispositivo.",
+    "acercar": "Acercar",
+    "alejar": "Alejar",
+    "donde": "Dónde estoy",
+    "fuera": "Estás fuera de la zona del mapa.",
+    "cerrar": "Cerrar"
   },
   "parada": {
     "codigo": "Parada {codigo}",
@@ -104,6 +117,7 @@
     "acerca": "Acerca de",
     "horario": "Horario con fecha del {version}. Vale del {desde} al {hasta}.",
     "atribucion": "Datos: Concello de Santiago de Compostela, STELA, a través de buses-compostela (CC BY-SA 4.0). App no oficial",
+    "mapa": "Mapa: OpenFreeMap © OpenMapTiles, con datos de OpenStreetMap. Las calles se descargan de su servidor, que recibe la zona del mapa que miras.",
     "codigo": "El código está en GitHub.",
     "letras": "Letras: Familjen Grotesk y Sofia Sans (OFL)."
   }

@@ -6,6 +6,7 @@ import { usarRuta } from './estado/ruta.ts';
 import { usarTextos } from './i18n/index.ts';
 import { Favoritas } from './pantallas/Favoritas.tsx';
 import { Inicio } from './pantallas/Inicio.tsx';
+import { Mapa } from './pantallas/Mapa.tsx';
 import { Mas } from './pantallas/Mas.tsx';
 import { Parada } from './pantallas/Parada.tsx';
 
@@ -44,7 +45,10 @@ export function App() {
     <>
       {/* La pantalla sigue debajo mientras se mira una parada, para volver al mismo sitio. */}
       <div inert={parada !== null}>
-        {pantalla === 'mas' ? <Mas indice={indice} /> : pantalla === 'favoritas' ? <Favoritas indice={indice} /> : <Inicio indice={indice} />}
+        {pantalla === 'favoritas' ? <Favoritas indice={indice} />
+        : pantalla === 'mapa' ? <Mapa indice={indice} tapado={parada !== null} />
+        : pantalla === 'mas' ? <Mas indice={indice} />
+        : <Inicio indice={indice} />}
       </div>
       <Parada stopId={parada} recorrido={bus} indice={indice} />
       <Navegacion actual={pantalla} />
