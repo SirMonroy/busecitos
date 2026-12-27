@@ -1,0 +1,238 @@
+# Busecitos
+
+PWA para mí y mis amigos con los autobuses urbanos de Santiago de Compostela (red **Stela**): próximos buses en tiempo real, mapa en vivo, cómo llegar de A a B y avisos push.
+
+Datos comprobados el 26-12-2026. Si algo no coincide con lo que ves al programar, manda la realidad: dímelo y actualiza este archivo.
+
+## Cómo trabajar conmigo
+
+- Estudio Ingeniería Electrónica y sé programar algo, pero no soy desarrollador web. Explica en castellano qué haces y por qué, sobre todo lo nuevo (service worker, Durable Object, etc.).
+- Trabaja **una fase cada vez** (ver "Fases"). Al acabar: pasa las pruebas, dime cómo probarlo en el móvil y espera mi visto bueno.
+- Haz un commit pequeño por cada cosa que funcione.
+- Cuando yo tenga que hacer algo a mano (crear cuentas, pegar claves), dame los pasos uno a uno.
+- Pregunta antes de añadir un servicio externo, una dependencia grande o cualquier cosa que cueste dinero.
+- No inventes endpoints, líneas, paradas ni tarifas. Si falta un dato, dilo.
+
+## Decisiones tomadas
+
+| Tema | Decisión |
+|---|---|
+| Plataforma | PWA instalable en iPhone, Android y ordenador |
+| Usuarios | Yo y mis amigos; sin registro ni cuentas |
+| Alcance | Solo urbanos de Santiago (Stela), sin interurbanos |
+| Idiomas | Castellano y gallego |
+| Presupuesto | 0 €/mes, solo planes gratuitos |
+| Nombre | Busecitos |
+
+**Fuera de la v1:** pagos y recarga de tarjeta, interurbanos, cuentas, publicidad, analítica, tiendas de apps.
+
+## Datos
+
+La red cambió por completo el **15-12-2026** (antes TUSSA / maisbus). No uses código, API ni listas de paradas anteriores.
+
+### Fuente principal: feeds de la comunidad
+
+Repositorio: https://github.com/buses-compostela/buses-compostela.github.io (léete su README). No es oficial: se construye con los datos de la app Stela Bus.
+
+| Qué | URL |
+|---|---|
+| Horarios (GTFS, ~1 MB) | `https://buses-compostela.github.io/gtfs.zip` |
+| Llegadas a una parada | `https://manueldeprada.com/stela-gtfs-rt/arrivals/<stop_id>.json` |
+| Posición de los buses | `https://manueldeprada.com/stela-gtfs-rt/vehicle-positions.json` |
+| Retrasos de todos los viajes | `https://manueldeprada.com/stela-gtfs-rt/trip-updates.json` |
+| Estado del servidor | `https://manueldeprada.com/stela-gtfs-rt/health` |
+
+Ejemplo real de `arrivals/000641.json` (lista ordenada por `estimated`):
+
+```json
+[{"trip_id": "000010_100001_1283", "start_date": "20261226", "line": "10",
+  "headsign": "Puerto de Conxo", "scheduled": 1798317810,
+  "estimated": 1798317665, "bus": true}]
+```
+
+- `scheduled` y `estimated`: hora Unix en segundos.
+- `bus: false`: ese viaje aún no ha salido y no tiene bus asignado. Muéstralo como previsto, no como "en directo".
+- Solo incluye viajes con bus o que salen en la próxima hora. Para más tarde, usa el horario.
+- No trae la hora en que se generó, y una parada sin buses devuelve `[]` con código 200. Para saber si el directo está caído o viejo hay que mirar `last_poll` en `/health` (o `header.timestamp` en los otros dos feeds).
+- `vehicle-positions.json` da posiciones **estimadas** para el instante actual; la última comunicada por cada bus está en `vehicle-positions-raw`. Algunos buses vienen sin rumbo (`bearing`).
+
+### Contenido del GTFS
+
+20 líneas (1 a 10, 12, C1 a C6, 1A, 5A, 8A), 759 paradas, 2.965 viajes. Válido hasta el 31-12-2027. Zona: latitud 42.82 a 42.98, longitud -8.62 a -8.41.
+
+Empieza el 25-12-2026: no sirve para probar fechas anteriores, y el inicio avanza con las actualizaciones. El repositorio lo revisa cada día a las 17:15 UTC.
+
+Compactado son **76 trayectos y 75 perfiles de tiempo: unos 30 KB comprimidos** (con nombres, sin trazados). Por eso el horario entero cabe en el móvil y el planificador funciona sin servidor ni cobertura.
+
+### Trampas conocidas
+
+- Los `stop_id` son texto con ceros delante (`000641`). Nunca los conviertas a número.
+- Los `trip_id` y `service_id` cambian con los horarios. No los guardes en favoritos: guarda `stop_id` y línea.
+- Usa siempre `calendar.txt` **y** `calendar_dates.txt`: los festivos van como domingo mediante excepciones.
+- La web oficial muestra en festivo el horario **laborable** (comprobado en la línea 10 para el 1 y el 6 de enero de 2027). El GTFS pone el de domingo, según el contrato. No la uses para validar festivos.
+- El GTFS ya recoge los horarios especiales del 31 de diciembre y el 1 de enero, salvo dos nocturnos del 1 de enero (C2 a las 5:30 y C4 a las 6:00).
+- Las salidas de madrugada van en el día en que circulan (no hay horas de 24:00 o más). Cerca de medianoche hay que mirar también el día siguiente.
+- La fuente da minutos enteros y el GTFS suma 30 s a partir de la segunda parada: al mostrar la hora, trunca, no redondees.
+- Calcula en `Europe/Madrid`, aunque el móvil esté en otra zona, y ten en cuenta los cambios de hora.
+- Hay nombres cortados en origen, también en la web oficial: líneas 2 ("Hórreo ( Estación"), 10 ("Puerto de"), 5A ("Pardac"), C5 y C6 ("C. Norte -") y la parada `000638` ("st. Aerop"). Los de 2, 10 y 5A se completan con los destinos y paradas del propio GTFS; el final de C5 y C6 no se conoce. Corrígelos en un `overrides.json`, no en el código.
+- Los colores de línea vienen en `routes.txt`. En las circulares, `route_text_color` funciona bien. En las líneas 3, 5, 5A, 7 y 9 no: es blanco sobre un color claro (contraste de 2,3 a 3,4; el mínimo es 4,5). Ahí usa texto negro.
+- La fuente no identifica cada viaje; el feed lo deduce y a veces falla. Una llegada puede cambiar de `trip_id` o desaparecer.
+- Las predicciones de 2 a 5 min salen hasta 1 min adelantadas a propósito. No añadas otro margen encima.
+- Tarifas incluidas: billete 1,00 €, escolar 0,55 €, bono ordinario 0,36 €, juvenil 0,20 €, infantil gratis. La línea 2 (aeropuerto) tiene tarifa propia que **no está publicada**: muestra "consulta la tarifa".
+- No hay datos de accesibilidad. No afirmes nada sobre rampas.
+
+### Uso responsable
+
+- El servidor de tiempo real lo mantiene una persona de forma voluntaria. Pasa siempre por nuestro proxy con caché, con un `User-Agent` que incluya nombre y contacto.
+- Licencia de los datos según ese repositorio: **CC BY-SA 4.0**. En "Acerca de" pon: "Datos: Concello de Santiago de Compostela, STELA, a través de buses-compostela (CC BY-SA 4.0). App no oficial". Publica los datos derivados con la misma licencia.
+- No uses el logo de Stela ni parezcas la app oficial.
+- Todas las URL van en un único archivo de configuración, para cambiarlas el día que el Concello publique feeds propios.
+- No llames directamente a la API de la app oficial (Timebus) sin preguntarme.
+
+## Arquitectura
+
+```
+GitHub Actions (cada noche)
+  gtfs.zip -> validar -> JSON compactos -> desplegar
+
+Cloudflare Worker (plan gratuito)
+  - sirve la PWA y los JSON
+  - /api/*  proxy con caché del tiempo real
+  - Durable Object por aviso -> push al móvil
+
+Móvil (PWA)
+  - horarios guardados: funciona sin conexión
+  - planificador A->B calculado en el propio móvil
+```
+
+| Pieza | Tecnología |
+|---|---|
+| Interfaz | React, TypeScript estricto, Vite, `vite-plugin-pwa` |
+| Mapa | MapLibre GL con teselas de OpenFreeMap (confirma sus condiciones) |
+| Servidor | Cloudflare Workers y Durable Objects con SQLite |
+| Datos en el móvil | IndexedDB |
+| Textos | `es.json` y `gl.json`, ningún texto suelto en los componentes |
+| Pruebas | Vitest y Playwright |
+
+**Límites gratuitos a respetar:** Workers, 100.000 peticiones/día, 10 ms de CPU por petición y 50 subpeticiones; Durable Objects, 100.000 peticiones/día y 100.000 filas escritas/día. Por los 10 ms de CPU, el GTFS **no** se procesa en el Worker, sino en GitHub Actions.
+
+### API propia
+
+| Ruta | Qué hace | Caché |
+|---|---|---|
+| `GET /api/llegadas/:stopId` | Llegadas de una parada | 10 s |
+| `GET /api/buses` | Posiciones reducidas: línea, lat, lon, rumbo, hora | 10 s |
+| `GET /api/retrasos` | Retrasos para el planificador | 20 s |
+| `POST /api/avisos` | Crea un aviso | no |
+| `DELETE /api/avisos/:id` | Cancela un aviso | no |
+
+- Valida `stopId` contra la lista de paradas. El proxy no debe aceptar URL arbitrarias.
+- Comprueba que la caché elegida funciona de verdad en el dominio `workers.dev`. Según la documentación (dic. 2026), la nueva "Workers Cache" sí funciona ahí, pero al activarla los archivos estáticos dejan de ser gratis e ilimitados y cuentan en las 100.000 peticiones/día.
+- Mide la CPU de `/api/buses` y `/api/retrasos`. Si se acercan a 10 ms, reenvía la respuesta sin procesarla y redúcela en el móvil.
+- La app pregunta cada 15 s, y solo con la pantalla visible.
+
+## Pantallas
+
+Barra inferior con cuatro pestañas:
+
+1. **Paradas** (inicio): favoritas arriba, luego las cercanas y un buscador por nombre o código, sin distinguir tildes.
+2. **Mapa**: paradas y buses en vivo, con filtro por línea.
+3. **Ir a**: origen, destino y hora de salida o llegada.
+4. **Más**: líneas y horarios, avisos activos, idioma, tema, ayuda para instalar, acerca de.
+
+**Detalle de parada** (la pantalla más importante): por cada bus, línea con su color, destino, minutos en grande, si es en directo o previsto, y un botón "Avísame".
+
+### Estados que siempre hay que cubrir
+
+| Situación | Qué se ve |
+|---|---|
+| Tiempo real correcto | "4 min" con indicador de directo |
+| Viaje sin bus asignado | "18:32 previsto" |
+| Tiempo real caído o con más de 60 s | Horario y el texto "Sin datos en directo" |
+| Sin conexión | Horario guardado y su fecha |
+| Ubicación denegada | Buscador y favoritas, sin bloquear nada |
+| Sin más buses hoy | Primer bus del día siguiente |
+
+Nunca muestres una hora prevista como si fuera en directo.
+
+### Estilo
+
+Desenfadado como el nombre, pero legible de un vistazo y al sol: números grandes, mucho contraste, botones de 44 px o más, modo claro y oscuro. El color lo ponen las líneas; el resto, neutro. Icono propio de un busecito. Propónme dos direcciones visuales antes de la fase 1.
+
+## Funciones delicadas
+
+### Cómo llegar de A a B
+
+- Connection Scan Algorithm (CSA) o RAPTOR en un Web Worker del navegador, sobre el horario compacto.
+- Hasta 2 transbordos, 2 min mínimos para cambiar de bus y caminata configurable (15 min por defecto).
+- Al principio, caminata = distancia en línea recta x 1,3 a 4,5 km/h. Indica que es aproximada: Santiago tiene cuestas.
+- Devuelve hasta 3 opciones (llega antes, menos transbordos, menos caminar) y también "ir andando" si compensa.
+- Primero calcula con el horario; después añade los retrasos y avisa si un transbordo peligra.
+- Destino: parada, punto del mapa o lista propia de sitios (Obradoiro, Campus Sur, Campus Norte, Hospital Clínico, estación, aeropuerto...). La búsqueda de calles es opcional: propónme un servicio gratuito y sus condiciones.
+
+### Avisos
+
+Dos tipos: **"Tu bus llega"** (faltan X min) y **"Sal ya"** (tiempo de llegada menos lo que tardas en ir a la parada menos 2 min de margen).
+
+- En iPhone hace falta iOS 16.4 o superior, **añadir la app a la pantalla de inicio** y pedir permiso al tocar un botón. Detecta si no está instalada y enseña cómo hacerlo.
+- Una PWA no puede leer la ubicación en segundo plano. El tiempo andando se calcula al crear el aviso y se puede editar.
+- Cada aviso es un Durable Object que se programa con `alarm`. Duerme hasta unos 10 min antes y luego comprueba cada 30 s con `/arrivals/<stop_id>`, no con el feed completo.
+- Si el viaje desaparece, busca otro de la misma línea y destino con hora parecida. Si no lo hay, avisa: "He perdido la pista de tu bus". Nunca falles en silencio.
+- Envía cada aviso una sola vez. Bórralo todo al enviarlo, al cancelarlo o a las 3 h.
+- Claves VAPID como secretos del Worker. Máximo 5 avisos activos por dispositivo.
+
+## Privacidad
+
+- La ubicación no sale del móvil. Favoritos e historial, tampoco.
+- El servidor solo guarda la suscripción push, la parada y el viaje, mientras el aviso esté activo.
+- Sin cookies ni rastreadores. Ninguna clave en el repositorio.
+
+## Estructura
+
+```
+app/        PWA (pantallas, componentes, i18n)
+core/       lógica pura: horarios, fechas, planificador
+worker/     proxy, avisos, push
+data/       conversor GTFS -> JSON, overrides.json, sitios.json
+.github/    pruebas y actualización nocturna
+```
+
+`core/` no depende del navegador ni de Cloudflare, para poder probarlo entero.
+
+## Fases
+
+**0. Datos y base.** Repositorio, conversor de GTFS y despliegue vacío.
+Hecho cuando: el conversor da 20 líneas y unas 759 paradas, y las salidas de 3 paradas coinciden con https://bus.stela.gal en laborable, sábado y festivo.
+
+**1. Próximos buses.** Paradas, favoritas, cercanas, buscador, detalle, instalación, sin conexión y los dos idiomas.
+Hecho cuando: la uso en la calle, y en modo avión sigue enseñando horarios.
+
+**2. Mapa en vivo.** Paradas, trazados y buses.
+Hecho cuando: va fluido en un móvil normal y los buses con datos viejos se atenúan o desaparecen.
+
+**3. Avisos.** Los dos tipos, en iPhone y Android.
+Hecho cuando: llegan con el móvil bloqueado en 5 pruebas reales por sistema.
+
+**4. Cómo llegar.** Planificador con horario y luego con retrasos.
+Hecho cuando: responde en menos de 1 s y 10 trayectos conocidos dan resultados razonables frente a la app oficial.
+
+**5. Pulido.** Accesibilidad, rendimiento, textos en gallego revisados y enlace para los amigos.
+
+## Pruebas imprescindibles
+
+- Servicios activos en laborable, sábado, domingo, 1 de enero y agosto.
+- Salidas alrededor de medianoche y en los dos cambios de hora.
+- Planificador: directo, con transbordo, sin ruta posible, y origen igual a destino.
+- Proxy: respuesta vacía, lenta, con error y con JSON roto.
+- Avisos: bus adelantado, retrasado, desaparecido y suscripción caducada.
+
+Usa respuestas guardadas en `fixtures/`; las pruebas no llaman a los servidores reales.
+
+La actualización nocturna no debe desplegar si el GTFS está vacío, caducado o pierde más del 20 % de viajes. En ese caso conserva el anterior y avísame.
+
+## Primer paso
+
+1. Lee este archivo y el README del repositorio de datos.
+2. Comprueba que las cinco URL responden y que su formato coincide con lo descrito.
+3. Dime qué cuentas necesito (GitHub y Cloudflare) y cómo crearlas.
+4. Enséñame el plan de la fase 0 y espera mi confirmación antes de programar.

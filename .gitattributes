@@ -1,0 +1,3 @@
+* text=auto eol=lf
+*.zip binary
+app/public/datos/*.json linguist-generated -diff

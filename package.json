@@ -1,0 +1,26 @@
+{
+  "name": "busecitos",
+  "private": true,
+  "version": "0.0.0",
+  "description": "PWA no oficial con los autobuses urbanos de Santiago de Compostela",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "tipos": "tsc -p tsconfig.json && tsc -p core/tsconfig.json && tsc -p worker/tsconfig.json",
+    "datos": "node data/actualizar.ts",
+    "dev": "wrangler dev",
+    "desplegar": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "@types/node": "^26.6.12",
+    "fflate": "^0.8.4",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}
