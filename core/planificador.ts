@@ -19,6 +19,8 @@ const RADIO_CAMBIO = 500; // metros en línea recta entre las dos paradas de un 
 const MISMO_SITIO = 30; // metros
 const PEOR = 45 * 60; // una alternativa que tarda esto más que la mejor ya no interesa
 const AHORRO = 120; // menos andar tiene que notarse...
+const MOLESTIA = 180; // lo que tiene que ahorrar cada transbordo de más...
+const CAMBIO_ANDAR = 300; // ...si no evita andar al menos esto
 const PRECIO = 3; // ...y no costar más de 3 minutos por cada minuto que se deja de andar
 
 export interface Punto {
@@ -340,17 +342,32 @@ function montar(red: Red, origen: Punto, destino: Punto, buses: Bus[], alReves: 
   return crearOpcion(tramos);
 }
 
+/** Lo que nadie haría: bajar de un bus para volver a coger la misma línea. */
+const repiteLinea = ({ tramos }: Opcion) => {
+  const lineas = tramos.flatMap((t) => (t.tipo === 'bus' ? [t.linea.id] : []));
+  return lineas.some((l, i) => l === lineas[i - 1]);
+};
+
 /** De todas, como mucho tres: la que llega antes, la de menos transbordos y la de menos andar. */
-function elegir(todas: Opcion[], modo: Peticion['modo']): Opcion[] {
+function elegir(todas: Opcion[], modo: Peticion['modo'], aPie: Opcion, andarMaximo: number): Opcion[] {
   // Lo que se tarda desde la hora pedida (o hasta ella).
   const coste = (o: Opcion) => (modo === 'salir' ? o.llega : -o.sale);
-  const orden = [...todas].sort((a, b) => coste(a) - coste(b) || a.transbordos - b.transbordos || a.andando - b.andando || a.llega - a.sale - (b.llega - b.sale));
+  const dura = (o: Opcion) => o.llega - o.sale;
+  // Un bus tiene que ahorrar algo frente a ir andando: pasos siempre, y tiempo si se está dispuesto a andarlo.
+  const sensatas = todas.filter((o) => o.andando < aPie.andando - AHORRO && (aPie.andando > andarMaximo || dura(o) < aPie.andando));
+  const sinRepetir = sensatas.filter((o) => !repiteLinea(o));
+  const validas = sinRepetir.length ? sinRepetir : sensatas;
+  const orden = validas
+    // Un transbordo de más tiene que ahorrar un rato, o bastante de andar.
+    .filter((o) => !validas.some((q) => q.transbordos < o.transbordos && q.andando <= o.andando + CAMBIO_ANDAR && coste(q) <= coste(o) + MOLESTIA * (o.transbordos - q.transbordos)))
+    .sort((a, b) => coste(a) - coste(b) || a.transbordos - b.transbordos || a.andando - b.andando || dura(a) - dura(b));
   const mejor = orden[0];
   if (!mejor) return [];
   const utiles = orden.filter((o) => coste(o) <= coste(mejor) + PEOR);
   const menosCambios = utiles.reduce((a, b) => (b.transbordos < a.transbordos ? b : a));
+  const deMas = (o: Opcion) => Math.max(coste(o) - coste(mejor), dura(o) - dura(mejor)) + MOLESTIA * Math.max(0, o.transbordos - mejor.transbordos);
   const menosAndar = utiles
-    .filter((o) => mejor.andando - o.andando >= AHORRO && coste(o) - coste(mejor) <= PRECIO * (mejor.andando - o.andando))
+    .filter((o) => mejor.andando - o.andando >= AHORRO && deMas(o) <= PRECIO * (mejor.andando - o.andando))
     .reduce((a, b) => (b.andando < a.andando ? b : a), mejor);
   const elegidas = new Set([mejor, menosCambios, menosAndar]);
   if (elegidas.size > 1) {
@@ -376,10 +393,11 @@ export function planificar(red: Red, { origen, destino, hora, modo, andarMaximo 
   const subir = accesos(origen, ANTELACION);
   const bajar = accesos(destino, 0);
   const finales = alReves ? buscar(red, rutas, -hora, bajar, subir, andarMaximo) : buscar(red, rutas, hora, subir, bajar, andarMaximo);
-  const opciones = elegir(finales.map((f) => montar(red, origen, destino, ajustar(red, rutas, f.buses), alReves)), modo);
-
   const tiempo = tiempoAndando(directo);
   const aPie = crearOpcion([tramoAndando(directo, modo === 'salir' ? hora : hora - tiempo)]);
+  const todas = finales.map((f) => montar(red, origen, destino, ajustar(red, rutas, f.buses), alReves));
+  const opciones = elegir(todas, modo, aPie, andarMaximo);
+
   const mejor = opciones[0];
   const compensa = !mejor || tiempo <= andarMaximo || (modo === 'salir' ? aPie.llega <= mejor.llega : aPie.sale >= mejor.sale);
   return { estado: 'bien', opciones, andando: compensa ? aPie : null };

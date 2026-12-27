@@ -181,7 +181,8 @@
     "compartir": "Compartir a viaxe",
     "copiado": "Copiado",
     "comparto": "Vou a {lugar} en bus. Saio ás {sale} e chego sobre as {llega}.",
-    "comparto_bus": "{sale} Liña {linea}: {sube} → {baja} ({llega})"
+    "comparto_bus": "{sale} Liña {linea}: {sube} → {baja} ({llega})",
+    "cerca": "Está preto: ningún bus te leva antes que andando."
   },
   "mas": {
     "titulo": "Máis",
