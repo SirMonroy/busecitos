@@ -20,7 +20,8 @@
     "sin_horario_ayuda": "Comprueba la conexión. Con abrirla una vez con internet, el horario se queda en tu móvil.",
     "fallo": "Algo ha fallado en esta pantalla",
     "fallo_ayuda": "Tus favoritas siguen guardadas. Prueba a recargar o cambia de pestaña.",
-    "recargar": "Recargar"
+    "recargar": "Recargar",
+    "buscando_directo": "Buscando directo…"
   },
   "dias": {
     "lunes": "Lunes",
@@ -182,7 +183,9 @@
     "copiado": "Copiado",
     "comparto": "Voy a {lugar} en bus. Salgo a las {sale} y llego sobre las {llega}.",
     "comparto_bus": "{sale} Línea {linea}: {sube} → {baja} ({llega})",
-    "cerca": "Está cerca: ningún bus te lleva antes que andando."
+    "cerca": "Está cerca: ningún bus te lleva antes que andando.",
+    "espera": "Espera {tiempo} aquí",
+    "ampliado": "Andando {pedido} min como mucho no hay ruta o la espera es muy larga. La primera opción pide andar {n} min."
   },
   "mas": {
     "titulo": "Más",

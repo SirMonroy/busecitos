@@ -21,7 +21,10 @@ const minutos = (s: number) => Math.max(1, Math.round(s / 60));
 
 /** De lo que se lee en pantalla: 12:05 a 12:31 son 26 min, aunque por los segundos salgan 25 y medio. */
 function duracion({ sale, llega }: Opcion, t: Traductor): string {
-  const total = Math.floor(llega / 60) - Math.floor(sale / 60);
+  return enPalabras(Math.floor(llega / 60) - Math.floor(sale / 60), t);
+}
+
+function enPalabras(total: number, t: Traductor): string {
   if (total && total % 60 === 0) return t('ir.duracion_horas', { h: total / 60 });
   return total < 60 ? t('ir.duracion_min', { m: total }) : t('ir.duracion_h', { h: Math.floor(total / 60), m: total % 60 });
 }
@@ -196,6 +199,7 @@ function PasoBus({ tramo, anterior, andar, ahora }: { tramo: TramoBus; anterior:
   const llegaAntes = anterior && horaEnDirecto(enCambio.llegadas, anterior, anterior.llega);
   // Si no se sabe nada nuevo de ninguno de los dos, vale lo calculado con el horario.
   const peligra = anterior && (llegaAntes != null || sube !== null) && transbordoPeligra(llegaAntes ?? anterior.llega, andar, sube ?? tramo.sale);
+  const espera = anterior ? (sube ?? tramo.sale) - (llegaAntes ?? anterior.llega) - andar : 0;
   const directo = sube !== null || baja !== null;
   const estado =
     directo ? t('comun.directo')
@@ -207,6 +211,7 @@ function PasoBus({ tramo, anterior, andar, ahora }: { tramo: TramoBus; anterior:
     <li className="paso">
       <span className="paso-hora">{horaCorta(sube ?? tramo.sale)}</span>
       <p>{conParada((parada) => t('ir.sube', { parada }), tramo.sube)}</p>
+      {espera >= 60 && <p className="paso-nota">{t('ir.espera', { tiempo: enPalabras(Math.round(espera / 60), t) })}</p>}
       {sube !== null && horaCorta(sube) !== horaCorta(tramo.sale) && <p className="paso-nota">{t('ir.segun_horario', { hora: horaCorta(tramo.sale) })}</p>}
       {peligra && <p className="paso-aviso">{t('ir.peligra')}</p>}
       <div className="paso-bloque" style={directo ? { background: fondo, borderColor: fondo, borderStyle: 'solid', color: letra } : undefined}>
