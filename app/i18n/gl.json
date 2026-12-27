@@ -52,13 +52,19 @@
     "sin_senal": "Non se puido saber onde estás.",
     "lejos": "Non hai paradas a menos de 1 km de onde estás.",
     "segun_horario": "As horas son as do horario.",
-    "instalar": "Instala Busecitos no teu móbil"
+    "instalar": "Instala Busecitos no teu móbil",
+    "recientes": "Últimas buscas",
+    "borrar_corto": "Borrar",
+    "borrar_recientes": "Borrar as últimas buscas"
   },
   "favoritas": {
     "titulo": "Favoritas",
-    "cambiar_nombres": "Cambiar nomes",
+    "editar": "Editar",
     "listo": "Feito",
-    "ayuda": "Ponlles o nome que queiras. Se deixas un baleiro, sae o da parada.",
+    "ayuda": "A primeira sae en grande. Ordénaas coas frechas, quítaas coa estrela e ponlles o nome que queiras.",
+    "subir": "Subir {parada}",
+    "bajar": "Baixar {parada}",
+    "estrella": "{parada}, favorita",
     "nombre_para": "O teu nome para {parada}",
     "ejemplo": "Casa, clase, ximnasio…",
     "vacio": "Aínda non tes ningunha. Abre unha parada e toca a estrela: terala aquí, e poderás poñerlle o nome que queiras."

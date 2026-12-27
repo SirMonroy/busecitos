@@ -142,8 +142,8 @@ De momento existen `/api/llegadas/:stopId` y `/api/direcciones`; las demás son 
 
 Barra inferior con cinco pestañas: **Paradas**, **Favoritas**, **Mapa** (de momento, solo las paradas), **Ir a** y **Más**. Más aún no tiene líneas ni avisos: cada parte se añade en su fase, sin botones que no hagan nada.
 
-1. **Paradas** (inicio): buscador por nombre o código, sin distinguir tildes, y las paradas cercanas.
-2. **Favoritas**: solo las marcadas con la estrella, cada una con el nombre que se le quiera poner. Pestaña propia, decidido el 27-12-2026.
+1. **Paradas** (inicio): buscador por nombre o código, sin distinguir tildes, y las paradas cercanas. Guarda en el móvil las 5 últimas búsquedas, y una favorita se encuentra también por su nombre propio.
+2. **Favoritas**: solo las marcadas con la estrella, cada una con el nombre que se le quiera poner. Pestaña propia, decidido el 27-12-2026. En «Editar» se ordenan, se quitan y se les pone nombre.
 3. **Mapa**: paradas y buses en vivo, con filtro por línea. De momento, solo paradas: al tocar una salen sus próximos buses, y desde ahí se abre su detalle.
 4. **Ir a**: origen, destino y hora de salida o llegada.
 5. **Más**: líneas y horarios, avisos activos, idioma, tema, ayuda para instalar, acerca de.

@@ -152,6 +152,31 @@ test('en gallego y a 320 px nada se sale de la pantalla', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await abrir(page, '/#/favoritas', { favoritas: [SENRA, CLINICO], idioma: 'gl' });
   await expect(filas(page).nth(1)).toContainText('Liña 1');
-  await expect(page.getByRole('button', { name: 'Cambiar nomes' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Editar' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+test('las últimas búsquedas quedan a mano, y se pueden borrar', async ({ page }) => {
+  await abrir(page);
+  for (const [texto, parada] of [['599', 'Senra nº 14'], ['hospital clinico', 'Hospital Clínico']] as const) {
+    await buscador(page).fill(texto);
+    await filas(page).filter({ hasText: parada }).first().getByRole('link').click();
+    await page.getByRole('button', { name: 'Volver' }).click();
+    await expect(page.locator('.parada')).toHaveCount(0);
+  }
+  await page.reload();
+  const ultimas = page.getByRole('region', { name: 'Últimas búsquedas' });
+  await expect(ultimas.getByRole('listitem')).toHaveCount(2);
+  await expect(ultimas.getByRole('listitem').first()).toContainText('Hospital Clínico');
+  await expect(cercanas(page)).toBeVisible();
+  await page.getByRole('button', { name: 'Borrar las últimas búsquedas' }).click();
+  await expect(ultimas).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: '¿Dónde coges el bus?' })).toBeVisible();
+});
+
+test('una favorita se encuentra por el nombre que le has puesto', async ({ page }) => {
+  await abrir(page, '/', { favoritas: [CLINICO], nombres: { [CLINICO]: 'Prácticas' } });
+  await buscador(page).fill('practicas');
+  await expect(filas(page)).toHaveCount(1);
+  await expect(filas(page).first()).toContainText('Prácticas · Hospital Clínico');
 });
