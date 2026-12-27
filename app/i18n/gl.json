@@ -74,8 +74,8 @@
     "vacio": "Aínda non tes ningunha. Abre unha parada e toca a estrela: terala aquí, e poderás poñerlle o nome que queiras."
   },
   "mapa": {
-    "titulo": "Mapa de paradas",
-    "ayuda": "Toca unha parada para ver os seus buses. Se buscas unha polo seu nome, usa o buscador de «Paradas».",
+    "titulo": "Mapa de paradas e buses",
+    "ayuda": "Toca unha parada ou un bus. Se buscas unha parada polo seu nome, usa o buscador de «Paradas».",
     "cargando": "Cargando o mapa…",
     "sin_calles": "Non se puideron cargar as rúas. As paradas si están no seu sitio.",
     "sin_mapa": "Non se puido abrir o mapa neste dispositivo.",
@@ -83,7 +83,11 @@
     "alejar": "Afastar",
     "donde": "Onde estou",
     "fuera": "Estás fóra da zona do mapa.",
-    "cerrar": "Pechar"
+    "cerrar": "Pechar",
+    "filtro": "Ver só unha liña",
+    "solo": "Ver só a liña {linea}",
+    "posicion": "En directo. Posición estimada, de hai {cuando}.",
+    "sin_buses": "Agora non se pode ver onde están os buses."
   },
   "parada": {
     "codigo": "Parada {codigo}",
