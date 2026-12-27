@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { MAPA } from '../config.ts';
+import type { RespuestaBuses } from '../core/buses.ts';
 import { leerLlegadas, type Llegada } from '../core/llegadas.ts';
 import { convertir, type Overrides } from '../data/convertir.ts';
 import { abrirGtfs } from '../data/zip.ts';
@@ -28,6 +29,8 @@ export interface Opciones {
   idioma?: 'es' | 'gl';
   /** Qué responde el directo a cada parada. 'caido' = error 502. Se puede cambiar durante la prueba. */
   directo?: (stopId: string) => { edad: number; llegadas: Llegada[] } | 'caido';
+  /** Los buses del mapa. 'caido' = error 502. */
+  buses?: RespuestaBuses['buses'] | 'caido';
   /** Si el servidor de las calles del mapa responde. Se puede cambiar durante la prueba. */
   calles?: boolean;
 }
@@ -41,6 +44,7 @@ export async function abrir(page: Page, ruta = '/', opciones: Opciones = {}): Pr
     const dato = opciones.directo!(new URL(r.request().url()).pathname.split('/').pop()!);
     return dato === 'caido' ? r.fulfill({ status: 502, json: { error: 'sin_directo' } }) : r.fulfill({ json: dato });
   });
+  await page.route('**/api/buses', (r) => (opciones.buses === 'caido' ? r.fulfill({ status: 502, json: { error: 'sin_directo' } }) : r.fulfill({ json: { buses: opciones.buses ?? [] } })));
   // Calles de mentira: el servidor responde, pero todas las teselas están vacías.
   await page.route(`${MAPA.servidor}/**`, (r) => {
     if (opciones.calles === false) return r.abort();

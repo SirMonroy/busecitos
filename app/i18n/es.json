@@ -16,7 +16,11 @@
     "sin_buses": "No hay buses previstos en los próximos días.",
     "cargando": "Cargando el horario…",
     "sin_horario": "No se ha podido cargar el horario.",
-    "reintentar": "Reintentar"
+    "reintentar": "Reintentar",
+    "sin_horario_ayuda": "Comprueba la conexión. Con abrirla una vez con internet, el horario se queda en tu móvil.",
+    "fallo": "Algo ha fallado en esta pantalla",
+    "fallo_ayuda": "Tus favoritas siguen guardadas. Prueba a recargar o cambia de pestaña.",
+    "recargar": "Recargar"
   },
   "dias": {
     "lunes": "Lunes",
@@ -52,20 +56,26 @@
     "sin_senal": "No se ha podido saber dónde estás.",
     "lejos": "No hay paradas a menos de 1 km de donde estás.",
     "segun_horario": "Las horas son las del horario.",
-    "instalar": "Instala Busecitos en tu móvil"
+    "instalar": "Instala Busecitos en tu móvil",
+    "recientes": "Últimas búsquedas",
+    "borrar_corto": "Borrar",
+    "borrar_recientes": "Borrar las últimas búsquedas"
   },
   "favoritas": {
     "titulo": "Favoritas",
-    "cambiar_nombres": "Cambiar nombres",
+    "editar": "Editar",
     "listo": "Listo",
-    "ayuda": "Ponles el nombre que quieras. Si dejas uno vacío, sale el de la parada.",
+    "ayuda": "La primera sale en grande. Ordénalas con las flechas, quítalas con la estrella y ponles el nombre que quieras.",
+    "subir": "Subir {parada}",
+    "bajar": "Bajar {parada}",
+    "estrella": "{parada}, favorita",
     "nombre_para": "Tu nombre para {parada}",
     "ejemplo": "Casa, clase, gimnasio…",
     "vacio": "Aún no tienes ninguna. Abre una parada y toca la estrella: la tendrás aquí, y podrás ponerle el nombre que quieras."
   },
   "mapa": {
-    "titulo": "Mapa de paradas",
-    "ayuda": "Toca una parada para ver sus buses. Si buscas una por su nombre, usa el buscador de «Paradas».",
+    "titulo": "Mapa de paradas y buses",
+    "ayuda": "Toca una parada o un bus. Si buscas una parada por su nombre, usa el buscador de «Paradas».",
     "cargando": "Cargando el mapa…",
     "sin_calles": "No se han podido cargar las calles. Las paradas sí están en su sitio.",
     "sin_mapa": "No se ha podido abrir el mapa en este dispositivo.",
@@ -73,7 +83,11 @@
     "alejar": "Alejar",
     "donde": "Dónde estoy",
     "fuera": "Estás fuera de la zona del mapa.",
-    "cerrar": "Cerrar"
+    "cerrar": "Cerrar",
+    "filtro": "Ver solo una línea",
+    "solo": "Ver solo la línea {linea}",
+    "posicion": "En directo. Posición estimada, de hace {cuando}.",
+    "sin_buses": "Ahora no se puede ver dónde están los buses."
   },
   "parada": {
     "codigo": "Parada {codigo}",
@@ -86,7 +100,9 @@
     "dia_sin_directo": "{dia}, sin directo",
     "dia_sin_conexion": "{dia}, sin conexión",
     "no_existe": "No existe la parada {codigo}",
-    "ver_paradas": "Ver las paradas"
+    "ver_paradas": "Ver las paradas",
+    "filtro": "Filtrar por línea",
+    "todas": "Todas"
   },
   "recorrido": {
     "ver": "Ver todas sus paradas",
@@ -95,7 +111,11 @@
     "pasado": "Ya ha pasado por tu parada",
     "aproximadas": "Horas aproximadas: las del horario, con el retraso o adelanto que lleva el bus en tu parada.",
     "horario": "Horas del horario.",
-    "sin_datos": "El horario no trae las paradas de este bus."
+    "sin_datos": "El horario no trae las paradas de este bus.",
+    "anteriores": "Ver {n} paradas anteriores",
+    "bus_aqui": "El bus va por aquí, más o menos. Siguiente parada:",
+    "faltan": "El bus está a unas {n} paradas",
+    "falta_una": "La próxima parada del bus es la tuya"
   },
   "ir": {
     "titulo": "Ir a",
@@ -186,6 +206,9 @@
     "mapa": "Mapa: OpenFreeMap © OpenMapTiles, con datos de OpenStreetMap. Las calles se descargan de su servidor, que recibe la zona del mapa que miras.",
     "direcciones": "Direcciones: CartoCiudad (CC BY 4.0, SCNE).",
     "codigo": "El código está en GitHub.",
-    "letras": "Letras: Familjen Grotesk y Sofia Sans (OFL)."
+    "letras": "Letras: Familjen Grotesk y Sofia Sans (OFL).",
+    "leer": "Cómo se lee",
+    "leer_directo": "Con color y minutos: el bus va en directo.",
+    "leer_previsto": "Sin color y con hora: es solo el horario. Puede llegar antes o después."
   }
 }

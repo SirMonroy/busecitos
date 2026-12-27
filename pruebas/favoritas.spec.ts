@@ -8,12 +8,12 @@ test('sin favoritas explica cómo añadirlas', async ({ page }) => {
   await abrir(page);
   await page.getByRole('link', { name: 'Favoritas' }).click();
   await expect(page.getByText('Aún no tienes ninguna.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Cambiar nombres' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Editar' })).toHaveCount(0);
 });
 
 test('se les pone nombre, se conserva al recargar y al borrarlo vuelve el oficial', async ({ page }) => {
   await abrir(page, '/#/favoritas', { favoritas: [SENRA, CLINICO] });
-  const cambiar = page.getByRole('button', { name: 'Cambiar nombres' });
+  const cambiar = page.getByRole('button', { name: 'Editar' });
   await cambiar.click();
   await campo(page, 'Senra nº 14').fill('Casa');
   await campo(page, 'Hospital Clínico').fill('  Prácticas ');
@@ -46,4 +46,24 @@ test('la parada abierta lleva el nombre propio y también el oficial, y vuelve a
   await page.getByRole('button', { name: 'Volver' }).click();
   await expect(page).toHaveURL('/#/favoritas');
   await expect(filas(page)).toHaveCount(1);
+});
+
+test('se ordenan y se quitan al editar, y se puede deshacer', async ({ page }) => {
+  await abrir(page, '/#/favoritas', { favoritas: [SENRA, CLINICO] });
+  await page.getByRole('button', { name: 'Editar' }).click();
+  await expect(page.getByRole('button', { name: 'Subir Senra nº 14' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Subir Hospital Clínico' }).click();
+  const estrella = page.getByRole('button', { name: 'Senra nº 14, favorita' });
+  await estrella.click();
+  await expect(campo(page, 'Senra nº 14')).toBeDisabled();
+  await estrella.click();
+  await page.getByRole('button', { name: 'Listo' }).click();
+  await page.reload();
+  await expect(filas(page)).toHaveCount(2);
+  await expect(filas(page).first().getByRole('link')).toHaveAccessibleName(/^Hospital Clínico:/);
+
+  await page.getByRole('button', { name: 'Editar' }).click();
+  for (const parada of ['Senra nº 14', 'Hospital Clínico']) await page.getByRole('button', { name: `${parada}, favorita` }).click();
+  await page.getByRole('button', { name: 'Listo' }).click();
+  await expect(page.getByText('Aún no tienes ninguna.')).toBeVisible();
 });

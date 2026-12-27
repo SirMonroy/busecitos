@@ -41,3 +41,25 @@
 }
 .mas-pasos svg { flex: none; }
 .mas-pasos span { padding-top: 2px; }
+
+.mas-leyenda {
+  display: grid;
+  gap: 12px;
+}
+.mas-leyenda p {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.mas-muestra {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 118px;
+  height: 60px;
+  border: 2px dashed currentColor;
+  font-weight: 600;
+}
+.mas-muestra[style] { border-style: solid; }

@@ -13,7 +13,7 @@
   --letra-texto: 'Familjen Grotesk', system-ui, sans-serif;
   --ancho: min(100vw, 480px); /* en el ordenador, una columna del ancho de un móvil grande */
   --u: calc(var(--ancho) / 390); /* los carteles están dibujados para 390 px: calc(20 * var(--u)) */
-  --menu: calc(78px + env(safe-area-inset-bottom, 0px));
+  --menu: calc(80px + env(safe-area-inset-bottom, 0px));
   --sale: cubic-bezier(.23, 1, .32, 1); /* respuesta al dedo */
   --crece: cubic-bezier(.32, .72, 0, 1); /* carteles que se abren */
 }
@@ -107,6 +107,37 @@ button, a {
   min-height: 100dvh;
   margin: 0 auto;
   padding: env(safe-area-inset-top, 0px) 0 calc(var(--menu) + 16px);
+}
+
+/* Mientras carga el horario: la forma de lo que va a salir, quieta. Y los fallos, con su salida. */
+.espera {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: calc(env(safe-area-inset-top, 0px) + 13px) 14px 0;
+}
+.espera-hueco {
+  height: 76px;
+  background: color-mix(in srgb, var(--tinta) 9%, var(--papel));
+}
+.espera-buscador {
+  height: 48px;
+  border-radius: 24px;
+}
+.espera-cartel { height: calc(200 * var(--u)); }
+.fallo {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 16px;
+  padding-inline: 20px;
+}
+.fallo h1 {
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -.035em;
+  text-wrap: balance;
 }
 
 @media (prefers-reduced-motion: reduce) {

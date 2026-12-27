@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { horaCorta } from '../../core/fechas.ts';
 import type { Proximo } from '../../core/llegadas.ts';
-import type { Recorrido as DatosRecorrido } from '../../core/recorrido.ts';
+import { proximaParada, type Recorrido as DatosRecorrido } from '../../core/recorrido.ts';
 import { coloresDe } from '../dibujo/colores.ts';
 import { abrirParada, enlaceParada, volver } from '../estado/ruta.ts';
 import { usarTextos } from '../i18n/index.ts';
@@ -34,11 +34,22 @@ export function Recorrido({ datos, bus, ahora, abierto, alCerrarse }: Propiedade
   const conRetraso = bus?.directo || haPasado ? ultimo : undefined;
   const retraso = datos && conRetraso ? conRetraso.hora - datos.paradas[datos.aqui]!.hora : 0;
   const vivo = !!bus?.directo;
+  const siguiente = datos && conRetraso ? proximaParada(datos, retraso, ahora) : null;
+
+  // Las que ya ha pasado salen plegadas, menos la última. Se decide una vez, para que la lista no salte al avanzar el bus.
+  const [plegadas, setPlegadas] = useState<number | null>(null);
+  if (datos && plegadas === null && siguiente !== null) {
+    const n = Math.min(siguiente, datos.aqui) - 1;
+    setPlegadas(n > 1 ? n : 0);
+  }
 
   // Se abre con la parada desde la que se mira a la vista, un poco por debajo de la cabecera.
   useLayoutEffect(() => {
-    if (aqui.current) panel.current!.scrollTop = aqui.current.offsetTop - panel.current!.clientHeight * 0.35;
-  }, []);
+    if (!aqui.current) return;
+    const bajar = aqui.current.offsetTop - panel.current!.clientHeight * 0.35;
+    // Si casi no hay que bajar, se queda arriba: la nota de las horas no debe asomar a medias.
+    panel.current!.scrollTop = bajar < 140 ? 0 : bajar;
+  }, [plegadas === null]);
   // useEffect, y no useLayoutEffect, para ir después de la parada: al entrar por un enlace también pide el foco.
   useEffect(() => {
     if (abierto) return panel.current!.focus({ preventScroll: true });
@@ -77,9 +88,22 @@ export function Recorrido({ datos, bus, ahora, abierto, alCerrarse }: Propiedade
           )}
         </header>
         <p className="recorrido-nota">{t(!datos ? 'recorrido.sin_datos' : conRetraso ? 'recorrido.aproximadas' : 'recorrido.horario')}</p>
+        {!!plegadas && (
+          <button
+            type="button"
+            className="recorrido-plegadas"
+            onClick={() => {
+              setPlegadas(0);
+              panel.current!.focus({ preventScroll: true }); // el botón desaparece
+            }}
+          >
+            {t('recorrido.anteriores', { n: plegadas })}
+          </button>
+        )}
         {datos && (
-          <ol>
+          <ol className={plegadas ? 'recorrido-cortado' : undefined}>
             {datos.paradas.map(({ parada: [id, nombre], hora }, i) => {
+              if (i < (plegadas ?? 0)) return null;
               const esta = i === datos.aqui;
               const cuando = hora + retraso;
               const enVivo = esta && vivo ? v : undefined;
@@ -100,6 +124,14 @@ export function Recorrido({ datos, bus, ahora, abierto, alCerrarse }: Propiedade
               );
               return (
                 <li key={i} ref={esta ? aqui : undefined} className={conRetraso && cuando < ahora ? 'recorrido-pasada' : undefined} aria-current={esta ? 'location' : undefined}>
+                  {vivo && i === siguiente && (
+                    <span className="recorrido-bus">
+                      <span className="oculto">{t('recorrido.bus_aqui')}</span>
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path fillRule="evenodd" d="M7 4 H17 A3 3 0 0 1 20 7 V18 H18 V20 H15 V18 H9 V20 H6 V18 H4 V7 A3 3 0 0 1 7 4 Z M6.5 7 V12 H17.5 V7 Z M6.5 14 V16 H9 V14 Z M15 14 V16 H17.5 V14 Z" />
+                      </svg>
+                    </span>
+                  )}
                   {esta ? (
                     <div className="recorrido-fila">{contenido}</div>
                   ) : (

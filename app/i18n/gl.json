@@ -16,7 +16,11 @@
     "sin_buses": "Non hai buses previstos nos próximos días.",
     "cargando": "Cargando o horario…",
     "sin_horario": "Non se puido cargar o horario.",
-    "reintentar": "Tentar de novo"
+    "reintentar": "Tentar de novo",
+    "sin_horario_ayuda": "Comproba a conexión. Con abrila unha vez con internet, o horario queda no teu móbil.",
+    "fallo": "Algo fallou nesta pantalla",
+    "fallo_ayuda": "As túas favoritas seguen gardadas. Proba a recargar ou cambia de lapela.",
+    "recargar": "Recargar"
   },
   "dias": {
     "lunes": "Luns",
@@ -52,20 +56,26 @@
     "sin_senal": "Non se puido saber onde estás.",
     "lejos": "Non hai paradas a menos de 1 km de onde estás.",
     "segun_horario": "As horas son as do horario.",
-    "instalar": "Instala Busecitos no teu móbil"
+    "instalar": "Instala Busecitos no teu móbil",
+    "recientes": "Últimas buscas",
+    "borrar_corto": "Borrar",
+    "borrar_recientes": "Borrar as últimas buscas"
   },
   "favoritas": {
     "titulo": "Favoritas",
-    "cambiar_nombres": "Cambiar nomes",
+    "editar": "Editar",
     "listo": "Feito",
-    "ayuda": "Ponlles o nome que queiras. Se deixas un baleiro, sae o da parada.",
+    "ayuda": "A primeira sae en grande. Ordénaas coas frechas, quítaas coa estrela e ponlles o nome que queiras.",
+    "subir": "Subir {parada}",
+    "bajar": "Baixar {parada}",
+    "estrella": "{parada}, favorita",
     "nombre_para": "O teu nome para {parada}",
     "ejemplo": "Casa, clase, ximnasio…",
     "vacio": "Aínda non tes ningunha. Abre unha parada e toca a estrela: terala aquí, e poderás poñerlle o nome que queiras."
   },
   "mapa": {
-    "titulo": "Mapa de paradas",
-    "ayuda": "Toca unha parada para ver os seus buses. Se buscas unha polo seu nome, usa o buscador de «Paradas».",
+    "titulo": "Mapa de paradas e buses",
+    "ayuda": "Toca unha parada ou un bus. Se buscas unha parada polo seu nome, usa o buscador de «Paradas».",
     "cargando": "Cargando o mapa…",
     "sin_calles": "Non se puideron cargar as rúas. As paradas si están no seu sitio.",
     "sin_mapa": "Non se puido abrir o mapa neste dispositivo.",
@@ -73,7 +83,11 @@
     "alejar": "Afastar",
     "donde": "Onde estou",
     "fuera": "Estás fóra da zona do mapa.",
-    "cerrar": "Pechar"
+    "cerrar": "Pechar",
+    "filtro": "Ver só unha liña",
+    "solo": "Ver só a liña {linea}",
+    "posicion": "En directo. Posición estimada, de hai {cuando}.",
+    "sin_buses": "Agora non se pode ver onde están os buses."
   },
   "parada": {
     "codigo": "Parada {codigo}",
@@ -86,7 +100,9 @@
     "dia_sin_directo": "{dia}, sen directo",
     "dia_sin_conexion": "{dia}, sen conexión",
     "no_existe": "Non existe a parada {codigo}",
-    "ver_paradas": "Ver as paradas"
+    "ver_paradas": "Ver as paradas",
+    "filtro": "Filtrar por liña",
+    "todas": "Todas"
   },
   "recorrido": {
     "ver": "Ver todas as súas paradas",
@@ -95,7 +111,11 @@
     "pasado": "Xa pasou pola túa parada",
     "aproximadas": "Horas aproximadas: as do horario, co atraso ou adianto que leva o bus na túa parada.",
     "horario": "Horas do horario.",
-    "sin_datos": "O horario non trae as paradas deste bus."
+    "sin_datos": "O horario non trae as paradas deste bus.",
+    "anteriores": "Ver {n} paradas anteriores",
+    "bus_aqui": "O bus vai por aquí, máis ou menos. Seguinte parada:",
+    "faltan": "O bus está a unhas {n} paradas",
+    "falta_una": "A próxima parada do bus é a túa"
   },
   "ir": {
     "titulo": "Ir a",
@@ -186,6 +206,9 @@
     "mapa": "Mapa: OpenFreeMap © OpenMapTiles, con datos de OpenStreetMap. As rúas descárganse do seu servidor, que recibe a zona do mapa que miras.",
     "direcciones": "Enderezos: CartoCiudad (CC BY 4.0, SCNE).",
     "codigo": "O código está en GitHub.",
-    "letras": "Letras: Familjen Grotesk e Sofia Sans (OFL)."
+    "letras": "Letras: Familjen Grotesk e Sofia Sans (OFL).",
+    "leer": "Como se le",
+    "leer_directo": "Con cor e minutos: o bus vai en directo.",
+    "leer_previsto": "Sen cor e con hora: é só o horario. Pode chegar antes ou despois."
   }
 }

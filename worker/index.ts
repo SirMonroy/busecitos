@@ -1,6 +1,7 @@
 import horario from '../app/public/datos/horario.json' with { type: 'json' };
 import { FUENTES, USER_AGENT } from '../config.ts';
 import { intentosDeCalle, leerDirecciones, leerPunto } from '../core/lugares.ts';
+import { leerBuses, type RespuestaBuses } from '../core/buses.ts';
 import { leerLlegadas, type RespuestaLlegadas } from '../core/llegadas.ts';
 
 const ESPERA = 5_000;
@@ -89,13 +90,27 @@ async function direcciones(datos: URLSearchParams): Promise<Response> {
   }
 }
 
+/** Dónde está cada bus. Es una sola consulta a la fuente para todos los móviles. */
+async function buses(): Promise<Response> {
+  try {
+    const lista = await pedir(FUENTES.posiciones, leerBuses);
+    const ahora = Date.now() / 1000;
+    return responder({ buses: lista.map(({ hora, ...bus }) => ({ ...bus, edad: Math.max(0, Math.round(ahora - hora)) })) } satisfies RespuestaBuses);
+  } catch (e) {
+    console.error('Sin buses:', e instanceof Error ? e.message : e);
+    return responder({ error: 'sin_directo' }, 502);
+  }
+}
+
 export default {
   async fetch(peticion): Promise<Response> {
     const { pathname, searchParams } = new URL(peticion.url);
     const stopId = /^\/api\/llegadas\/([^/]+)$/.exec(pathname)?.[1];
     const esDireccion = pathname === '/api/direcciones';
-    if (stopId === undefined && !esDireccion) return responder({ error: 'no_encontrado' }, 404);
+    const esBuses = pathname === '/api/buses';
+    if (stopId === undefined && !esDireccion && !esBuses) return responder({ error: 'no_encontrado' }, 404);
     if (peticion.method !== 'GET') return responder({ error: 'metodo_no_permitido' }, 405, { Allow: 'GET' });
+    if (esBuses) return buses();
     if (stopId === undefined) return direcciones(searchParams);
     if (!PARADAS.has(stopId)) return responder({ error: 'no_encontrado' }, 404);
     return llegadas(stopId);

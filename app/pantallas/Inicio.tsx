@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import type { Indice } from '../../core/horario.ts';
 import { paradasCercanas } from '../../core/paradas.ts';
-import { Buscador, Resultados } from '../componentes/Buscador.tsx';
+import { Buscador, Recientes, Resultados } from '../componentes/Buscador.tsx';
 import { ListaParadas } from '../componentes/ListaParadas.tsx';
 import { favoritas, usarNombres } from '../estado/favoritas.ts';
 import { usarInstalacion } from '../estado/instalar.ts';
+import { recientes } from '../estado/recientes.ts';
 import { pedirUbicacion, usarUbicacion } from '../estado/ubicacion.ts';
 import { usarTextos } from '../i18n/index.ts';
 import './Inicio.css';
@@ -32,6 +33,7 @@ function Cercanas({ indice }: { indice: Indice }) {
   const guardadas = favoritas.usar();
   const nombres = usarNombres();
   const ubicacion = usarUbicacion();
+  const hayRecientes = recientes.usar().length > 0;
   const instalada = usarInstalacion() === 'instalada';
   const { horario } = indice;
 
@@ -56,7 +58,7 @@ function Cercanas({ indice }: { indice: Indice }) {
   return (
     <>
       <ListaParadas filas={lista} indice={indice} />
-      {!lista.length && ubicacion.estado !== 'buscando' && (
+      {!lista.length && !hayRecientes && ubicacion.estado !== 'buscando' && (
         <div className="inicio-vacio">
           <h2>{t('inicio.vacio_titulo')}</h2>
           <p>{t('inicio.vacio')}</p>
@@ -75,6 +77,7 @@ function Cercanas({ indice }: { indice: Indice }) {
           </a>
         )}
       </div>
+      <Recientes indice={indice} />
     </>
   );
 }

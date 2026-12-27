@@ -43,3 +43,11 @@
   outline: 3px solid var(--tinta);
   outline-offset: 2px;
 }
+@media (forced-colors: active) {
+  .opciones-fila label:has(:checked) {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

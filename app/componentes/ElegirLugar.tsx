@@ -7,7 +7,7 @@ import type { Parada } from '../../core/tipos.ts';
 import datosSitios from '../../data/sitios.json';
 import { idioma } from '../estado/ajustes.ts';
 import { favoritas, usarNombres } from '../estado/favoritas.ts';
-import { recientes, recordar } from '../estado/recientes.ts';
+import { recientes, recordar } from '../estado/sitiosRecientes.ts';
 import { volverA, type Extremo } from '../estado/ruta.ts';
 import { pedirUbicacion, usarUbicacion } from '../estado/ubicacion.ts';
 import { dondeEstoy, ponerLugar } from '../estado/viaje.ts';

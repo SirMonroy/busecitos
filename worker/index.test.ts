@@ -142,6 +142,26 @@ describe('caché', () => {
   });
 });
 
+describe('GET /api/buses', () => {
+  const posiciones = { entity: [{ id: 'bus-1', vehicle: { trip: { tripId: '000003_030012_1652', routeId: '000003' }, position: { latitude: 42.87, longitude: -8.57, bearing: 90 }, timestamp: String(AHORA / 1000 - 12) } }] };
+
+  it('da los buses con la edad de su posición, y dos móviles seguidos gastan una consulta', async () => {
+    fuente.llegadas = json(posiciones);
+    for (let i = 0; i < 2; i++) {
+      const r = await pedir('/api/buses');
+      expect(await r.json()).toEqual({ buses: [{ id: 'bus-1', viaje: '000003_030012_1652', linea: '000003', lat: 42.87, lon: -8.57, rumbo: 90, edad: 12 }] });
+    }
+    expect(llamadas(FUENTES.posiciones)).toBe(1);
+  });
+
+  it('si la fuente falla o cambia de formato, lo dice', async () => {
+    for (const mala of [json({}, 500), json({ otra: 'cosa' }), () => new Response('{"entity":[')]) {
+      fuente.llegadas = mala;
+      await esperarSinDirecto(await pedir('/api/buses'));
+    }
+  });
+});
+
 describe('peticiones que no llegan a la fuente', () => {
   afterEach(() => expect(fetchFalso).not.toHaveBeenCalled());
 
@@ -153,7 +173,7 @@ describe('peticiones que no llegan a la fuente', () => {
     ['una URL codificada', '/api/llegadas/https%3A%2F%2Fexample.com%2Fx'],
     ['subir de carpeta', `/api/llegadas/..%2F${SENRA}`],
     ['algo detrás de la parada', `/api/llegadas/${SENRA}/otra`],
-    ['otra ruta', '/api/buses'],
+    ['otra ruta', '/api/otra'],
   ])('404: %s', async (_, ruta) => {
     const r = await pedir(ruta);
     expect(r.status).toBe(404);

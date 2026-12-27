@@ -17,6 +17,8 @@ test('desde el cartel se ven todas las paradas del bus, con la tuya señalada y 
   await expect(aqui(page)).toContainText('Senra nº 14');
   await expect(aqui(page)).toContainText('5 minutos, en directo');
   await expect(aqui(page)).toBeInViewport();
+  await expect(panel(page).getByText(/^El bus va por aquí/)).toHaveCount(1);
+  await panel(page).getByRole('button', { name: /^Ver \d+ paradas anteriores$/ }).click();
   // Sale a las 11:30 y lleva unos 2 min de retraso.
   await expect(panel(page).getByRole('listitem').first()).toContainText('11:32');
   await expect(panel(page).getByRole('listitem').first()).toHaveClass('recorrido-pasada');
@@ -78,4 +80,21 @@ test('un viaje que no está en el horario lo dice y deja volver', async ({ page 
   await expect(page.getByText('El horario no trae las paradas de este bus.')).toBeVisible();
   await page.getByRole('region').getByRole('button', { name: 'Volver' }).click();
   await expect(boton(page)).toBeVisible();
+});
+
+test('dice a cuántas paradas está el bus, y solo si va en directo', async ({ page }) => {
+  await abrir(page, `/#/parada/${SENRA}`);
+  await expect(boton(page)).toContainText('El bus está a unas 3 paradas');
+  await filas(page).filter({ hasText: 'Previsto' }).first().click();
+  await expect(boton(page)).not.toContainText('El bus');
+});
+
+test('se puede ver una sola línea', async ({ page }) => {
+  await abrir(page, `/#/parada/${SENRA}`);
+  const filtro = page.getByRole('group', { name: 'Filtrar por línea' });
+  await filtro.getByRole('button', { name: 'Línea 9', exact: true }).click();
+  await expect(detalle(page).locator('.capa:not([aria-hidden])')).toContainText('Figueiras');
+  for (const nombre of await filas(page).evaluateAll((b) => b.map((x) => x.getAttribute('aria-label')))) expect(nombre).toContain('línea 9,');
+  await filtro.getByRole('button', { name: 'Todas' }).click();
+  await expect(detalle(page).locator('.capa:not([aria-hidden])')).toContainText('Puerto de Conxo');
 });

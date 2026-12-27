@@ -1,9 +1,10 @@
 // Lo único que usa MapLibre. Pesa bastante, así que se carga aparte, la primera vez que se abre el mapa.
-import { AttributionControl, Map as Mapa, setWorkerUrl, type LngLatBoundsLike } from 'maplibre-gl';
+import { AttributionControl, Map as Mapa, Marker, setWorkerUrl, type LngLatBoundsLike } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import trabajador from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { MAPA } from '../../config.ts';
 import type { Parada } from '../../core/tipos.ts';
+import { anima, quieto, suave } from '../dibujo/anima.ts';
 import { estiloMapa, type DatosMapa } from './estilo.ts';
 
 setWorkerUrl(trabajador); // un hilo aparte que prepara las calles, para que el mapa no dé tirones
@@ -14,7 +15,24 @@ const TARJETA = 190; // px de abajo que tapa la tarjeta de la parada elegida
 // Se recuerda mientras la app esté abierta, para volver al mismo sitio al cambiar de pestaña.
 let vista: { center: [number, number]; zoom: number } = { center: [-8.5449, 42.8782], zoom: 13.5 };
 
+/** Un bus sobre el mapa. "leer" es lo que oye quien usa lector de pantalla. */
+export interface Ficha {
+  id: string;
+  texto: string;
+  leer: string;
+  lat: number;
+  lon: number;
+  rumbo: number | null;
+  fondo: string;
+  letra: string;
+  viejo: boolean;
+  elegido: boolean;
+}
+
 export interface Lienzo {
+  ponerBuses(fichas: Ficha[]): void;
+  /** Enseña entera una zona: las paradas de una línea. */
+  encuadrar(puntos: { lat: number; lon: number }[]): void;
   pintar(oscuro: boolean, datos: DatosMapa): void;
   zoom(cuanto: 1 | -1): void;
   irA(lat: number, lon: number): void;
@@ -28,11 +46,12 @@ interface Opciones {
   limites: LngLatBoundsLike;
   textos: { mapa: string; atribucion: string };
   alTocar: (stopId: string | null) => void;
+  alTocarBus: (id: string) => void;
   alCambiarCalles: (hay: boolean) => void;
 }
 
 /** Lanza un error si el navegador no puede dibujar el mapa (sin WebGL). */
-export function crearLienzo(contenedor: HTMLElement, oscuro: boolean, datos: DatosMapa, { limites, textos, alTocar, alCambiarCalles }: Opciones): Lienzo {
+export function crearLienzo(contenedor: HTMLElement, oscuro: boolean, datos: DatosMapa, { limites, textos, alTocar, alTocarBus, alCambiarCalles }: Opciones): Lienzo {
   let paradas: readonly Parada[] = datos.paradas;
   const mapa = new Mapa({
     container: contenedor,
@@ -72,7 +91,55 @@ export function crearLienzo(contenedor: HTMLElement, oscuro: boolean, datos: Dat
     if (e.sourceId === 'calles' && e.tile?.state === 'loaded') alCambiarCalles(true);
   });
 
+  const buses = new Map<string, { marca: Marker; boton: HTMLButtonElement; parar: () => void }>();
+  const crearBus = (id: string, lat: number, lon: number) => {
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'mapa-bus';
+    const placa = boton.appendChild(document.createElement('span'));
+    placa.className = 'mapa-bus-placa';
+    boton.addEventListener('click', (e) => {
+      e.stopPropagation(); // que el mapa no busque además una parada debajo
+      alTocarBus(id);
+    });
+    const bus = { marca: new Marker({ element: boton }).setLngLat([lon, lat]).addTo(mapa), boton, parar: () => {} };
+    buses.set(id, bus);
+    return bus;
+  };
+
   return {
+    ponerBuses(fichas) {
+      const quedan = new Set(fichas.map((f) => f.id));
+      for (const [id, bus] of buses) {
+        if (quedan.has(id)) continue;
+        bus.parar();
+        bus.marca.remove();
+        buses.delete(id);
+      }
+      for (const f of fichas) {
+        const bus = buses.get(f.id) ?? crearBus(f.id, f.lat, f.lon);
+        const { boton, marca } = bus;
+        boton.firstElementChild!.textContent = f.texto;
+        boton.setAttribute('aria-label', f.leer);
+        boton.setAttribute('aria-pressed', String(f.elegido));
+        boton.classList.toggle('mapa-bus-viejo', f.viejo);
+        boton.classList.toggle('mapa-bus-sin-rumbo', f.rumbo === null);
+        boton.style.setProperty('--fondo', f.fondo);
+        boton.style.setProperty('--letra', f.letra);
+        boton.style.setProperty('--rumbo', `${f.rumbo ?? 0}deg`);
+        const de = marca.getLngLat();
+        if (de.lat === f.lat && de.lng === f.lon) continue;
+        bus.parar();
+        if (quieto()) marca.setLngLat([f.lon, f.lat]);
+        else bus.parar = anima(900, (p) => marca.setLngLat([de.lng + (f.lon - de.lng) * suave(p), de.lat + (f.lat - de.lat) * suave(p)]));
+      }
+    },
+    encuadrar(puntos) {
+      if (!puntos.length) return;
+      const lat = puntos.map((p) => p.lat);
+      const lon = puntos.map((p) => p.lon);
+      mapa.fitBounds([Math.min(...lon), Math.min(...lat), Math.max(...lon), Math.max(...lat)], { padding: { top: 130, bottom: 60, left: 40, right: 70 }, maxZoom: 15 });
+    },
     pintar(modo, d) {
       paradas = d.paradas;
       mapa.setStyle(estiloMapa(modo, d)); // MapLibre solo cambia lo que sea distinto
@@ -84,6 +151,9 @@ export function crearLienzo(contenedor: HTMLElement, oscuro: boolean, datos: Dat
       if (sobra > 0) mapa.panBy([0, sobra + 40]);
     },
     reintentar: () => void mapa.getSource<import('maplibre-gl').VectorTileSource>('calles')?.setUrl(MAPA.calles),
-    quitar: () => mapa.remove(),
+    quitar() {
+      for (const bus of buses.values()) bus.parar();
+      mapa.remove();
+    },
   };
 }

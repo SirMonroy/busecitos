@@ -1,6 +1,9 @@
 import { useRef, type MouseEvent } from 'react';
 import { lineasDeParada, type Indice } from '../../core/horario.ts';
-import { buscarParadas } from '../../core/paradas.ts';
+import { buscarParadas, simplificar } from '../../core/paradas.ts';
+import type { Parada } from '../../core/tipos.ts';
+import { favoritas, usarNombres } from '../estado/favoritas.ts';
+import { apuntarReciente, recientes } from '../estado/recientes.ts';
 import { abrirParada, enlaceParada } from '../estado/ruta.ts';
 import { usarTextos } from '../i18n/index.ts';
 import { Placa } from './Placa.tsx';
@@ -70,18 +73,57 @@ export function Buscador({ texto, alCambiar, etiqueta, ejemplo, enfocar, alEnvia
 
 export function Resultados({ texto, indice }: { texto: string; indice: Indice }) {
   const t = usarTextos();
-  const encontradas = buscarParadas(indice.horario, texto, MAXIMO + 1);
+  const nombres = usarNombres();
+  const guardadas = favoritas.usar();
+  // Primero las favoritas a las que la persona llama así: "casa" encuentra su parada.
+  const palabras = simplificar(texto).split(/\s+/).filter(Boolean);
+  const mias = indice.horario.paradas.filter(([id]) => {
+    const propio = guardadas.includes(id) && simplificar(nombres[id] ?? '');
+    return propio && palabras.every((p) => propio.includes(p));
+  });
+  const encontradas = [...mias, ...buscarParadas(indice.horario, texto, MAXIMO + 1).filter((p) => !mias.includes(p))];
   const paradas = encontradas.slice(0, MAXIMO);
   return (
     <>
       <p role="status" className={paradas.length ? 'oculto' : 'inicio-linea'}>
         {paradas.length ? t('inicio.encontradas', { n: paradas.length }) : t('inicio.sin_resultados', { texto: texto.trim() })}
       </p>
-      <ul>
-        {paradas.map(([id, nombre]) => (
+      <ListaResultados paradas={paradas} indice={indice} />
+      {encontradas.length > MAXIMO && <p className="inicio-linea">{t('inicio.hay_mas')}</p>}
+    </>
+  );
+}
+
+/** Las últimas que se han abierto buscando, para no tener que escribir otra vez. */
+export function Recientes({ indice }: { indice: Indice }) {
+  const t = usarTextos();
+  const paradas = recientes.usar().flatMap((id) => indice.horario.paradas.filter((p) => p[0] === id));
+  if (!paradas.length) return null;
+  return (
+    <section className="recientes" aria-labelledby="titulo-recientes">
+      <div className="recientes-titulo">
+        <h2 id="titulo-recientes">{t('inicio.recientes')}</h2>
+        <button type="button" className="pulsa" aria-label={t('inicio.borrar_recientes')} onClick={() => recientes.poner([])}>
+          {t('inicio.borrar_corto')}
+        </button>
+      </div>
+      <ListaResultados paradas={paradas} indice={indice} />
+    </section>
+  );
+}
+
+function ListaResultados({ paradas, indice }: { paradas: Parada[]; indice: Indice }) {
+  const t = usarTextos();
+  const nombres = usarNombres();
+  const guardadas = favoritas.usar();
+  return (
+    <ul>
+      {paradas.map(([id, oficial]) => {
+        const propio = guardadas.includes(id) && nombres[id]?.trim();
+        return (
           <li key={id}>
             <a className="resultado" href={enlaceParada(id)} onClick={(e) => alAbrir(e, id)}>
-              <span className="resultado-nombre">{nombre}</span>
+              <span className="resultado-nombre">{propio ? `${propio} · ${oficial}` : oficial}</span>
               <span className="resultado-codigo">{t('parada.codigo', { codigo: id })}</span>
               <span className="resultado-lineas">
                 {lineasDeParada(indice, id).map((linea) => (
@@ -90,14 +132,14 @@ export function Resultados({ texto, indice }: { texto: string; indice: Indice })
               </span>
             </a>
           </li>
-        ))}
-      </ul>
-      {encontradas.length > MAXIMO && <p className="inicio-linea">{t('inicio.hay_mas')}</p>}
-    </>
+        );
+      })}
+    </ul>
   );
 }
 
 function alAbrir(e: MouseEvent, id: string) {
+  apuntarReciente(id);
   if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; // abrir en otra pestaña
   e.preventDefault();
   abrirParada(id, e.currentTarget);

@@ -109,9 +109,53 @@ a.recorrido-fila:focus-visible { outline-offset: -4px; }
 .recorrido-nombre {
   flex: 1;
   min-width: 0;
+  text-wrap: balance; /* que no quede un "96" solo en la segunda línea */
   line-height: 1.15;
 }
 .recorrido-pasada { color: var(--suave); }
+
+/* Por dónde va el bus: entre la última parada pasada y la siguiente */
+.recorrido-bus {
+  position: absolute;
+  z-index: 1;
+  left: 15px;
+  top: -17px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--papel);
+  border-radius: 17px;
+  background: var(--letra);
+}
+.recorrido-bus svg {
+  width: 24px;
+  fill: var(--campo);
+}
+
+.recorrido-plegadas {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 20px 6px 58px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.recorrido-plegadas:focus-visible { outline-offset: -4px; }
+.recorrido-plegadas::before {
+  content: '';
+  position: absolute;
+  left: 26px;
+  top: 8px;
+  bottom: 0;
+  width: 12px;
+  background: repeating-linear-gradient(var(--campo) 0 6px, transparent 6px 11px);
+}
+.recorrido-previsto .recorrido-plegadas::before { background: repeating-linear-gradient(var(--tinta) 0 6px, transparent 6px 11px); }
+.recorrido .recorrido-cortado li:first-child::before { top: 0; }
 
 /* La parada desde la que se mira */
 .recorrido li[aria-current] {

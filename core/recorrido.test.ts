@@ -7,7 +7,7 @@ import llegadasSenra from '../fixtures/llegadas-000599.json' with { type: 'json'
 import { horaCorta } from './fechas.ts';
 import { crearIndice, pasosDelDia } from './horario.ts';
 import { leerLlegadas, proximos } from './llegadas.ts';
-import { recorridoDe } from './recorrido.ts';
+import { proximaParada, recorridoDe } from './recorrido.ts';
 
 const { horario } = convertir(abrirGtfs(new Uint8Array(readFileSync(new URL('../fixtures/gtfs-2026-12-25.zip', import.meta.url)))), overrides);
 const indice = crearIndice(horario);
@@ -39,4 +39,16 @@ it('coincide con el horario de cada parada, también en los circulares que pasan
 it('un viaje que no está en el horario, o una clave rota, no tiene recorrido', () => {
   expect(recorridoDe(indice, '20261227_000010_100001_999999_1798369230', SENRA)).toBeNull();
   expect(recorridoDe(indice, 'nada', SENRA)).toBeNull();
+});
+
+it('sabe por qué parada va el bus, contando su retraso', () => {
+  const bus = proximos(indice, SENRA, AHORA, leerLlegadas(llegadasSenra))[0]!;
+  const r = recorridoDe(indice, bus.clave, SENRA)!;
+  const salida = r.paradas[0]!.hora;
+  expect(proximaParada(r, 0, salida - 1)).toBeNull();
+  expect(proximaParada(r, 120, salida + 60)).toBeNull(); // con 2 min de retraso aún no ha salido
+  const retraso = bus.hora - r.paradas[r.aqui]!.hora;
+  expect(r.aqui - proximaParada(r, retraso, AHORA)! + 1).toBe(3); // Virxe da Cerca, Fonte de San Antonio y Senra
+  expect(proximaParada(r, retraso, bus.hora)).toBe(r.aqui);
+  expect(proximaParada(r, 0, salida + 86400)).toBe(r.paradas.length);
 });
