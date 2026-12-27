@@ -8,7 +8,16 @@ import './Buscador.css';
 
 const MAXIMO = 30;
 
-export function Buscador({ texto, alCambiar }: { texto: string; alCambiar: (texto: string) => void }) {
+export interface PropiedadesBuscador {
+  texto: string;
+  alCambiar: (texto: string) => void;
+  etiqueta?: string; // si no se busca una parada
+  ejemplo?: string;
+  enfocar?: boolean; // empieza listo para escribir
+  alEnviar?: () => void; // al pulsar "Buscar" en el teclado
+}
+
+export function Buscador({ texto, alCambiar, etiqueta, ejemplo, enfocar, alEnviar }: PropiedadesBuscador) {
   const t = usarTextos();
   const campo = useRef<HTMLInputElement>(null);
   return (
@@ -18,6 +27,7 @@ export function Buscador({ texto, alCambiar }: { texto: string; alCambiar: (text
       onSubmit={(e) => {
         e.preventDefault();
         campo.current?.blur(); // esconde el teclado para ver los resultados
+        alEnviar?.();
       }}
     >
       <label className="buscador-campo">
@@ -28,12 +38,13 @@ export function Buscador({ texto, alCambiar }: { texto: string; alCambiar: (text
         <input
           ref={campo}
           type="search"
+          autoFocus={enfocar}
           enterKeyHint="search"
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
-          aria-label={t('inicio.buscar')}
-          placeholder={t('inicio.buscar_ejemplo')}
+          aria-label={etiqueta ?? t('inicio.buscar')}
+          placeholder={ejemplo ?? t('inicio.buscar_ejemplo')}
           value={texto}
           onChange={(e) => alCambiar(e.target.value)}
         />

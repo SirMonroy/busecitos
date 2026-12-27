@@ -122,11 +122,12 @@ Móvil (PWA)
 
 ### API propia
 
-De momento solo existe `/api/llegadas/:stopId`; las demás son de fases siguientes.
+De momento existen `/api/llegadas/:stopId` y `/api/direcciones`; las demás son de fases siguientes.
 
 | Ruta | Qué hace | Caché |
 |---|---|---|
 | `GET /api/llegadas/:stopId` | Llegadas de una parada | 10 s |
+| `GET /api/direcciones?q=` | Busca calles y portales de Santiago; con `id`, `tipo` y `portal`, el punto de una | no |
 | `GET /api/buses` | Posiciones reducidas: línea, lat, lon, rumbo, hora | 10 s |
 | `GET /api/retrasos` | Retrasos para el planificador | 20 s |
 | `POST /api/avisos` | Crea un aviso | no |
@@ -139,7 +140,7 @@ De momento solo existe `/api/llegadas/:stopId`; las demás son de fases siguient
 
 ## Pantallas
 
-Barra inferior con cinco pestañas. Ya están **Paradas**, **Favoritas**, **Mapa** (solo las paradas) y **Más**, y Más aún no tiene líneas ni avisos: cada parte se añade en su fase, sin botones que no hagan nada.
+Barra inferior con cinco pestañas: **Paradas**, **Favoritas**, **Mapa** (de momento, solo las paradas), **Ir a** y **Más**. Más aún no tiene líneas ni avisos: cada parte se añade en su fase, sin botones que no hagan nada.
 
 1. **Paradas** (inicio): buscador por nombre o código, sin distinguir tildes, y las paradas cercanas.
 2. **Favoritas**: solo las marcadas con la estrella, cada una con el nombre que se le quiera poner. Pestaña propia, decidido el 27-12-2026.
@@ -220,12 +221,14 @@ El fondo se lee de `routes.txt`; aquí está para comprobarlo. Si un color ofici
 
 ### Cómo llegar de A a B
 
-- Connection Scan Algorithm (CSA) o RAPTOR en un Web Worker del navegador, sobre el horario compacto.
-- Hasta 2 transbordos, 2 min mínimos para cambiar de bus y caminata configurable (15 min por defecto).
+- Hecho con RAPTOR (`core/planificador.ts`) sobre el horario compacto. Tarda unos 5 ms en un ordenador, así que no usa un Web Worker.
+- Hasta 2 transbordos, 2 min mínimos para cambiar de bus y caminata configurable (15 min por defecto, en todo el viaje).
 - Al principio, caminata = distancia en línea recta x 1,3 a 4,5 km/h. Indica que es aproximada: Santiago tiene cuestas.
 - Devuelve hasta 3 opciones (llega antes, menos transbordos, menos caminar) y también "ir andando" si compensa.
-- Primero calcula con el horario; después añade los retrasos y avisa si un transbordo peligra.
-- Destino: parada, punto del mapa o lista propia de sitios (Obradoiro, Campus Sur, Campus Norte, Hospital Clínico, estación, aeropuerto...). La búsqueda de calles es opcional: propónme un servicio gratuito y sus condiciones.
+- Las rutas se eligen con el horario. La opción abierta sigue sus buses en directo con `/api/llegadas` (los que salen en la próxima hora) y avisa si un transbordo peligra. Elegir ya con los retrasos queda pendiente: hace falta `/api/retrasos`.
+- El plan no cambia solo mientras se sigue: se recalcula al cambiar algo o al pulsar "Actualizar".
+- Origen y destino: ubicación, parada, sitio de `data/sitios.json` o calle. Los sitios usan la posición de la parada que lleva su nombre; el Obradoiro, que no tiene, sus coordenadas. Falta elegir un punto en el mapa.
+- Calles: **CartoCiudad** (oficial, gratis, sin cuenta, CC BY 4.0, hay que citarlo; no publica límites de uso). Con "calle del Franco" no encuentra "RUA FRANCO (DO)" y le faltan números: por eso `intentosDeCalle` quita el tipo de vía y, si no hay nada, el número. Aprobado el 27-12-2026. Solo se le pregunta al pulsar "Buscar la calle", nunca mientras se escribe.
 
 ### Avisos
 
@@ -240,7 +243,7 @@ Dos tipos: **"Tu bus llega"** (faltan X min) y **"Sal ya"** (tiempo de llegada m
 
 ## Privacidad
 
-- La ubicación no sale del móvil. Favoritos e historial, tampoco.
+- La ubicación no sale del móvil. Favoritos e historial, tampoco. La única excepción es el texto de una calle, que pasa por nuestro servidor hasta CartoCiudad al pulsar "Buscar la calle"; no se guarda.
 - El móvil pide las calles del mapa directamente a OpenFreeMap, que recibe la zona que se mira (no la ubicación, aunque al pulsar "Dónde estoy" la zona es la de alrededor). Se explica en "Acerca de".
 - El servidor solo guarda la suscripción push, la parada y el viaje, mientras el aviso esté activo.
 - Sin cookies ni rastreadores. Ninguna clave en el repositorio.

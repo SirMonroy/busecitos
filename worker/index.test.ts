@@ -166,3 +166,47 @@ describe('peticiones que no llegan a la fuente', () => {
     expect(r.headers.get('Allow')).toBe('GET');
   });
 });
+
+describe('GET /api/direcciones', () => {
+  // Respuestas reales del 27-12-2026, sin los campos que no se usan.
+  const portal = { id: '12.15.G15_150780411571', type: 'portal', address: 'RUA FRANCO 20, Santiago de Compostela', portalNumber: 20, lat: 42.878396612136726, lng: -8.545262311027374 };
+  const calle = { id: '150780000291', type: 'callejero', address: 'RUA HORREO (DO), Santiago de Compostela', lat: 0, lng: 0 };
+  const cartociudad = (respuesta: Respuesta) => fetchFalso.mockImplementation(async () => respuesta());
+
+  it('busca solo en Santiago y da lo justo', async () => {
+    cartociudad(json([portal, calle, { ...portal, lat: 40.4, lng: -3.7 }, { id: 3 }, null]));
+    const r = await pedir('/api/direcciones?q=calle%20del%20franco%2020');
+    expect(await r.json()).toEqual([
+      { id: portal.id, tipo: 'portal', portal: 20, nombre: 'RUA FRANCO 20', punto: { lat: portal.lat, lon: portal.lng } },
+      { id: calle.id, tipo: 'callejero', portal: 0, nombre: 'RUA HORREO (DO)', punto: null },
+    ]);
+    const url = new URL(fetchFalso.mock.calls[0]![0]);
+    expect(url.origin + url.pathname).toBe(FUENTES.direcciones);
+    expect(url.searchParams.get('municipio_filter')).toBe('Santiago de Compostela');
+    expect(url.searchParams.get('q')).toBe('franco 20');
+  });
+  it('si el número no existe, prueba con la calle entera', async () => {
+    fetchFalso.mockImplementation(async (url) => Response.json(new URL(url).searchParams.get('q') === 'Hórreo' ? [calle] : []));
+    expect(await (await pedir(`/api/direcciones?q=${encodeURIComponent('Rúa do Hórreo, 20')}`)).json()).toHaveLength(1);
+    expect(fetchFalso).toHaveBeenCalledTimes(2);
+  });
+  it('da el punto de una calle', async () => {
+    cartociudad(json({ ...calle, lat: 42.88, lng: -8.55 }));
+    expect(await (await pedir('/api/direcciones?id=150780000291&tipo=callejero&portal=0')).json()).toEqual({ lat: 42.88, lon: -8.55 });
+    cartociudad(json(calle));
+    expect((await pedir('/api/direcciones?id=150780000291&tipo=callejero')).status).toBe(404);
+  });
+  it('no acepta cualquier cosa', async () => {
+    for (const q of ['', '?q=ab', `?q=${'a'.repeat(101)}`, '?id=../x&tipo=portal', '?id=1&tipo=a/b', '?id=1&tipo=portal&portal=x']) {
+      expect((await pedir(`/api/direcciones${q}`)).status).toBe(400);
+    }
+    expect((await pedir('/api/direcciones?q=hola', { method: 'POST' })).status).toBe(405);
+    expect(fetchFalso).not.toHaveBeenCalled();
+  });
+  it('si CartoCiudad falla o cambia de formato, lo dice', async () => {
+    for (const mala of [json({}, 500), json({ error: 1 }), () => new Response('<html>')]) {
+      cartociudad(mala);
+      expect((await pedir('/api/direcciones?q=calle')).status).toBe(502);
+    }
+  });
+});

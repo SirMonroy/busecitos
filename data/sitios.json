@@ -1,0 +1,17 @@
+[
+  { "es": "Praza do Obradoiro (catedral)", "gl": "Praza do Obradoiro (catedral)", "lat": 42.88021, "lon": -8.5455 },
+  { "es": "Estación Intermodal (tren y autobús)", "gl": "Estación Intermodal (tren e autobús)", "parada": "000691" },
+  { "es": "Aeropuerto", "gl": "Aeroporto", "parada": "000321" },
+  { "es": "Hospital Clínico", "gl": "Hospital Clínico", "parada": "000278" },
+  { "es": "Hospital Provincial de Conxo", "gl": "Hospital Provincial de Conxo", "parada": "000280" },
+  { "es": "Campus Sur", "gl": "Campus Sur", "parada": "000107" },
+  { "es": "Campus Norte (Económicas)", "gl": "Campus Norte (Económicas)", "parada": "000138" },
+  { "es": "Praza de Galicia", "gl": "Praza de Galicia", "parada": "000409" },
+  { "es": "Alameda", "gl": "Alameda", "parada": "000553" },
+  { "es": "Mercado de Abastos", "gl": "Mercado de Abastos", "parada": "000660" },
+  { "es": "Área Central", "gl": "Área Central", "parada": "000293" },
+  { "es": "Auditorio de Galicia", "gl": "Auditorio de Galicia", "parada": "000135" },
+  { "es": "Palacio de Congresos", "gl": "Pazo de Congresos", "parada": "000560" },
+  { "es": "Multiusos Fontes do Sar", "gl": "Multiusos Fontes do Sar", "parada": "000324" },
+  { "es": "Cidade da Cultura", "gl": "Cidade da Cultura", "parada": "000683" }
+]

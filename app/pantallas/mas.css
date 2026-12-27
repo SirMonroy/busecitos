@@ -16,54 +16,16 @@
   justify-items: start;
   gap: 12px;
 }
-.mas h2, .mas legend {
+.mas h2 {
   padding: 0;
   font-size: 21px;
   font-weight: 600;
   line-height: 28px;
   letter-spacing: -.02em;
 }
-.mas fieldset {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
 .mas p a {
   padding-block: 11px; /* 44 px para el dedo, sin separar las líneas */
   text-underline-offset: 3px;
-}
-
-/* Como el menú: píldoras que comparten borde */
-.mas-opciones {
-  display: flex;
-  margin-top: 12px;
-}
-.mas-opciones label {
-  position: relative;
-  flex: 1 1 auto;
-  display: grid;
-  place-content: center;
-  height: 48px;
-  padding: 0 10px;
-  border: 2px solid var(--tinta);
-  border-radius: 24px;
-  font-weight: 600;
-  letter-spacing: -.01em;
-  cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: manipulation;
-}
-.mas-opciones label + label { margin-left: -2px; }
-.mas-opciones label:has(:checked) {
-  background: var(--tinta);
-  color: var(--papel);
-}
-.mas-opciones label:has(:focus-visible) {
-  z-index: 1;
-  outline: 3px solid var(--tinta);
-  outline-offset: 2px;
 }
 
 .mas-pasos {

@@ -1,0 +1,112 @@
+.pantalla.ir { padding-top: calc(env(safe-area-inset-top, 0px) + 20px); }
+.ir h1 {
+  padding: 0 20px 16px;
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -.035em;
+}
+.ir-campos { position: relative; }
+.ir-campo {
+  display: block;
+  width: 100%;
+  min-height: 64px;
+  padding: 9px 80px 9px 20px;
+  border-top: 2px solid var(--tinta);
+  text-align: left;
+}
+.ir-campo:nth-of-type(2) { border-bottom: 2px solid var(--tinta); }
+.ir-campo:active { background: color-mix(in srgb, var(--tinta) 8%, var(--papel)); }
+.ir-campo:focus-visible { outline-offset: -5px; }
+.ir-etiqueta {
+  display: block;
+  color: var(--suave);
+  font-size: 15px;
+  line-height: 1.2;
+}
+.ir-nombre {
+  display: block;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -.02em;
+}
+.ir-falta { font-weight: 500; }
+.ir-girar {
+  position: absolute;
+  top: calc(50% - 24px);
+  right: 16px;
+  display: grid;
+  place-content: center;
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--tinta);
+  border-radius: 24px;
+  background: var(--papel);
+}
+.ir-cuando {
+  display: grid;
+  gap: 10px;
+  padding: 16px 14px;
+}
+.ir-hora {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 18px;
+  border: 2px solid var(--tinta);
+  border-radius: 24px;
+  background: none;
+  -webkit-appearance: none;
+  appearance: none;
+  font-weight: 600;
+}
+.ir-linea { padding: 4px 20px 16px; }
+.ir-nota {
+  padding-top: 12px;
+  color: var(--suave);
+  font-size: 15px;
+}
+.ir-calculado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 20px 4px;
+}
+.ir-calculado button {
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ir-andar { padding: 12px 14px 0; }
+.ir-andar legend {
+  padding-left: 6px;
+  font-size: 17px;
+}
+
+/* Elegir origen o destino */
+.ir-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 13px 14px 13px 4px;
+}
+.ir-volver {
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 48px;
+  height: 48px;
+}
+.ir-lugar {
+  width: 100%;
+  min-height: 52px;
+  text-align: left;
+}
+.ir-pie { padding: 16px 20px; }
+.ir-pie .pildora {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}

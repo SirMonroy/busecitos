@@ -5,6 +5,7 @@ export const ENLACES = {
   codigo: 'https://github.com/SirMonroy/busecitos',
   mapa: 'https://openfreemap.org',
   calles: 'https://www.openstreetmap.org/copyright',
+  direcciones: 'https://www.cartociudad.es',
 } as const;
 
 const TIEMPO_REAL = 'https://manueldeprada.com/stela-gtfs-rt';
@@ -15,6 +16,9 @@ export const FUENTES = {
   posiciones: `${TIEMPO_REAL}/vehicle-positions.json`,
   retrasos: `${TIEMPO_REAL}/trip-updates.json`,
   salud: `${TIEMPO_REAL}/health`,
+  // CartoCiudad (IGN y otros): callejero oficial, gratuito, CC BY 4.0. Solo lo usa el planificador.
+  direcciones: 'https://www.cartociudad.es/geocoder/api/geocoder/candidates',
+  direccion: 'https://www.cartociudad.es/geocoder/api/geocoder/find',
 } as const;
 
 // Las calles del mapa. Las pide el móvil directamente: si cambia el servidor, hay que cambiarlo también en app/public/_headers.
