@@ -131,6 +131,19 @@
   letter-spacing: -.02em;
 }
 
+/* En pantallas bajas (un iPhone con las barras de Safari, un portátil) el cartel entero no deja ver los siguientes
+   buses. Mide 370 en vez de 490: la escena sube y la cifra encoge. */
+@media (max-height: 739px), (min-width: 480px) and (max-height: 939px) {
+  .cartel-parada { height: calc(370 * var(--u) + var(--arriba)); }
+  .parada:not([data-pose='cartel']) .cartel-etiquetas { transform: translate(0, calc(-4 * var(--u))) scale(.92); }
+  .parada:not([data-pose='cartel']) .cartel-destino { transform: translate(0, calc(-12 * var(--u))) scale(.9); }
+  .parada:not([data-pose='cartel']) .cartel-numero { transform: translate(0, calc(-62 * var(--u))) scale(.7); }
+  .parada:not([data-pose='cartel']) .cartel-numero-ancho { transform: translate(0, calc(-74 * var(--u))) scale(.6); }
+  .parada:not([data-pose='cartel']) .cartel-numero:not(.cartel-numero-ancho) .cartel-unidad { transform: translate(0, calc(-22 * var(--u))); }
+  .parada:not([data-pose='cartel']) .capa-prevista .cartel-numero { transform: translate(0, calc(-66 * var(--u))) scale(.52); }
+  .parada:not([data-pose='cartel']) .cartel-escena { transform: translate(0, calc(-120 * var(--u))); }
+}
+
 /* Recortado, como en el inicio. El detalle parte de aquí al abrirse y vuelve aquí al cerrarse. */
 .cartel-inicio .cartel-nombre, [data-pose='cartel'] .cartel-nombre { transform: translate(calc(-40 * var(--u)), 0); }
 .cartel-inicio .cartel-nombre-largo, [data-pose='cartel'] .cartel-nombre-largo {

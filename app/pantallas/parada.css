@@ -1,5 +1,6 @@
 .parada {
   --arriba: env(safe-area-inset-top, 0px);
+  --recorte: 190; /* lo que el cartel mide de más frente al del inicio */
   position: fixed;
   z-index: 10; /* por encima del inicio y por debajo del menú */
   inset: 0;
@@ -154,7 +155,7 @@
   .parada-fondo, .parada-lista, .parada-mando { opacity: 0; }
   .parada-lista { transform: translateY(calc(40 * var(--u))); }
 }
-.parada[data-pose='cartel'] .parada-heroe { clip-path: inset(var(--arriba) 0 calc(190 * var(--u)) 0); }
+.parada[data-pose='cartel'] .parada-heroe { clip-path: inset(var(--arriba) 0 calc(var(--recorte) * var(--u)) 0); }
 .parada[data-pose='fila'] {
   .parada-heroe {
     clip-path: inset(var(--arriba) 0 calc(100% - var(--arriba) - var(--alto)) 0);
@@ -167,6 +168,10 @@
 
 .parada-de-golpe, .parada-de-golpe * { transition: none !important; }
 
+/* Las mismas pantallas bajas que en cartel.css */
+@media (max-height: 739px), (min-width: 480px) and (max-height: 939px) {
+  .parada { --recorte: 70; }
+}
 @media (prefers-reduced-motion: reduce) {
   .parada:is([data-pose='cartel'], [data-pose='fila']) {
     opacity: 0;
