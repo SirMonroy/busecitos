@@ -140,13 +140,13 @@ De momento existen `/api/llegadas/:stopId`, `/api/buses` y `/api/direcciones`; l
 
 ## Pantallas
 
-Barra inferior con cinco pestañas: **Paradas**, **Favoritas**, **Mapa**, **Ir a** y **Más**. Más aún no tiene líneas ni avisos: cada parte se añade en su fase, sin botones que no hagan nada.
+Barra inferior con cinco pestañas: **Paradas**, **Favoritas**, **Mapa**, **Ir a** y **Más**. Más aún no tiene avisos: cada parte se añade en su fase, sin botones que no hagan nada.
 
 1. **Paradas** (inicio): buscador por nombre o código, sin distinguir tildes, y las paradas cercanas. Guarda en el móvil las 5 últimas búsquedas, y una favorita se encuentra también por su nombre propio.
 2. **Favoritas**: solo las marcadas con la estrella, cada una con el nombre que se le quiera poner. Pestaña propia, decidido el 27-12-2026. En «Editar» se ordenan, se quitan y se les pone nombre.
 3. **Mapa**: paradas y buses en vivo, con filtro por línea. Al tocar una parada salen sus próximos buses, y desde ahí se abre su detalle. Un bus con más de 60 s sin noticias se atenúa, y con más de 3 min desaparece. Faltan los trazados: el horario compacto no los lleva.
 4. **Ir a**: origen, destino y hora de salida o llegada.
-5. **Más**: líneas y horarios, avisos activos, idioma, tema, ayuda para instalar, acerca de.
+5. **Más**: líneas y horarios (salidas de cada trayecto por día, desde su primera parada), avisos activos, idioma, tema, ayuda para instalar, acerca de.
 
 **Detalle de parada** (la pantalla más importante): por cada bus, línea con su color, destino, minutos en grande, si es en directo o previsto, y un botón "Avísame".
 
