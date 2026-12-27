@@ -69,3 +69,22 @@ test('se ordenan y se quitan al editar, y se puede deshacer', async ({ page }) =
   await page.getByRole('button', { name: 'Listo' }).click();
   await expect(page.getByText('Aún no tienes ninguna.')).toBeVisible();
 });
+
+test('se les pone un icono, se conserva al recargar y se puede quitar', async ({ page }) => {
+  await abrir(page, '/#/favoritas', { favoritas: [SENRA, CLINICO] });
+  const editar = page.getByRole('button', { name: 'Editar' });
+  const icono = (cual: string) => page.getByRole('button', { name: `Icono de Senra nº 14 en el mapa: ${cual}` });
+  await editar.click();
+  await icono('Sin icono').click();
+  await page.getByRole('group', { name: 'Elige un icono para Senra nº 14' }).getByRole('button', { name: 'Casa' }).click();
+  await expect(icono('Casa')).toBeFocused();
+  await expect(page.getByRole('group', { name: /^Elige un icono/ })).toHaveCount(0);
+
+  await page.reload();
+  await editar.click();
+  await expect(page.getByRole('button', { name: 'Icono de Hospital Clínico en el mapa: Sin icono' })).toBeVisible();
+  await icono('Casa').click();
+  await expect(page.getByRole('button', { name: 'Casa', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Sin icono', exact: true }).click();
+  await expect(icono('Sin icono')).toBeVisible();
+});

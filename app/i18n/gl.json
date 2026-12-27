@@ -68,7 +68,7 @@
     "titulo": "Favoritas",
     "editar": "Editar",
     "listo": "Feito",
-    "ayuda": "A primeira sae en grande. Ordénaas coas frechas, quítaas coa estrela e ponlles o nome que queiras.",
+    "ayuda": "A primeira sae en grande. Ordénaas coas frechas, quítaas coa estrela e ponlles o nome que queiras. Co botón redondo ponlles unha icona, que se ve no mapa.",
     "subir": "Subir {parada}",
     "bajar": "Baixar {parada}",
     "estrella": "{parada}, favorita",
@@ -76,11 +76,28 @@
     "ejemplo": "Casa, clase, ximnasio…",
     "vacio_titulo": "Que paradas usas máis?",
     "vacio": "Aínda non tes ningunha. Abre unha parada e toca a estrela: terala aquí co nome que queiras.",
-    "buscar": "Buscar unha parada"
+    "buscar": "Buscar unha parada",
+    "icono_para": "Icona de {parada} no mapa: {icono}",
+    "iconos": "Elixe unha icona para {parada}"
+  },
+  "iconos": {
+    "ninguno": "Sen icona",
+    "casa": "Casa",
+    "trabajo": "Traballo",
+    "estudios": "Estudos",
+    "corazon": "Corazón",
+    "estrella": "Estrela",
+    "deporte": "Deporte",
+    "compras": "Compras",
+    "cafe": "Café",
+    "salud": "Saúde",
+    "fiesta": "Festa",
+    "musica": "Música",
+    "parque": "Parque"
   },
   "mapa": {
     "titulo": "Mapa de paradas e buses",
-    "ayuda": "Toca unha parada ou un bus. Se buscas unha parada polo seu nome, usa o buscador de «Paradas».",
+    "ayuda": "Toca unha parada, un bus ou un sitio coñecido. Se buscas unha parada polo seu nome, usa o buscador de «Paradas».",
     "cargando": "Cargando o mapa…",
     "sin_calles": "Non se puideron cargar as rúas. As paradas si están no seu sitio.",
     "sin_mapa": "Non se puido abrir o mapa neste dispositivo.",
@@ -92,7 +109,8 @@
     "filtro": "Ver só unha liña",
     "solo": "Ver só a liña {linea}",
     "posicion": "En directo. Posición estimada, de hai {cuando}.",
-    "sin_buses": "Agora non se pode ver onde están os buses."
+    "sin_buses": "Agora non se pode ver onde están os buses.",
+    "llegar": "Como chegar"
   },
   "parada": {
     "codigo": "Parada {codigo}",

@@ -17,6 +17,10 @@ for (const ancho of [260, 195]) {
       await page.getByRole('link', { name: pestana, exact: true }).click(); // el nombre sigue ahí para el lector de pantalla
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await mirar(pestana);
+      if (pestana !== 'Favoritas') continue;
+      await page.getByRole('button', { name: 'Editar' }).click();
+      await page.getByRole('button', { name: /^Icono de Senra/ }).click();
+      await mirar('elegir icono');
     }
     for (const [campo, buscar, fila] of [['Desde', 'intermodal', /^Estación Intermodal/], ['Hasta', 'aeropuerto', /^Aeropuerto/]] as const) {
       await page.getByRole('button', { name: new RegExp(`^${campo}`) }).click();
