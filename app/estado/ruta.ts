@@ -27,8 +27,18 @@ export const usarRuta = (): Ruta => leerRuta(useSyncExternalStore(suscribir, lee
 
 export const enlaceParada = (stopId: string) => `#/parada/${stopId}`;
 
+/** Dónde está un elemento cuando no se pulsa: al soltar el dedo, lo que tiene .pulsa aún está algo encogido. */
+export function medir(elemento: Element): DOMRect {
+  const pulsado = elemento.closest<HTMLElement>('.pulsa');
+  if (!pulsado) return elemento.getBoundingClientRect();
+  pulsado.style.transition = pulsado.style.transform = 'none';
+  const caja = elemento.getBoundingClientRect();
+  pulsado.style.transition = pulsado.style.transform = '';
+  return caja;
+}
+
 export function abrirParada(stopId: string, elemento?: Element, tipo: Origen['tipo'] = 'fila'): void {
-  const caja = elemento?.getBoundingClientRect();
+  const caja = elemento && medir(elemento);
   origen = caja ? { tipo, arriba: caja.top, alto: caja.height } : null;
   location.hash = enlaceParada(stopId);
   history.replaceState({ desdeLaApp: true }, ''); // así "volver" sabe que detrás hay una pantalla nuestra

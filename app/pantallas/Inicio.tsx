@@ -7,9 +7,10 @@ import { FilaParada } from '../componentes/FilaParada.tsx';
 import { idioma } from '../estado/ajustes.ts';
 import { usarDirecto, type Directo } from '../estado/directo.ts';
 import { favoritas } from '../estado/favoritas.ts';
+import { usarInstalacion } from '../estado/instalar.ts';
 import { usarRuta } from '../estado/ruta.ts';
 import { pedirUbicacion, usarUbicacion } from '../estado/ubicacion.ts';
-import { usarTextos } from '../i18n/index.ts';
+import { fechaLarga, usarTextos } from '../i18n/index.ts';
 import './Inicio.css';
 
 const CERCANAS = 5;
@@ -35,6 +36,7 @@ function MisParadas({ indice }: { indice: Indice }) {
   const tapada = usarTapada();
   const guardadas = favoritas.usar();
   const ubicacion = usarUbicacion();
+  const instalada = usarInstalacion() === 'instalada';
   const { horario } = indice;
 
   const porId = useMemo(() => new Map(horario.paradas.map((p) => [p[0], p])), [horario]);
@@ -84,7 +86,7 @@ function MisParadas({ indice }: { indice: Indice }) {
             {t('inicio.cercanas')}
           </button>
         )}
-        {!matchMedia('(display-mode: standalone)').matches && (
+        {!instalada && (
           <a className="inicio-instalar" href="#/mas">
             {t('inicio.instalar')}
           </a>
@@ -101,10 +103,8 @@ function Aviso({ estados, version }: { estados: (Directo['estado'] | null | unde
   const sinConexion = usarDirecto(null).estado === 'sin-conexion';
   let aviso = '';
   if (!estados.includes('bien')) {
-    if (sinConexion) {
-      const fecha = new Intl.DateTimeFormat(lengua, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(version));
-      aviso = `${t('comun.sin_conexion')}. ${t('inicio.guardado', { fecha })}`;
-    } else if (estados.includes('caido')) aviso = `${t('comun.sin_directo')}. ${t('inicio.segun_horario')}`;
+    if (sinConexion) aviso = `${t('comun.sin_conexion')}. ${t('comun.horario_guardado', { fecha: fechaLarga(version, lengua) })}`;
+    else if (estados.includes('caido')) aviso = `${t('comun.sin_directo')}. ${t('inicio.segun_horario')}`;
   }
   return <p role="status" className={aviso ? 'inicio-linea inicio-aviso' : 'oculto'}>{aviso}</p>;
 }

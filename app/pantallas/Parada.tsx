@@ -6,11 +6,12 @@ import { FilaBus } from '../componentes/FilaBus.tsx';
 import { vistaDe } from '../componentes/vista.ts';
 import { quieto } from '../dibujo/anima.ts';
 import { coloresDe } from '../dibujo/colores.ts';
+import { idioma } from '../estado/ajustes.ts';
 import { usarDirecto } from '../estado/directo.ts';
 import { cambiarFavorita, favoritas } from '../estado/favoritas.ts';
 import { usarAhora } from '../estado/reloj.ts';
-import { enlaceParada, origenDeParada, volver, type Origen } from '../estado/ruta.ts';
-import { usarTextos } from '../i18n/index.ts';
+import { enlaceParada, medir, origenDeParada, volver, type Origen } from '../estado/ruta.ts';
+import { fechaLarga, usarTextos } from '../i18n/index.ts';
 import './parada.css';
 
 /**
@@ -34,6 +35,7 @@ interface PropiedadesDetalle {
 
 function Detalle({ stopId, indice, abierta, alCerrarse }: PropiedadesDetalle) {
   const t = usarTextos();
+  const lengua = idioma.usar();
   const ahora = usarAhora();
   const parada = indice.horario.paradas.find((p) => p[0] === stopId);
   const { estado, llegadas } = usarDirecto(parada ? stopId : null);
@@ -124,7 +126,7 @@ function Detalle({ stopId, indice, abierta, alCerrarse }: PropiedadesDetalle) {
               </ul>
             )}
             {parada && estado === 'sin-conexion' && (
-              <p className="parada-horario">{t('parada.horario_guardado', { fecha: indice.horario.version.split('-').reverse().join('/') })}</p>
+              <p className="parada-horario">{t('comun.horario_guardado', { fecha: fechaLarga(indice.horario.version, lengua) })}</p>
             )}
           </div>
         </div>
@@ -178,7 +180,7 @@ function usarApertura(
         const desdeLaApp = (history.state as { desdeLaApp?: boolean } | null)?.desdeLaApp;
         const origen = desdeLaApp ? origenDeParada() : null;
         const enlace = enlaceDe(stopId, origen);
-        salida.current = { origen, enlace, caja: enlace?.getBoundingClientRect() };
+        salida.current = { origen, enlace, caja: enlace && medir(enlace) };
         if (origen) {
           // Se coloca de golpe en la postura de partida, y el navegador la apunta al medir.
           el.classList.add('parada-de-golpe');
@@ -193,7 +195,7 @@ function usarApertura(
     }
 
     const { origen, enlace, caja } = salida.current!;
-    const ahora = enlace?.isConnected ? enlace.getBoundingClientRect() : null;
+    const ahora = enlace?.isConnected ? medir(enlace) : null;
     // El inicio puede haber cambiado (otra favorita, por ejemplo): se vuelve a donde esté ahora, y si ya no está
     // o tiene otra forma, solo se funde.
     if (origen && caja && ahora && Math.abs(ahora.height - caja.height) < 1) {

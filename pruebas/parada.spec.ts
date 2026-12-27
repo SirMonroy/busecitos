@@ -50,7 +50,7 @@ test('sin conexión: lo dice y enseña la fecha del horario guardado', async ({ 
   await enlace(page).click();
   await expect(cartel(page)).toContainText('Sin conexión');
   await expect(numero(page)).toHaveAccessibleName(/previsto$/);
-  await expect(detalle(page).getByText(/^Horario guardado, del \d\d\/\d\d\/\d{4}\.$/)).toBeVisible();
+  await expect(detalle(page).getByText('Horario guardado del 25 de diciembre de 2026.')).toBeVisible();
 });
 
 test('al tocar un bus pasa al cartel y se queda hasta que se va', async ({ page }) => {
@@ -132,6 +132,21 @@ for (const movimiento of ['no-preference', 'reduce'] as const) {
     }
   });
 }
+
+test('con el ratón apretado un rato, al volver encoge hasta el cartel y no solo se funde', async ({ page }) => {
+  await abrir(page, '/', { favoritas: [SENRA] });
+  const alto = (await enlace(page).boundingBox())!.height;
+  await enlace(page).click({ delay: 200 }); // .pulsa lo encoge mientras tanto
+  await expect(detalle(page)).toHaveAttribute('data-pose', 'abierta');
+  expect(await detalle(page).evaluate((e) => parseFloat(e.style.getPropertyValue('--alto')))).toBeCloseTo(alto, 1);
+  await page.evaluate(() => {
+    const vistas = ((window as unknown as { poses: string[] }).poses = [] as string[]);
+    new MutationObserver((m) => m.forEach((x) => vistas.push((x.target as HTMLElement).dataset.pose!))).observe(document.querySelector('.parada')!, { attributeFilter: ['data-pose'] });
+  });
+  await page.goBack();
+  await expect(detalle(page)).toHaveCount(0);
+  expect(await page.evaluate(() => (window as unknown as { poses: string[] }).poses)).toEqual(['cartel']);
+});
 
 test('si se reabre mientras se cierra, se queda abierta', async ({ page }) => {
   await abrir(page, '/', { favoritas: [SENRA] });

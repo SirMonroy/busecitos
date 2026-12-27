@@ -1,17 +1,18 @@
 import type { ReactNode } from 'react';
+import { ENLACES } from '../../config.ts';
 import type { Indice } from '../../core/horario.ts';
 import { idioma, tema, type Idioma, type Tema } from '../estado/ajustes.ts';
 import { actualizarAhora, usarHayNueva } from '../estado/actualizar.ts';
 import { instalar, usarInstalacion } from '../estado/instalar.ts';
 import licenciaFamiljen from '../fuentes/OFL-familjen-grotesk.txt?no-inline';
 import licenciaSofia from '../fuentes/OFL-sofia-sans.txt?no-inline';
-import { usarTextos, type Clave } from '../i18n/index.ts';
+import { fechaLarga, usarTextos, type Clave } from '../i18n/index.ts';
 import './mas.css';
 
-const ENLACES = {
-  'buses-compostela': 'https://github.com/buses-compostela/buses-compostela.github.io',
-  'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/deed.es',
-  GitHub: 'https://github.com/SirMonroy/busecitos',
+const NOMBRES = {
+  'buses-compostela': ENLACES.datos,
+  'CC BY-SA 4.0': ENLACES.licencia,
+  GitHub: ENLACES.codigo,
   'Familjen Grotesk': licenciaFamiljen,
   'Sofia Sans': licenciaSofia,
 };
@@ -26,8 +27,7 @@ export function Mas({ indice }: { indice: Indice }) {
   const aspecto = tema.usar();
   const hayNueva = usarHayNueva();
   const { version, desde, hasta } = indice.horario;
-  const dia = (fecha: string) =>
-    new Date(fecha.replace(/^(\d{4})(\d\d)(\d\d)$/, '$1-$2-$3')).toLocaleDateString([lengua, 'es'], { dateStyle: 'long', timeZone: 'UTC' });
+  const dia = (fecha: string) => fechaLarga(fecha, lengua);
 
   return (
     <main className="pantalla mas">
@@ -115,11 +115,11 @@ function Opciones<T extends string>({ nombre, titulo, opciones, valor, elegir }:
   );
 }
 
-/** Convierte en enlaces los nombres de ENLACES que aparecen en un texto. */
+/** Convierte en enlaces los nombres de NOMBRES que aparecen en un texto. */
 function conEnlaces(texto: string): ReactNode[] {
-  return texto.split(new RegExp(`(${Object.keys(ENLACES).join('|')})`)).map((trozo, i) =>
-    trozo in ENLACES ? (
-      <a key={i} href={ENLACES[trozo as keyof typeof ENLACES]} target="_blank">
+  return texto.split(new RegExp(`(${Object.keys(NOMBRES).join('|')})`)).map((trozo, i) =>
+    trozo in NOMBRES ? (
+      <a key={i} href={NOMBRES[trozo as keyof typeof NOMBRES]} target="_blank">
         {trozo}
       </a>
     ) : (

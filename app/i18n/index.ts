@@ -18,6 +18,10 @@ export function traductor(lengua: Idioma): Traductor {
   };
 }
 
+/** "25 de diciembre de 2026", a partir de "2026-12-25" o "20261225". */
+export const fechaLarga = (fecha: string, lengua: Idioma): string =>
+  new Date(fecha.replace(/^(\d{4})(\d\d)(\d\d)$/, '$1-$2-$3')).toLocaleDateString([lengua, 'es'], { dateStyle: 'long', timeZone: 'UTC' });
+
 export function usarTextos(): Traductor {
   const lengua = idioma.usar();
   return useMemo(() => traductor(lengua), [lengua]);

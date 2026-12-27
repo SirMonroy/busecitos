@@ -4,6 +4,7 @@
     "previsto": "Previsto",
     "sin_directo": "Sin datos en directo",
     "sin_conexion": "Sin conexión",
+    "horario_guardado": "Horario guardado del {fecha}.",
     "min": "min",
     "ya": "Ya",
     "manana": "Mañana",
@@ -49,7 +50,6 @@
     "sin_senal": "No se ha podido saber dónde estás.",
     "lejos": "No hay paradas a menos de 1 km de donde estás.",
     "segun_horario": "Las horas son las del horario.",
-    "guardado": "Horario guardado del {fecha}.",
     "instalar": "Instala Busecitos en tu móvil"
   },
   "parada": {
@@ -62,7 +62,6 @@
     "dia_previsto": "{dia}, previsto",
     "dia_sin_directo": "{dia}, sin directo",
     "dia_sin_conexion": "{dia}, sin conexión",
-    "horario_guardado": "Horario guardado, del {fecha}.",
     "no_existe": "No existe la parada {codigo}",
     "ver_paradas": "Ver las paradas"
   },
