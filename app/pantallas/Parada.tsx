@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import type { Indice } from '../../core/horario.ts';
+import { lineasDeParada, type Indice } from '../../core/horario.ts';
 import { proximos, type Proximo } from '../../core/llegadas.ts';
-import { recorridoDe } from '../../core/recorrido.ts';
+import { proximaParada, recorridoDe } from '../../core/recorrido.ts';
 import { Cartel, enDosLineas, tintaDe } from '../componentes/Cartel.tsx';
 import { FilaBus } from '../componentes/FilaBus.tsx';
 import { Icono } from '../componentes/Icono.tsx';
+import { Placa } from '../componentes/Placa.tsx';
 import { Recorrido } from '../componentes/Recorrido.tsx';
 import { vistaDe } from '../componentes/vista.ts';
 import { quieto } from '../dibujo/anima.ts';
@@ -44,21 +45,30 @@ function Detalle({ stopId, recorrido, indice, abierta, alCerrarse }: Propiedades
   const parada = indice.horario.paradas.find((p) => p[0] === stopId);
   const { estado, llegadas } = usarDirecto(parada ? stopId : null);
   const esFavorita = favoritas.usar().includes(stopId);
+  const lineas = useMemo(() => lineasDeParada(indice, stopId), [indice, stopId]);
+  const [filtro, setFiltro] = useState<string | null>(null); // id de la única línea que se quiere ver
+  const lista = useMemo(
+    () => (filtro === null ? proximos(indice, stopId, ahora, llegadas) : proximos(indice, stopId, ahora, llegadas, 200).filter((b) => b.linea.id === filtro).slice(0, 12)),
+    [indice, stopId, ahora, llegadas, filtro],
+  );
   const propio = usarNombres()[stopId]?.trim();
-  const lista = useMemo(() => proximos(indice, stopId, ahora, llegadas), [indice, stopId, ahora, llegadas]);
 
   const [elegido, setElegido] = useState<string | null>(null);
   const [vez, setVez] = useState(0);
-  if (!abierta && elegido !== null) {
-    // El cartel del inicio enseña el primer bus: para encajar con él se cambia de golpe, sin ola.
+  if (!abierta && (elegido !== null || filtro !== null)) {
+    // El cartel del inicio enseña el primer bus de cualquier línea: para encajar con él se cambia de golpe, sin ola.
     setElegido(null);
+    setFiltro(null);
     setVez(vez + 1);
   }
   // El bus del recorrido abierto es también el del cartel: al volver sigue ahí.
   if (abierta && recorrido !== null && recorrido !== elegido) setElegido(recorrido);
   const bus = lista.find((b) => b.clave === elegido) ?? lista[0];
   const claveBus = bus?.clave;
-  const tieneRecorrido = useMemo(() => claveBus !== undefined && recorridoDe(indice, claveBus, stopId) !== null, [indice, claveBus, stopId]);
+  const datosBus = useMemo(() => (claveBus === undefined ? null : recorridoDe(indice, claveBus, stopId)), [indice, claveBus, stopId]);
+  const tieneRecorrido = datosBus !== null;
+  const siguiente = datosBus && bus?.directo ? proximaParada(datosBus, bus.hora - datosBus.paradas[datosBus.aqui]!.hora, ahora) : null;
+  const faltan = datosBus && siguiente !== null ? datosBus.aqui - siguiente + 1 : 0;
 
   // El último recorrido abierto se queda hasta que termina de cerrarse.
   const [visto, setVisto] = useState(recorrido);
@@ -149,9 +159,24 @@ function Detalle({ stopId, recorrido, indice, abierta, alCerrarse }: Propiedades
                 style={bus.directo ? { background: coloresDe(bus.linea).fondo, color: coloresDe(bus.linea).letra } : undefined}
                 onClick={() => abrirRecorrido(stopId, bus.clave)}
               >
-                {t('recorrido.ver')}
+                <span>
+                  {t('recorrido.ver')}
+                  {faltan > 0 && <span className="parada-faltan">{t(faltan === 1 ? 'recorrido.falta_una' : 'recorrido.faltan', { n: faltan })}</span>}
+                </span>
                 <Icono d="M4 12 H19.5 M13 5 L20 12 L13 19" />
               </button>
+            )}
+            {lineas.length > 1 && (
+              <div className="parada-filtro" role="group" aria-label={t('parada.filtro')}>
+                <button type="button" className="parada-todas" aria-pressed={filtro === null} onClick={() => setFiltro(null)}>
+                  {t('parada.todas')}
+                </button>
+                {lineas.map((l) => (
+                  <button key={l.id} type="button" aria-label={t('comun.linea', { linea: l.nombre })} aria-pressed={filtro === l.id} onClick={() => setFiltro(filtro === l.id ? null : l.id)}>
+                    <Placa linea={l} grande />
+                  </button>
+                ))}
+              </div>
             )}
             {lista.length > 1 && (
               <ul aria-label={t('parada.siguientes')}>

@@ -152,6 +152,8 @@ Barra inferior con cinco pestañas: **Paradas**, **Favoritas**, **Mapa** (de mom
 
 **Recorrido de un bus:** al tocar un bus de la lista pasa al cartel; al tocar el cartel, o "Ver todas sus paradas", se ven todas las paradas de ese viaje con su hora (decidido el 27-12-2026). Solo tu parada lleva minutos en directo. En las demás la hora es aproximada, y así se dice: la del horario más el retraso o adelanto que lleva el bus en tu parada.
 
+Con esas mismas horas se calcula a cuántas paradas está el bus y por dónde va: siempre "unas N paradas", y solo si va en directo. Las paradas ya pasadas salen plegadas. En el detalle, si paran varias líneas, se puede ver una sola; el filtro se quita al cerrar.
+
 ### Estados que siempre hay que cubrir
 
 | Situación | Qué se ve |
