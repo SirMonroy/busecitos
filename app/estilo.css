@@ -10,6 +10,7 @@
   --papel: #FFFFFF;
   --tinta: #17101A;
   --suave: #5C5560; /* texto secundario, 7:1 sobre el papel */
+  --sitio: #5A149E; /* los sitios conocidos del mapa */
   --letra-texto: 'Familjen Grotesk', system-ui, sans-serif;
   --ancho: min(100vw, 480px); /* en el ordenador, una columna del ancho de un móvil grande */
   --u: calc(var(--ancho) / 390); /* los carteles están dibujados para 390 px: calc(20 * var(--u)) */
@@ -25,6 +26,7 @@
     --papel: #121014;
     --tinta: #F6F2F4;
     --suave: #B5AEB4;
+    --sitio: #D3B0FF;
   }
 }
 :root[data-tema='oscuro'] {
@@ -32,6 +34,7 @@
   --papel: #121014;
   --tinta: #F6F2F4;
   --suave: #B5AEB4;
+  --sitio: #D3B0FF;
 }
 
 *, *::before, *::after { box-sizing: border-box; }

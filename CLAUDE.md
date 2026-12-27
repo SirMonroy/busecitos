@@ -147,8 +147,8 @@ Móvil (PWA)
 Barra inferior con cinco pestañas: **Paradas**, **Favoritas**, **Mapa**, **Ir a** y **Más**. Más aún no tiene avisos sueltos: cada parte se añade en su fase, sin botones que no hagan nada.
 
 1. **Paradas** (inicio): buscador por nombre o código, sin distinguir tildes, y las paradas cercanas. Guarda en el móvil las 5 últimas búsquedas, y una favorita se encuentra también por su nombre propio. Sin buscar nada, enseña tus favoritas y la parada más cercana con su distancia; si no tienes ninguna, cómo se lee y un botón a «Ir a».
-2. **Favoritas**: solo las marcadas con la estrella, cada una con el nombre que se le quiera poner. Pestaña propia, decidido el 27-12-2026. En «Editar» se ordenan, se quitan y se les pone nombre.
-3. **Mapa**: paradas y buses en vivo, con filtro por línea. Al tocar una parada salen sus próximos buses, y desde ahí se abre su detalle. Un bus con más de 60 s sin noticias se atenúa, y con más de 3 min desaparece. Faltan los trazados: el horario compacto no los lleva.
+2. **Favoritas**: solo las marcadas con la estrella, cada una con el nombre que se le quiera poner. Pestaña propia, decidido el 27-12-2026. En «Editar» se ordenan, se quitan y se les pone nombre y un icono (12 a elegir), que sale en el mapa en lugar del punto de la parada.
+3. **Mapa**: paradas y buses en vivo, con filtro por línea. Al tocar una parada salen sus próximos buses, y desde ahí se abre su detalle. Lleva 20 sitios conocidos dibujados en violeta (`data/emblemas.json`, dibujos en `app/dibujo/emblemas.ts`); al tocar uno sale su nombre y "Cómo llegar". De lejos solo se ven los 6 principales. Su posición es la del edificio según OpenStreetMap (sacada de las teselas el 27-12-2026), no la de la parada como en `sitios.json`. El Palacio de Congresos no está: no venía en esos datos. Un bus con más de 60 s sin noticias se atenúa, y con más de 3 min desaparece. Faltan los trazados: el horario compacto no los lleva.
 4. **Ir a**: origen, destino y hora de salida o llegada.
 5. **Más**: líneas y horarios (salidas de cada trayecto por día, desde su primera parada), avisos activos, idioma, tema, ayuda para instalar, acerca de. Enlaza `privacidad.html` y `ayuda.html`, dos páginas sueltas con los dos idiomas que se leen también sin JavaScript. Si cambia lo que se guarda o a quién se le pide algo, hay que cambiar la de privacidad.
 
@@ -284,7 +284,7 @@ config.ts   todas las direcciones externas
 app/        PWA (pantallas, componentes, estado, dibujo, mapa, i18n)
 core/       lógica pura: horarios, fechas, planificador
 worker/     proxy, seguimiento del viaje, push
-data/       conversor GTFS -> JSON, vigilar.ts, overrides.json, sitios.json
+data/       conversor GTFS -> JSON, vigilar.ts, overrides.json, sitios.json, emblemas.json
 fixtures/   GTFS y respuestas guardadas para las pruebas
 pruebas/    pruebas de pantalla (Playwright)
 docs/       imágenes del diseño aprobado

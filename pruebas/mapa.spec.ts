@@ -139,3 +139,47 @@ test('los buses salen en directo, los viejos se atenúan y los caducados no sale
   await expect(bus('3')).toHaveCount(0);
   await expect(page.getByText('Ahora no se puede ver dónde están los buses.')).toBeVisible();
 });
+
+/** Los píxeles del centro del mapa, donde queda lo que haya junto a la ubicación. */
+const centro = async (page: Page) => {
+  const caja = (await lienzo(page).boundingBox())!;
+  return (await page.screenshot({ clip: { x: caja.x + caja.width / 2 - 25, y: caja.y + caja.height / 2 - 25, width: 50, height: 50 } })).toString('base64');
+};
+
+test.describe('junto a la catedral', () => {
+  test.use({ permissions: ['geolocation'], geolocation: { latitude: 42.8804, longitude: -8.54463 } });
+
+  for (const calles of [true, false]) {
+    test(`al tocar un sitio conocido sale su nombre y se puede ir a él (${calles ? 'con' : 'sin'} calles)`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await abrir(page, '/#/mapa', { calles });
+      await donde(page).click();
+      await expect(async () => {
+        const caja = (await lienzo(page).boundingBox())!;
+        await page.mouse.click(caja.x + caja.width / 2, caja.y + caja.height / 2);
+        await expect(page.getByRole('heading', { name: 'Catedral de Santiago' })).toBeVisible({ timeout: 500 });
+      }).toPass();
+      await page.getByRole('button', { name: 'Cómo llegar' }).click();
+      await expect(page).toHaveURL('/#/ir');
+      await expect(page.getByRole('button', { name: /^Hasta/ })).toContainText('Catedral de Santiago');
+    });
+  }
+});
+
+test.describe('junto a una favorita', () => {
+  test.use({ permissions: ['geolocation'], geolocation: JUNTO_A_SENRA });
+
+  test('la favorita con icono se distingue en el mapa y se toca igual', async ({ page, context }) => {
+    const otra = await context.newPage();
+    const ver = async (p: Page, iconos?: Record<string, string>) => {
+      await abrir(p, '/#/mapa', { favoritas: [SENRA], iconos });
+      await tocarSenra(p);
+      await p.getByRole('button', { name: 'Cerrar' }).click();
+      await p.waitForTimeout(500); // que acabe de dibujarse
+      return centro(p);
+    };
+    const con = await ver(page, { [SENRA]: 'casa' });
+    await page.evaluate(() => localStorage.clear());
+    expect(await ver(otra)).not.toBe(con);
+  });
+});

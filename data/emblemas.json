@@ -1,0 +1,22 @@
+[
+  { "icono": "catedral", "es": "Catedral de Santiago", "gl": "Catedral de Santiago", "lat": 42.8804, "lon": -8.54463, "principal": true },
+  { "icono": "tren", "es": "Estación de tren", "gl": "Estación de tren", "lat": 42.87044, "lon": -8.5452, "principal": true },
+  { "icono": "avion", "es": "Aeropuerto", "gl": "Aeroporto", "lat": 42.89184, "lon": -8.42215, "principal": true },
+  { "icono": "hospital", "es": "Hospital Clínico", "gl": "Hospital Clínico", "lat": 42.86984, "lon": -8.56633, "principal": true },
+  { "icono": "cultura", "es": "Cidade da Cultura", "gl": "Cidade da Cultura", "lat": 42.87119, "lon": -8.52677, "principal": true },
+  { "icono": "concha", "es": "Monte do Gozo", "gl": "Monte do Gozo", "lat": 42.88929, "lon": -8.49382, "principal": true },
+  { "icono": "hospital", "es": "Hospital Provincial de Conxo", "gl": "Hospital Provincial de Conxo", "lat": 42.85983, "lon": -8.55172 },
+  { "icono": "mercado", "es": "Mercado de Abastos", "gl": "Mercado de Abastos", "lat": 42.87998, "lon": -8.54122 },
+  { "icono": "parque", "es": "Parque da Alameda", "gl": "Parque da Alameda", "lat": 42.87787, "lon": -8.54948 },
+  { "icono": "parque", "es": "Parque de Belvís", "gl": "Parque de Belvís", "lat": 42.87791, "lon": -8.53849 },
+  { "icono": "museo", "es": "Museo do Pobo Galego", "gl": "Museo do Pobo Galego", "lat": 42.88286, "lon": -8.53908 },
+  { "icono": "musica", "es": "Auditorio de Galicia", "gl": "Auditorio de Galicia", "lat": 42.88963, "lon": -8.54464 },
+  { "icono": "baloncesto", "es": "Multiusos Fontes do Sar", "gl": "Multiusos Fontes do Sar", "lat": 42.87616, "lon": -8.53073 },
+  { "icono": "estadio", "es": "Estadio Verónica Boquete", "gl": "Estadio Verónica Boquete", "lat": 42.88271, "lon": -8.51685 },
+  { "icono": "compras", "es": "Área Central", "gl": "Área Central", "lat": 42.88263, "lon": -8.52867 },
+  { "icono": "compras", "es": "As Cancelas", "gl": "As Cancelas", "lat": 42.88924, "lon": -8.52647 },
+  { "icono": "universidad", "es": "Campus Vida", "gl": "Campus Vida", "lat": 42.87522, "lon": -8.55755 },
+  { "icono": "universidad", "es": "Campus Norte", "gl": "Campus Norte", "lat": 42.89122, "lon": -8.54472 },
+  { "icono": "iglesia", "es": "Colexiata de Sar", "gl": "Colexiata de Sar", "lat": 42.87212, "lon": -8.53697 },
+  { "icono": "monte", "es": "Monte Pedroso", "gl": "Monte Pedroso", "lat": 42.8983, "lon": -8.5648 }
+]

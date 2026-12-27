@@ -6,10 +6,12 @@ import { MAPA } from '../../config.ts';
 import type { Parada } from '../../core/tipos.ts';
 import { anima, quieto, suave } from '../dibujo/anima.ts';
 import { estiloMapa, type DatosMapa } from './estilo.ts';
+import { dibujarIcono, ESCALA_IMAGENES } from './imagenes.ts';
 
 setWorkerUrl(trabajador); // un hilo aparte que prepara las calles, para que el mapa no dé tirones
 
 const DEDO = 24; // px alrededor del toque en los que se busca una parada
+const ENCIMA = 12; // px: tan cerca de una parada, se ha tocado la parada y no el sitio que tenga al lado
 const TARJETA = 190; // px de abajo que tapa la tarjeta de la parada elegida
 
 // Se recuerda mientras la app esté abierta, para volver al mismo sitio al cambiar de pestaña.
@@ -46,12 +48,14 @@ interface Opciones {
   limites: LngLatBoundsLike;
   textos: { mapa: string; atribucion: string };
   alTocar: (stopId: string | null) => void;
+  /** Un sitio conocido, por su nombre en castellano. */
+  alTocarSitio: (es: string) => void;
   alTocarBus: (id: string) => void;
   alCambiarCalles: (hay: boolean) => void;
 }
 
 /** Lanza un error si el navegador no puede dibujar el mapa (sin WebGL). */
-export function crearLienzo(contenedor: HTMLElement, oscuro: boolean, datos: DatosMapa, { limites, textos, alTocar, alTocarBus, alCambiarCalles }: Opciones): Lienzo {
+export function crearLienzo(contenedor: HTMLElement, oscuro: boolean, datos: DatosMapa, { limites, textos, alTocar, alTocarSitio, alTocarBus, alCambiarCalles }: Opciones): Lienzo {
   let paradas: readonly Parada[] = datos.paradas;
   const mapa = new Mapa({
     container: contenedor,
@@ -65,6 +69,11 @@ export function crearLienzo(contenedor: HTMLElement, oscuro: boolean, datos: Dat
     pitchWithRotate: false,
     attributionControl: false,
     locale: { 'Map.Title': textos.mapa, 'AttributionControl.ToggleAttribution': textos.atribucion },
+  });
+  // Los iconos se dibujan aquí la primera vez que el mapa pide cada uno.
+  mapa.setMissingStyleImageResolver(async (id) => {
+    const imagen = dibujarIcono(id);
+    if (imagen && !mapa.hasImage(id)) mapa.addImage(id, imagen, { pixelRatio: ESCALA_IMAGENES });
   });
   mapa.touchZoomRotate.disableRotation();
   mapa.keyboard.disableRotation();
@@ -81,7 +90,9 @@ export function crearLienzo(contenedor: HTMLElement, oscuro: boolean, datos: Dat
       const px = Math.hypot(p.x - point.x, p.y - point.y);
       if (px <= (cerca?.px ?? DEDO)) cerca = { id, px };
     }
-    alTocar(cerca?.id ?? null);
+    const sitio = cerca && cerca.px <= ENCIMA ? undefined : mapa.queryRenderedFeatures(point, { layers: ['sitios', 'nombre-sitio'] })[0];
+    if (sitio) alTocarSitio(String(sitio.properties.id));
+    else alTocar(cerca?.id ?? null);
   });
   mapa.on('error', (e) => {
     if ((e as { sourceId?: string }).sourceId === 'calles') alCambiarCalles(false);
