@@ -1,4 +1,6 @@
 // Único sitio con direcciones externas. Si el Concello publica feeds propios, se cambian aquí.
+export const APP = 'https://busecitos.busecitos.workers.dev'; // donde está publicada
+
 export const ENLACES = {
   datos: 'https://github.com/buses-compostela/buses-compostela.github.io',
   licencia: 'https://creativecommons.org/licenses/by-sa/4.0/deed.es',

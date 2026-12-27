@@ -13,6 +13,7 @@
     "pantallas": "vite build && playwright test",
     "tipos": "tsc && tsc -p core && tsc -p worker && tsc -p app",
     "datos": "node data/actualizar.ts",
+    "vigilar": "node data/vigilar.ts",
     "construir": "vite build",
     "dev": "vite build && wrangler dev",
     "interfaz": "vite",

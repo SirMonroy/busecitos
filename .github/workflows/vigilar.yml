@@ -1,0 +1,24 @@
+name: Vigilar la app
+
+# Dos veces al día mira si la app publicada responde. Si falla tres veces seguidas, GitHub avisa por correo.
+on:
+  schedule:
+    - cron: '40 6 * * *'
+    - cron: '40 15 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mirar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: node data/vigilar.ts

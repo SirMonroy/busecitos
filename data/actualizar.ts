@@ -5,7 +5,7 @@ import { setTimeout as esperar } from 'node:timers/promises';
 import { gzipSync } from 'node:zlib';
 import { FUENTES, USER_AGENT } from '../config.ts';
 import { enMadrid } from '../core/fechas.ts';
-import type { Meta } from '../core/tipos.ts';
+import type { Horario, Meta } from '../core/tipos.ts';
 import { convertir, type Overrides } from './convertir.ts';
 import { validar } from './validar.ts';
 import { abrirGtfs } from './zip.ts';
@@ -34,8 +34,10 @@ async function main() {
 
   const rutaMeta = new URL('meta.json', DESTINO);
   const rutaHorario = new URL('horario.json', DESTINO);
-  const anterior = existsSync(rutaMeta) ? (JSON.parse(readFileSync(rutaMeta, 'utf8')) as Meta) : null;
-  const errores = validar(horario, meta, anterior, enMadrid(Date.now() / 1000).fecha);
+  const leer = (ruta: URL): unknown => JSON.parse(readFileSync(ruta, 'utf8'));
+  const anterior = existsSync(rutaMeta) && existsSync(rutaHorario) ? { meta: leer(rutaMeta) as Meta, horario: leer(rutaHorario) as Horario } : null;
+  // ACEPTAR_CAMBIO=true: se marca al lanzar la tarea a mano, cuando el Concello quita líneas de verdad.
+  const errores = validar(horario, meta, anterior, enMadrid(Date.now() / 1000).fecha, process.env.ACEPTAR_CAMBIO === 'true');
   if (errores.length) throw new Error(`No se publica, se conserva el horario anterior.\n- ${errores.join('\n- ')}`);
 
   // "::warning::" y "::error::" hacen que GitHub destaque el mensaje en la ejecución.

@@ -3,8 +3,14 @@ name: Actualizar horarios
 # Si el horario nuevo no es válido, "npm run datos" falla, no se toca nada y GitHub avisa por correo.
 on:
   schedule:
-    - cron: '23 3 * * *' # de madrugada; la fuente se revisa a las 17:15 UTC
+    - cron: '47 17 * * *' # poco después de que se revise la fuente (17:15 UTC): un cambio de hoy llega hoy
+    - cron: '23 3 * * *' # de madrugada, por si la fuente se retrasó
   workflow_dispatch: # botón para lanzarlo a mano
+    inputs:
+      aceptar_cambio:
+        description: Publicar aunque falten líneas, paradas o muchos viajes (ya lo he comprobado)
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -15,12 +21,12 @@ jobs:
     timeout-minutes: 15
     concurrency: publicar
     env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      HAY_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: main
+          persist-credentials: false # el permiso para escribir solo lo ve el paso que guarda
       - uses: actions/setup-node@v7
         with:
           node-version: 26
@@ -29,15 +35,35 @@ jobs:
       - name: Descargar, convertir y validar
         id: datos
         run: npm run datos
-      # Primero publicar y después guardar: si falla la publicación, mañana se vuelve a intentar.
-      - name: Publicar en Cloudflare
-        if: steps.datos.outputs.cambiado == 'true' && env.CLOUDFLARE_API_TOKEN != ''
-        run: npm run desplegar
-      - name: Guardar el horario nuevo
+        env:
+          ACEPTAR_CAMBIO: ${{ inputs.aceptar_cambio }}
+      - name: Probar con el horario nuevo
         if: steps.datos.outputs.cambiado == 'true'
         run: |
+          npm run tipos
+          npm test
+          npm run construir
+      # Primero publicar y después guardar: si falla la publicación, la próxima vez se vuelve a intentar.
+      # La clave de Cloudflare solo la ve este paso.
+      - name: Publicar en Cloudflare
+        if: steps.datos.outputs.cambiado == 'true' && env.HAY_CLOUDFLARE == 'true'
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # GitHub apaga las tareas programadas si el repositorio pasa 60 días sin cambios. Con un commit vacío cada 30, no.
+      - name: Guardar el horario nuevo
+        run: |
+          git add app/public/datos
+          if git diff --cached --quiet; then
+            [ $(( $(date +%s) - $(git log -1 --format=%ct) )) -gt $((30 * 86400)) ] || exit 0
+            mensaje='Sin cambios de horario: mantiene en marcha las tareas programadas'
+          else
+            mensaje='Horario actualizado'
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/public/datos
-          git commit -m "Horario actualizado"
-          git push
+          git commit --allow-empty -m "$mensaje"
+          git push "https://x-access-token:$PERMISO@github.com/$GITHUB_REPOSITORY" HEAD:main
+        env:
+          PERMISO: ${{ github.token }}
