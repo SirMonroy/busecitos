@@ -115,7 +115,7 @@ function Aviso({ estados, version }: { estados: (Directo['estado'] | null | unde
  */
 function usarTapada(): boolean {
   const ruta = usarRuta();
-  const abierta = ruta.pantalla === 'paradas' && ruta.parada !== null;
+  const abierta = ruta.parada !== null;
   const [tapada, ponerTapada] = useState(abierta);
   useEffect(() => {
     if (!abierta) return ponerTapada(false);

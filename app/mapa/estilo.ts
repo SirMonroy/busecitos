@@ -2,7 +2,6 @@ import type { Feature } from 'geojson';
 import type { ExpressionSpecification, LayerSpecification, StyleSpecification } from 'maplibre-gl';
 import { MAPA } from '../../config.ts';
 import type { Parada } from '../../core/tipos.ts';
-import type { Idioma } from '../estado/ajustes.ts';
 
 const CLARO = { papel: '#FFFFFF', tinta: '#17101A', suave: '#5C5560', agua: '#CFDDE4', verde: '#E6EEE2', edificio: '#EFEDF0', calle: '#DAD6DC', principal: '#C3BDC6', tren: '#A9A2AD' };
 const OSCURO: typeof CLARO = { papel: '#121014', tinta: '#F6F2F4', suave: '#B5AEB4', agua: '#1D2B33', verde: '#18211A', edificio: '#1E1B21', calle: '#322E36', principal: '#47414C', tren: '#5A5360' };
@@ -23,9 +22,9 @@ const deClase = (...clases: string[]): ExpressionSpecification => ['in', ['get',
  * El dibujo del mapa. Las calles vienen de OpenFreeMap (esquema de OpenMapTiles); las paradas, del horario guardado.
  * Por eso, sin conexión, faltan las calles pero no las paradas.
  */
-export function estiloMapa(oscuro: boolean, lengua: Idioma, { paradas, elegida, yo }: DatosMapa): StyleSpecification {
+export function estiloMapa(oscuro: boolean, { paradas, elegida, yo }: DatosMapa): StyleSpecification {
   const c = oscuro ? OSCURO : CLARO;
-  const nombre: ExpressionSpecification = ['coalesce', ['get', `name:${lengua}`], ['get', 'name']];
+  const nombre: ExpressionSpecification = ['get', 'name']; // el de los letreros de la calle, en los dos idiomas
   const letra = { 'text-color': c.suave, 'text-halo-color': c.papel, 'text-halo-width': 1.5 };
   const calles = (id: string, clases: string[], color: string, ancho: ExpressionSpecification, minzoom = 0): LayerSpecification => ({
     id,

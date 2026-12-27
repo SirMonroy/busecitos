@@ -4,7 +4,6 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import trabajador from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { MAPA } from '../../config.ts';
 import type { Parada } from '../../core/tipos.ts';
-import type { Idioma } from '../estado/ajustes.ts';
 import { estiloMapa, type DatosMapa } from './estilo.ts';
 
 setWorkerUrl(trabajador); // un hilo aparte que prepara las calles, para que el mapa no dé tirones
@@ -15,14 +14,8 @@ const TARJETA = 190; // px de abajo que tapa la tarjeta de la parada elegida
 // Se recuerda mientras la app esté abierta, para volver al mismo sitio al cambiar de pestaña.
 let vista: { center: [number, number]; zoom: number } = { center: [-8.5449, 42.8782], zoom: 13.5 };
 
-export interface Aspecto {
-  oscuro: boolean;
-  lengua: Idioma;
-  textos: { mapa: string; atribucion: string };
-}
-
 export interface Lienzo {
-  pintar(aspecto: Aspecto, datos: DatosMapa): void;
+  pintar(oscuro: boolean, datos: DatosMapa): void;
   zoom(cuanto: 1 | -1): void;
   irA(lat: number, lon: number): void;
   /** Mueve el mapa solo si la tarjeta taparía el punto. */
@@ -31,17 +24,19 @@ export interface Lienzo {
   quitar(): void;
 }
 
-interface Avisos {
+interface Opciones {
+  limites: LngLatBoundsLike;
+  textos: { mapa: string; atribucion: string };
   alTocar: (stopId: string | null) => void;
   alCambiarCalles: (hay: boolean) => void;
 }
 
 /** Lanza un error si el navegador no puede dibujar el mapa (sin WebGL). */
-export function crearLienzo(contenedor: HTMLElement, limites: LngLatBoundsLike, aspecto: Aspecto, datos: DatosMapa, { alTocar, alCambiarCalles }: Avisos): Lienzo {
+export function crearLienzo(contenedor: HTMLElement, oscuro: boolean, datos: DatosMapa, { limites, textos, alTocar, alCambiarCalles }: Opciones): Lienzo {
   let paradas: readonly Parada[] = datos.paradas;
   const mapa = new Mapa({
     container: contenedor,
-    style: estiloMapa(aspecto.oscuro, aspecto.lengua, datos),
+    style: estiloMapa(oscuro, datos),
     ...vista,
     minZoom: 10,
     maxZoom: 18,
@@ -50,7 +45,7 @@ export function crearLienzo(contenedor: HTMLElement, limites: LngLatBoundsLike, 
     dragRotate: false,
     pitchWithRotate: false,
     attributionControl: false,
-    locale: { 'Map.Title': aspecto.textos.mapa, 'AttributionControl.ToggleAttribution': aspecto.textos.atribucion },
+    locale: { 'Map.Title': textos.mapa, 'AttributionControl.ToggleAttribution': textos.atribucion },
   });
   mapa.touchZoomRotate.disableRotation();
   mapa.keyboard.disableRotation();
@@ -78,9 +73,9 @@ export function crearLienzo(contenedor: HTMLElement, limites: LngLatBoundsLike, 
   });
 
   return {
-    pintar(nuevo, d) {
+    pintar(modo, d) {
       paradas = d.paradas;
-      mapa.setStyle(estiloMapa(nuevo.oscuro, nuevo.lengua, d)); // MapLibre solo cambia lo que sea distinto
+      mapa.setStyle(estiloMapa(modo, d)); // MapLibre solo cambia lo que sea distinto
     },
     zoom: (cuanto) => void (cuanto > 0 ? mapa.zoomIn() : mapa.zoomOut()),
     irA: (lat, lon) => void mapa.flyTo({ center: [lon, lat], zoom: Math.max(mapa.getZoom(), 16) }),

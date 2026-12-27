@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { Indice } from '../../core/horario.ts';
 import { FilaParada } from '../componentes/FilaParada.tsx';
-import { idioma, tema } from '../estado/ajustes.ts';
+import { tema } from '../estado/ajustes.ts';
 import { pedirUbicacion, usarUbicacion } from '../estado/ubicacion.ts';
 import { usarTextos } from '../i18n/index.ts';
 import type { Lienzo } from '../mapa/lienzo.ts';
@@ -18,7 +18,6 @@ const alCambiarModo = (f: () => void) => {
 /** Todas las paradas en un mapa. Al tocar una salen sus próximos buses. */
 export function Mapa({ indice, tapado }: { indice: Indice; tapado: boolean }) {
   const t = usarTextos();
-  const lengua = idioma.usar();
   const aspecto = tema.usar();
   const delSistema = useSyncExternalStore(alCambiarModo, () => modoOscuro.matches);
   const oscuro = aspecto === 'auto' ? delSistema : aspecto === 'oscuro';
@@ -42,7 +41,7 @@ export function Mapa({ indice, tapado }: { indice: Indice; tapado: boolean }) {
   const yo = useMemo(() => (ubicacion.estado === 'lista' ? { lat: ubicacion.lat, lon: ubicacion.lon } : null), [ubicacion]);
   const dentro = yo !== null && yo.lat > limites.sur && yo.lat < limites.norte && yo.lon > limites.oeste && yo.lon < limites.este;
 
-  const vista = { aspecto: { oscuro, lengua, textos: { mapa: t('mapa.titulo'), atribucion: t('mas.acerca') } }, datos: { paradas, elegida, yo } };
+  const vista = { oscuro, datos: { paradas, elegida, yo }, textos: { mapa: t('mapa.titulo'), atribucion: t('mas.acerca') } };
   const ultima = useRef(vista);
   ultima.current = vista;
 
@@ -53,9 +52,13 @@ export function Mapa({ indice, tapado }: { indice: Indice; tapado: boolean }) {
     import('../mapa/lienzo.ts')
       .then(({ crearLienzo }) => {
         if (!vivo) return;
-        const { aspecto: a, datos } = ultima.current;
-        const borde: [number, number, number, number] = [limites.oeste, limites.sur, limites.este, limites.norte];
-        lienzo.current = crearLienzo(contenedor.current!, borde, a, datos, { alTocar: ponerElegida, alCambiarCalles: ponerHayCalles });
+        const { oscuro: modo, datos, textos } = ultima.current;
+        lienzo.current = crearLienzo(contenedor.current!, modo, datos, {
+          limites: [limites.oeste, limites.sur, limites.este, limites.norte],
+          textos,
+          alTocar: ponerElegida,
+          alCambiarCalles: ponerHayCalles,
+        });
         ponerEstado('listo');
       })
       .catch(() => vivo && ponerEstado('error'));
@@ -67,20 +70,17 @@ export function Mapa({ indice, tapado }: { indice: Indice; tapado: boolean }) {
   }, [limites, intento]);
 
   useEffect(() => {
-    const { aspecto: a, datos } = ultima.current;
-    lienzo.current?.pintar(a, datos);
-  }, [estado, oscuro, lengua, paradas, elegida, yo]);
+    lienzo.current?.pintar(ultima.current.oscuro, ultima.current.datos);
+  }, [estado, oscuro, paradas, elegida, yo]);
 
   useEffect(() => {
     if (parada) lienzo.current?.destapar(parada[2], parada[3]);
   }, [parada]);
 
   useEffect(() => {
-    if (!buscandome || !yo) return;
-    if (dentro) {
-      lienzo.current?.irA(yo.lat, yo.lon);
-      ponerBuscandome(false);
-    }
+    if (!buscandome || !yo || !dentro) return;
+    lienzo.current?.irA(yo.lat, yo.lon);
+    ponerBuscandome(false);
   }, [buscandome, yo, dentro]);
 
   useEffect(() => {
