@@ -122,6 +122,8 @@ Móvil (PWA)
 
 ### API propia
 
+De momento solo existe `/api/llegadas/:stopId`; las demás son de fases siguientes.
+
 | Ruta | Qué hace | Caché |
 |---|---|---|
 | `GET /api/llegadas/:stopId` | Llegadas de una parada | 10 s |
@@ -137,7 +139,7 @@ Móvil (PWA)
 
 ## Pantallas
 
-Barra inferior con cuatro pestañas:
+Barra inferior con cuatro pestañas. En la fase 1 solo están **Paradas** y **Más**, y Más aún no tiene líneas ni avisos: cada parte se añade en su fase, sin botones que no hagan nada.
 
 1. **Paradas** (inicio): favoritas arriba, luego las cercanas y un buscador por nombre o código, sin distinguir tildes.
 2. **Mapa**: paradas y buses en vivo, con filtro por línea.
@@ -165,7 +167,7 @@ Desenfadado como el nombre, pero legible de un vistazo y al sol: números grande
 
 **Aprobado el 27-12-2026: "Carteles".** Pantallas, icono y prototipo están en la página "Carteles" del lienzo "Dos estilos para Busecitos" (privado, en claude.ai). Es la referencia al programar.
 
-- **Regla principal:** con color y cifras onduladas, el bus va en directo; en blanco (negro en modo oscuro), con cifras rectas y trazo discontinuo, es solo el horario. En el detalle de parada lo dice además un texto: "En directo", "Previsto" o "Sin datos en directo". En inicio, por espacio, solo se distingue por el color y por mostrar hora en vez de minutos.
+- **Regla principal:** con color y cifras onduladas, el bus va en directo; en blanco (negro en modo oscuro), con cifras rectas y trazo discontinuo, es solo el horario. En el detalle de parada lo dice además un texto: "En directo", "Previsto" o "Sin datos en directo". En inicio también lo dice el cartel grande; en las filas, por espacio, solo se distingue por el color y por mostrar hora en vez de minutos.
 - **Color:** cada línea tiene tres: fondo (el oficial), letra y onda. La onda es adorno, nunca lleva texto encima (ojo en inicio cuando los minutos tienen dos cifras: casi se tocan). Lo demás es neutro: papel `#FFFFFF` y tinta `#17101A` en claro, `#121014` y `#F6F2F4` en oscuro.
 - **Carretera:** una cinta blanca que se pliega. El bus rueda por ella y está más cerca del poste cuanto menos falta.
 - **Formas:** bloques de color con esquinas rectas; etiquetas, botones y pestañas en forma de píldora. Sin sombras ni degradados.
@@ -249,15 +251,15 @@ worker/     proxy, avisos, push
 data/       conversor GTFS -> JSON, overrides.json, sitios.json
 fixtures/   GTFS y respuestas guardadas para las pruebas
 pruebas/    pruebas de pantalla (Playwright)
-docs/       diseño aprobado y reparto de la fase en curso
+docs/       imágenes del diseño aprobado
 .github/    pruebas y actualización nocturna
 ```
 
 `core/` no depende del navegador ni de Cloudflare, para poder probarlo entero.
 
-**Órdenes:** `npm run tipos`, `npm test` (lógica), `npm run pantallas` (navegador), `npm run dev` (app y Worker en `localhost:8787`). Todo lo que llega a `main` se publica solo.
+**Órdenes:** `npm run tipos`, `npm test` (lógica), `npm run pantallas` (navegador), `npm run dev` (app y Worker en `localhost:8787`). Todo lo que llega a `main` se publica solo en https://busecitos.busecitos.workers.dev.
 
-**En marcha:** la fase 1, en la rama `fase-1` y repartida entre varios agentes. El reparto está en `docs/fase-1.md` de esa rama.
+**En marcha:** la fase 1 está programada. Falta comprobar en móviles de verdad: instalación en iPhone y Android, ubicación, lectura al sol, fluidez, que alguien que hable gallego revise los textos, y si la caché de 10 s de Cloudflare (`cf.cacheTtl`) funciona en `workers.dev`. Si no funciona, queda la copia en memoria de cada Worker.
 
 ## Fases
 
