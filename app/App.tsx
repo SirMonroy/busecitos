@@ -8,6 +8,7 @@ import { usarTextos } from './i18n/index.ts';
 import { Favoritas } from './pantallas/Favoritas.tsx';
 import { Inicio } from './pantallas/Inicio.tsx';
 import { IrA } from './pantallas/IrA.tsx';
+import { Linea } from './pantallas/Linea.tsx';
 import { Mapa } from './pantallas/Mapa.tsx';
 import { Mas } from './pantallas/Mas.tsx';
 import { Parada } from './pantallas/Parada.tsx';
@@ -30,7 +31,7 @@ export function App() {
   }, [lengua, aspecto]);
 
   // Cada pestaña empieza por arriba. Al cerrar una parada no cambia de pestaña, y se vuelve al mismo sitio.
-  useLayoutEffect(() => void scrollTo(0, 0), [ruta.pantalla]);
+  useLayoutEffect(() => void scrollTo(0, 0), [ruta.pantalla, ruta.linea]);
 
   if (!indice) {
     return estado === 'error' ? (
@@ -43,7 +44,7 @@ export function App() {
     );
   }
 
-  const { pantalla, parada, bus, editar } = ruta;
+  const { pantalla, parada, bus, editar, linea } = ruta;
   return (
     <Protegida
       donde={location.hash}
@@ -55,6 +56,7 @@ export function App() {
         {pantalla === 'favoritas' ? <Favoritas indice={indice} />
         : pantalla === 'mapa' ? <Mapa indice={indice} tapado={parada !== null} />
         : pantalla === 'ir' ? <IrA indice={indice} editar={editar} />
+        : linea ? <Linea key={linea} id={linea} horario={indice.horario} />
         : pantalla === 'mas' ? <Mas indice={indice} />
         : <Inicio indice={indice} />}
       </div>

@@ -65,7 +65,7 @@ test.describe('instalar', () => {
     const page = await contexto.newPage();
     await abrir(page, '/#/mas');
     await expect(page.getByRole('heading', { name: titulo })).toBeVisible();
-    await expect(page.getByRole('listitem')).toHaveCount(3);
+    await expect(page.getByRole('main').locator('ol').getByRole('listitem')).toHaveCount(3);
     await expect(page.getByText('«Añadir a pantalla de inicio»')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Instalar' })).toHaveCount(0);
     await contexto.close();

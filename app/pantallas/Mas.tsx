@@ -3,11 +3,13 @@ import { ENLACES } from '../../config.ts';
 import type { Indice } from '../../core/horario.ts';
 import type { Linea } from '../../core/tipos.ts';
 import { Opciones } from '../componentes/Opciones.tsx';
+import { Placa } from '../componentes/Placa.tsx';
 import { cifras } from '../dibujo/cifras.ts';
 import { coloresDe } from '../dibujo/colores.ts';
 import { idioma, tema, type Idioma, type Tema } from '../estado/ajustes.ts';
 import { actualizarAhora, usarHayNueva } from '../estado/actualizar.ts';
 import { instalar, usarInstalacion } from '../estado/instalar.ts';
+import { avanzar, enlaceLinea } from '../estado/ruta.ts';
 import licenciaFamiljen from '../fuentes/OFL-familjen-grotesk.txt?no-inline';
 import licenciaSofia from '../fuentes/OFL-sofia-sans.txt?no-inline';
 import { fechaLarga, usarTextos, type Clave } from '../i18n/index.ts';
@@ -49,6 +51,26 @@ export function Mas({ indice }: { indice: Indice }) {
       )}
       <Instalar />
       <Leyenda linea={indice.horario.lineas.find((l) => l.nombre === '4') ?? indice.horario.lineas[0]!} />
+      <section>
+        <h2>{t('mas.lineas')}</h2>
+        <ul className="mas-lineas">
+          {indice.horario.lineas.map((l) => (
+            <li key={l.id}>
+              <a
+                className="pulsa"
+                href={enlaceLinea(l.id)}
+                aria-label={`${t('comun.linea', { linea: l.nombre })}: ${l.recorrido}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  avanzar(enlaceLinea(l.id));
+                }}
+              >
+                <Placa linea={l} grande />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
       <Opciones nombre="idioma" titulo={t('mas.idioma')} opciones={IDIOMAS.map(([id, texto]) => [id, t(texto), id])} valor={lengua} elegir={idioma.poner} />
       <Opciones nombre="tema" titulo={t('mas.tema')} opciones={TEMAS.map(([id, texto]) => [id, t(texto)])} valor={aspecto} elegir={tema.poner} />
       <section>

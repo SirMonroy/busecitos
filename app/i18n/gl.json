@@ -182,6 +182,16 @@
     "letras": "Letras: Familjen Grotesk e Sofia Sans (OFL).",
     "leer": "Como se le",
     "leer_directo": "Con cor e minutos: o bus vai en directo.",
-    "leer_previsto": "Sen cor e con hora: é só o horario. Pode chegar antes ou despois."
+    "leer_previsto": "Sen cor e con hora: é só o horario. Pode chegar antes ou despois.",
+    "lineas": "Liñas e horarios"
+  },
+  "linea": {
+    "dia": "Día",
+    "hacia": "Cara a {destino}",
+    "sale_de": "Sae de {parada}",
+    "ver_paradas": "Ver as súas {n} paradas",
+    "no_circula": "Esta liña non circula ese día.",
+    "previstas": "Horas de saída desde a primeira parada, segundo o horario.",
+    "no_existe": "Non existe esa liña"
   }
 }

@@ -1,0 +1,77 @@
+.pantalla.linea { padding-top: 0; }
+.linea header {
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 20px 20px;
+}
+.linea-volver {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-left: -14px;
+}
+.linea-volver svg { width: 28px; }
+.linea h1 {
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -.035em;
+  outline: none; /* recibe el foco solo para que el lector de pantalla empiece por él */
+}
+.linea header p {
+  margin-top: 6px;
+  font-weight: 600;
+}
+.linea-dia {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 20px 0;
+  font-weight: 600;
+}
+.linea-dia input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 18px;
+  border: 2px solid var(--tinta);
+  border-radius: 24px;
+  background: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.linea section, .linea-nota { padding: 28px 20px 0; }
+.linea h2 {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -.02em;
+}
+.linea section > p, .linea-nota { color: var(--suave); }
+.linea-horas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 8px 4px;
+  margin-top: 12px;
+  padding: 14px;
+  border: 2px dashed var(--tinta); /* como todo lo que es solo horario */
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.linea summary {
+  min-height: 48px;
+  padding-block: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.linea ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.linea ol a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.linea ol li + li { border-top: 1px solid color-mix(in srgb, var(--tinta) 20%, var(--papel)); }
