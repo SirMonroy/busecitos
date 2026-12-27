@@ -3,7 +3,6 @@
  * forma es un hueco. "trazo" son las líneas de encima, del color del papel.
  */
 export const EMBLEMAS = {
-  catedral: { forma: 'M5 30 V13 L6 9 L8 2 L10 9 L11 13 V17 L16 11 L21 17 V13 L22 9 L24 2 L26 9 L27 13 V30 H19 V25.5 A3 3 0 0 0 13 25.5 V30 Z M7 15 H9 V20 H7 Z M23 15 H25 V20 H23 Z M16 16 L18 18.5 L16 21 L14 18.5 Z' },
   tren: { forma: 'M9 2 H23 A4 4 0 0 1 27 6 V21 A4 4 0 0 1 23.5 25 L27 30 H23 L19.5 25 H12.5 L9 30 H5 L8.5 25 A4 4 0 0 1 5 21 V6 A4 4 0 0 1 9 2 Z M9 6.5 V14.5 H23 V6.5 Z M9 18 H12.5 V21 H9 Z M19.5 18 H23 V21 H19.5 Z' },
   avion: { forma: 'M16 1.5 C17.8 1.5 18.7 3.8 18.7 6 V11.5 L30 18.5 V22 L18.7 18.7 V24.5 L22.5 27.5 V30.5 L16 28.8 L9.5 30.5 V27.5 L13.3 24.5 V18.7 L2 22 V18.5 L13.3 11.5 V6 C13.3 3.8 14.2 1.5 16 1.5 Z' },
   hospital: { forma: 'M3 3 H29 V29 H3 Z M13 7.5 V13 H7.5 V19 H13 V24.5 H19 V19 H24.5 V13 H19 V7.5 Z' },
@@ -20,6 +19,9 @@ export const EMBLEMAS = {
   concha: { forma: 'M12 30 V26 C5 23 1 17.5 2 11 C5 4.5 10.5 2 16 2 C21.5 2 27 4.5 30 11 C31 17.5 27 23 20 26 V30 Z', trazo: 'M16 25 V7 M13 24.5 L9 8.5 M19 24.5 L23 8.5 M10.5 23 L5.5 14 M21.5 23 L26.5 14' },
   monte: { forma: 'M0.5 28 L12 6 L17.5 16 L21.5 10 L31.5 28 Z', trazo: 'M7.5 15.5 L11 18.5 L13.5 16 L16.5 18.5' },
 } as const satisfies Record<string, { forma: string; trazo?: string }>;
+
+/** La catedral no es una silueta: tiene su propio dibujo, en catedral.ts. */
+export const ES_CATEDRAL = 'catedral';
 
 export type IdEmblema = keyof typeof EMBLEMAS;
 
