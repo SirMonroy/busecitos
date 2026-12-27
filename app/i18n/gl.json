@@ -56,6 +56,27 @@
     "codigo": "Parada {codigo}"
   },
   "mas": {
-    "titulo": "Máis"
+    "titulo": "Máis",
+    "version_nueva": "Hai unha versión nova",
+    "actualizar": "Actualizar agora",
+    "instalar": "Instalar Busecitos",
+    "instalar_para": "Terás a súa icona co resto das túas apps e abrirase a pantalla completa.",
+    "instalar_boton": "Instalar",
+    "instalar_menu": "Abre o menú do navegador e busca «Instalar» ou «Engadir á pantalla de inicio». Se non aparece, abre Busecitos en Chrome.",
+    "iphone_compartir": "Toca Compartir. Se non o ves en Safari, está dentro do botón «•••».",
+    "iphone_anadir": "Baixa pola lista e escolle «Añadir a pantalla de inicio».",
+    "iphone_confirmar": "Toca «Añadir». Se che dá a escoller, deixa que se abra como app.",
+    "idioma": "Idioma",
+    "castellano": "Castellano",
+    "gallego": "Galego",
+    "tema": "Tema",
+    "automatico": "Automático",
+    "claro": "Claro",
+    "oscuro": "Escuro",
+    "acerca": "Acerca de",
+    "horario": "Horario con data do {version}. Vale do {desde} ao {hasta}.",
+    "atribucion": "Datos: Concello de Santiago de Compostela, STELA, a través de buses-compostela (CC BY-SA 4.0). App non oficial",
+    "codigo": "O código está en GitHub.",
+    "letras": "Letras: Familjen Grotesk e Sofia Sans (OFL)."
   }
 }
