@@ -18,6 +18,11 @@ export function App() {
   useLayoutEffect(() => {
     document.documentElement.lang = lengua;
     document.documentElement.dataset.tema = aspecto;
+    // La barra del sistema: index.html trae un color para cada modo, y al elegir tema manda siempre el suyo.
+    for (const modo of ['light', 'dark'] as const) {
+      const elegido = aspecto === (modo === 'light' ? 'claro' : 'oscuro');
+      document.querySelector<HTMLMetaElement>(`#barra-${modo}`)!.media = aspecto === 'auto' ? `(prefers-color-scheme: ${modo})` : elegido ? 'all' : 'not all';
+    }
   }, [lengua, aspecto]);
 
   if (!indice) {

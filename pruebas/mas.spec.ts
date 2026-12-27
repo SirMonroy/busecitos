@@ -30,6 +30,18 @@ test('el tema se elige con el teclado y se conserva al recargar', async ({ page 
   expect(await fondo(page)).toBe(CLARO);
 });
 
+test('la barra del sistema sigue el tema elegido', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await abrir(page, '/#/mas');
+  const barra = () => page.evaluate(() => [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')].find((m) => matchMedia(m.media).matches)!.content);
+  await expect.poll(barra).toBe('#121014');
+  await page.getByText('Claro', { exact: true }).click();
+  await expect.poll(barra).toBe('#FFFFFF');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.getByText('Oscuro', { exact: true }).click();
+  await expect.poll(barra).toBe('#121014');
+});
+
 test('acerca de: fechas del horario, atribución y enlaces', async ({ page }) => {
   await abrir(page, '/#/mas');
   await expect(page.getByText('Horario con fecha del 25 de diciembre de 2026. Vale del 25 de diciembre de 2026 al 31 de diciembre de 2027.')).toBeVisible();
