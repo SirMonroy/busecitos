@@ -211,3 +211,37 @@ test('si está al lado propone ir andando', async ({ page }) => {
   await expect(propuestas(page)).toHaveCount(1);
   await expect(propuestas(page)).toHaveAccessibleName(/Andando$/);
 });
+
+test('de noche propone andar algo más antes que esperar a mañana, y lo dice', async ({ page }) => {
+  await abrir(page, '/#/ir', { ahora: 1798581600 }); // martes 29-12-2026, 23:00
+  await elegir(page, 'Desde', 'aeropuerto', /^Aeropuerto/);
+  await elegir(page, 'Hasta', 'obradoiro', /Obradoiro/);
+  await expect(page.getByText(/^Andando 15 min como mucho .* La primera opción pide andar \d\d min\.$/)).toBeVisible();
+  await expect(propuestas(page).first()).toHaveAccessibleName(/^De 23:\d\d a 23:\d\d/);
+  await expect(propuestas(page)).toHaveCount(3); // esa, la de mañana y andando
+  await propuestas(page).nth(1).click();
+  await expect(page.getByText(/^Espera \d+ min aquí$/)).toBeVisible();
+});
+
+test('al recargar no se pierde la ruta, y caduca a las dos horas', async ({ page }) => {
+  await intermodalAeropuerto(page);
+  const antes = (await propuestas(page).first().textContent())!;
+  await page.reload();
+  await expect(propuestas(page).first()).toHaveText(antes);
+  await page.clock.install({ time: (AHORA + 7300) * 1000 });
+  await page.reload();
+  await expect(page.getByText('Elige un sitio')).toHaveCount(2);
+});
+
+test.describe('con ubicación, al recargar', () => {
+  test.use({ permissions: ['geolocation'], geolocation: OBRADOIRO });
+  test('no guarda dónde estás: lo vuelve a buscar', async ({ page }) => {
+    await abrir(page, '/#/ir');
+    await elegir(page, 'Hasta', 'aeropuerto', /^Aeropuerto/);
+    await expect(propuestas(page).first()).toBeVisible();
+    expect(await page.evaluate(() => sessionStorage.getItem('busecitos.ruta'))).not.toContain('42.88021');
+    await page.reload();
+    await expect(page.getByRole('button', { name: /^Desde/ })).toContainText('Mi ubicación');
+    await expect(propuestas(page).first()).toBeVisible();
+  });
+});

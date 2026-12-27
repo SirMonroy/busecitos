@@ -112,4 +112,8 @@
 .paso-estado { display: block; }
 @media (max-width: 310px) {
   .propuesta-horas { flex-wrap: wrap; }
+  .propuesta-botones { padding-left: 20px; }
+  .paso { overflow-wrap: anywhere; }
+  .paso-bloque { flex-wrap: wrap; }
+  .paso-textos { flex: 1 1 80px; }
 }

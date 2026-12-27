@@ -86,3 +86,10 @@
   font-weight: 600;
   line-height: .82;
 }
+@media (max-width: 359px) {
+  .casilla-destino { -webkit-line-clamp: 3; }
+}
+/* Con la pantalla muy ampliada, un bus debajo de otro */
+@media (max-width: 310px) {
+  .fila-parada-buses { grid-template-columns: 1fr; }
+}

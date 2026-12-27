@@ -157,3 +157,32 @@ test('si se reabre mientras se cierra, se queda abierta', async ({ page }) => {
   await expect(detalle(page)).toBeVisible();
   await expect(detalle(page)).toHaveAttribute('data-pose', 'abierta');
 });
+
+for (const [ancho, alto] of [[390, 664], [320, 568], [1280, 800]] as const) {
+  test(`en una pantalla baja se ve al menos otro bus (${ancho}x${alto})`, async ({ page }) => {
+    await page.setViewportSize({ width: ancho, height: alto });
+    await abrir(page, `/#/parada/${SENRA}`);
+    const fila = (await filas(page).first().boundingBox())!;
+    const menu = (await page.getByRole('navigation').boundingBox())!;
+    expect(fila.y + fila.height).toBeLessThanOrEqual(menu.y);
+    // Lo escrito no pisa el dibujo del poste.
+    const cifra = (await numero(page).boundingBox())!;
+    const poste = (await cartel(page).locator('.poste').boundingBox())!;
+    expect(cifra.y + cifra.height).toBeLessThanOrEqual(poste.y + 2);
+  });
+}
+
+test('mientras llega el directo dice que lo está buscando', async ({ page }) => {
+  let soltar = () => {};
+  const espera = new Promise<void>((bien) => (soltar = bien));
+  await abrir(page, '/'); // instala las respuestas guardadas; esta va por delante
+  await page.route('**/api/llegadas/*', async (r) => {
+    await espera;
+    await r.fallback();
+  });
+  await page.goto(`/#/parada/${SENRA}`);
+  await expect(cartel(page)).toContainText('Buscando directo…');
+  await expect(cartel(page)).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  soltar();
+  await expect(cartel(page)).toContainText('En directo');
+});

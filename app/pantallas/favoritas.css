@@ -76,3 +76,6 @@
   color: var(--suave);
   opacity: 1;
 }
+@media (max-width: 310px) {
+  .favoritas-cabecera { flex-wrap: wrap; }
+}
