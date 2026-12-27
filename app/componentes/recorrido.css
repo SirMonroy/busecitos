@@ -109,6 +109,7 @@ a.recorrido-fila:focus-visible { outline-offset: -4px; }
 .recorrido-nombre {
   flex: 1;
   min-width: 0;
+  text-wrap: balance; /* que no quede un "96" solo en la segunda línea */
   line-height: 1.15;
 }
 .recorrido-pasada { color: var(--suave); }

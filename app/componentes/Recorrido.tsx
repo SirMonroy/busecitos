@@ -45,7 +45,10 @@ export function Recorrido({ datos, bus, ahora, abierto, alCerrarse }: Propiedade
 
   // Se abre con la parada desde la que se mira a la vista, un poco por debajo de la cabecera.
   useLayoutEffect(() => {
-    if (aqui.current) panel.current!.scrollTop = aqui.current.offsetTop - panel.current!.clientHeight * 0.35;
+    if (!aqui.current) return;
+    const bajar = aqui.current.offsetTop - panel.current!.clientHeight * 0.35;
+    // Si casi no hay que bajar, se queda arriba: la nota de las horas no debe asomar a medias.
+    panel.current!.scrollTop = bajar < 140 ? 0 : bajar;
   }, [plegadas === null]);
   // useEffect, y no useLayoutEffect, para ir después de la parada: al entrar por un enlace también pide el foco.
   useEffect(() => {
