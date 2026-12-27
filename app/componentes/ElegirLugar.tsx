@@ -6,7 +6,7 @@ import type { Punto } from '../../core/planificador.ts';
 import type { Parada } from '../../core/tipos.ts';
 import datosSitios from '../../data/sitios.json';
 import { idioma } from '../estado/ajustes.ts';
-import { favoritas } from '../estado/favoritas.ts';
+import { favoritas, usarNombres } from '../estado/favoritas.ts';
 import { volverA, type Extremo } from '../estado/ruta.ts';
 import { pedirUbicacion, usarUbicacion } from '../estado/ubicacion.ts';
 import { dondeEstoy, ponerLugar } from '../estado/viaje.ts';
@@ -30,6 +30,7 @@ export function ElegirLugar({ extremo, indice }: { extremo: Extremo; indice: Ind
   const t = usarTextos();
   const lengua = idioma.usar();
   const guardadas = favoritas.usar();
+  const nombres = usarNombres();
   const ubicacion = usarUbicacion();
   const [texto, ponerTexto] = useState('');
   const [busqueda, ponerBusqueda] = useState<Busqueda>({ estado: 'nada' });
@@ -116,7 +117,15 @@ export function ElegirLugar({ extremo, indice }: { extremo: Extremo; indice: Ind
             {t('ir.ubicacion')}
           </Fila>
         )}
-        {!escrito && paradas.map((p) => <Fila key={p[0]} nota={t('ir.favorita')} alElegir={() => elegirParada(p)}>{p[1]}</Fila>)}
+        {!escrito &&
+          paradas.map((p) => {
+            const propio = nombres[p[0]]?.trim();
+            return (
+              <Fila key={p[0]} nota={propio ? p[1] : t('ir.favorita')} alElegir={() => elegir(propio || p[1], { lat: p[2], lon: p[3] })}>
+                {propio || p[1]}
+              </Fila>
+            );
+          })}
         {sitios.map((s) => <Fila key={s.nombre} nota="" alElegir={() => elegir(s.nombre, s.punto)}>{s.nombre}</Fila>)}
         {escrito && paradas.map((p) => <Fila key={p[0]} nota={t('ir.parada', { codigo: p[0] })} alElegir={() => elegirParada(p)}>{p[1]}</Fila>)}
       </ul>

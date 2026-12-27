@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import type { Indice } from '../../core/horario.ts';
 import { FilaParada } from '../componentes/FilaParada.tsx';
 import { tema } from '../estado/ajustes.ts';
+import { favoritas, usarNombres } from '../estado/favoritas.ts';
 import { pedirUbicacion, usarUbicacion } from '../estado/ubicacion.ts';
 import { usarTextos } from '../i18n/index.ts';
 import type { Lienzo } from '../mapa/lienzo.ts';
@@ -32,6 +33,8 @@ export function Mapa({ indice, tapado }: { indice: Indice; tapado: boolean }) {
   const contenedor = useRef<HTMLDivElement>(null);
   const lienzo = useRef<Lienzo | null>(null);
 
+  const propio = usarNombres()[elegida ?? '']?.trim();
+  const suNombre = favoritas.usar().includes(elegida ?? '') && propio ? propio : undefined;
   const parada = useMemo(() => paradas.find(([id]) => id === elegida), [paradas, elegida]);
   const limites = useMemo(() => {
     const lat = paradas.map((p) => p[2]);
@@ -134,7 +137,7 @@ export function Mapa({ indice, tapado }: { indice: Indice; tapado: boolean }) {
               <Dibujo trazo="M6 6 L18 18 M18 6 L6 18" />
             </button>
             <ul>
-              <FilaParada key={parada[0]} parada={parada} nota="" grande={false} tapada={tapado} indice={indice} alSaber={nada} />
+              <FilaParada key={parada[0]} parada={parada} propio={suNombre} nota={suNombre ? parada[1] : ''} grande={false} tapada={tapado} indice={indice} alSaber={nada} />
             </ul>
           </div>
         )}
