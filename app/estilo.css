@@ -14,9 +14,11 @@
   --ancho: min(100vw, 480px); /* en el ordenador, una columna del ancho de un móvil grande */
   --u: calc(var(--ancho) / 390); /* los carteles están dibujados para 390 px: calc(20 * var(--u)) */
   --menu: calc(80px + env(safe-area-inset-bottom, 0px));
+  --burbuja: 0px; /* sitio para la burbuja del viaje, si la hay */
   --sale: cubic-bezier(.23, 1, .32, 1); /* respuesta al dedo */
   --crece: cubic-bezier(.32, .72, 0, 1); /* carteles que se abren */
 }
+:root[data-burbuja] { --burbuja: 72px; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema='claro']) {
     color-scheme: dark;
@@ -106,7 +108,7 @@ button, a {
   width: var(--ancho);
   min-height: 100dvh;
   margin: 0 auto;
-  padding: env(safe-area-inset-top, 0px) 0 calc(var(--menu) + 16px);
+  padding: env(safe-area-inset-top, 0px) 0 calc(var(--menu) + var(--burbuja) + 16px);
 }
 
 /* Mientras carga el horario: la forma de lo que va a salir, quieta. Y los fallos, con su salida. */

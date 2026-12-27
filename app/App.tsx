@@ -1,4 +1,5 @@
 import { useLayoutEffect } from 'react';
+import { Burbuja } from './componentes/Burbuja.tsx';
 import { Espera, Fallo, Protegida } from './componentes/Estados.tsx';
 import { Navegacion } from './componentes/Navegacion.tsx';
 import { idioma, tema } from './estado/ajustes.ts';
@@ -12,6 +13,7 @@ import { Linea } from './pantallas/Linea.tsx';
 import { Mapa } from './pantallas/Mapa.tsx';
 import { Mas } from './pantallas/Mas.tsx';
 import { Parada } from './pantallas/Parada.tsx';
+import { Viaje } from './pantallas/Viaje.tsx';
 
 export function App() {
   const t = usarTextos();
@@ -31,7 +33,7 @@ export function App() {
   }, [lengua, aspecto]);
 
   // Cada pestaña empieza por arriba. Al cerrar una parada no cambia de pestaña, y se vuelve al mismo sitio.
-  useLayoutEffect(() => void scrollTo(0, 0), [ruta.pantalla, ruta.linea]);
+  useLayoutEffect(() => void scrollTo(0, 0), [ruta.pantalla, ruta.linea, ruta.viaje]);
 
   if (!indice) {
     return estado === 'error' ? (
@@ -44,17 +46,23 @@ export function App() {
     );
   }
 
-  const { pantalla, parada, bus, editar, linea } = ruta;
+  const { pantalla, parada, bus, editar, linea, viaje } = ruta;
   return (
     <Protegida
       donde={location.hash}
       siFalla={<Fallo titulo={t('comun.fallo')} texto={t('comun.fallo_ayuda')} boton={t('comun.recargar')} alPulsar={() => location.reload()} />}
-      siempre={<Navegacion actual={pantalla} />}
+      siempre={
+        <>
+          {(!viaje || parada !== null) && <Burbuja indice={indice} />}
+          <Navegacion actual={pantalla} />
+        </>
+      }
     >
       {/* La pantalla sigue debajo mientras se mira una parada, para volver al mismo sitio. */}
       <div inert={parada !== null}>
         {pantalla === 'favoritas' ? <Favoritas indice={indice} />
         : pantalla === 'mapa' ? <Mapa indice={indice} tapado={parada !== null} />
+        : viaje ? <Viaje indice={indice} />
         : pantalla === 'ir' ? <IrA indice={indice} editar={editar} />
         : linea ? <Linea key={linea} id={linea} horario={indice.horario} />
         : pantalla === 'mas' ? <Mas indice={indice} />

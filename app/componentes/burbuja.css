@@ -1,0 +1,35 @@
+.burbuja {
+  position: fixed;
+  z-index: 15; /* por encima del detalle de parada y por debajo del menú */
+  left: 50%;
+  bottom: calc(var(--menu) + 4px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: calc(var(--ancho) - 24px);
+  height: 64px;
+  margin-left: calc((var(--ancho) - 24px) / -2);
+  padding: 0 14px 0 12px;
+  border: 2px dashed var(--tinta);
+  border-radius: 32px;
+  background: var(--papel);
+  color: var(--tinta);
+  text-decoration: none;
+}
+.burbuja-textos {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.2;
+}
+.burbuja-textos > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.burbuja-textos strong { font-weight: 700; }
+.burbuja-textos span { font-size: 15px; }
+.burbuja svg {
+  flex: none;
+  width: 22px;
+}

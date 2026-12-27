@@ -1,9 +1,12 @@
 import { Fragment, useState, type ReactNode } from 'react';
 import { horaCorta } from '../../core/fechas.ts';
+import type { Indice } from '../../core/horario.ts';
 import { horaEnDirecto, transbordoPeligra, type Opcion, type Peticion, type TramoBus } from '../../core/planificador.ts';
 import { coloresDe } from '../dibujo/colores.ts';
+import { viajeDe } from '../../core/seguimiento.ts';
 import { usarDirecto } from '../estado/directo.ts';
-import { abrirParada, enlaceParada } from '../estado/ruta.ts';
+import { abrirParada, avanzar, ENLACE_VIAJE, enlaceParada } from '../estado/ruta.ts';
+import { seguido, seguir } from '../estado/seguimiento.ts';
 import { usarTextos, type Traductor } from '../i18n/index.ts';
 import type { Parada } from '../../core/tipos.ts';
 import { Cifras } from './Cifras.tsx';
@@ -31,6 +34,7 @@ function cuentaAtras(sale: number, ahora: number, t: Traductor): string {
 }
 
 interface PropiedadesPropuesta {
+  indice: Indice;
   opcion: Opcion;
   modo: Peticion['modo'];
   abierta: boolean;
@@ -40,7 +44,7 @@ interface PropiedadesPropuesta {
 }
 
 /** Una forma de llegar. Abierta enseña los pasos y sigue sus buses en directo. */
-export function Propuesta({ opcion, modo, abierta, destino, ahora, alAbrir }: PropiedadesPropuesta) {
+export function Propuesta({ indice, opcion, modo, abierta, destino, ahora, alAbrir }: PropiedadesPropuesta) {
   const t = usarTextos();
   const sale = horaCorta(opcion.sale);
   const llega = horaCorta(opcion.llega);
@@ -85,6 +89,7 @@ export function Propuesta({ opcion, modo, abierta, destino, ahora, alAbrir }: Pr
           <span className="propuesta-motivos">{[dia, ...motivos].filter(Boolean).join(' · ')}</span>
         </span>
       </button>
+      {abierta && enBus && <Seguir indice={indice} opcion={opcion} destino={destino} ahora={ahora} />}
       {abierta && (
         <ol className="pasos">
           {opcion.tramos.map((x, i) => {
@@ -105,7 +110,11 @@ export function Propuesta({ opcion, modo, abierta, destino, ahora, alAbrir }: Pr
           <Final opcion={opcion} destino={destino} ahora={ahora} />
         </ol>
       )}
-      {abierta && enBus && <Compartir opcion={opcion} destino={destino} />}
+      {abierta && enBus && (
+        <div className="propuesta-botones">
+          <Compartir opcion={opcion} destino={destino} />
+        </div>
+      )}
     </li>
   );
 }
@@ -116,6 +125,18 @@ const Andante = (
     <path d="M12.5 9 L11 14.5 L14.5 17 L15.5 21.5 M11 14.5 L8 21.5 M12.5 9 L8.5 11 L7.5 14 M12.5 9 L15 12 L18 12.5" />
   </svg>
 );
+
+/** Solo si el viaje empieza pronto: más de 3 h antes no tiene sentido seguirlo. */
+function Seguir({ indice, opcion, destino, ahora }: { indice: Indice; opcion: Opcion; destino: string; ahora: number }) {
+  const t = usarTextos();
+  const siguiendo = seguido.usar()?.clave === opcion.clave;
+  if (!siguiendo && !viajeDe(indice, opcion, ahora)) return null;
+  return (
+    <button type="button" className="propuesta-seguir pildora pildora-llena pulsa" onClick={() => (siguiendo ? avanzar(ENLACE_VIAJE) : seguir(indice, opcion, destino))}>
+      {t(siguiendo ? 'viaje.ver' : 'viaje.seguir')}
+    </button>
+  );
+}
 
 function Compartir({ opcion, destino }: { opcion: Opcion; destino: string }) {
   const t = usarTextos();
@@ -136,12 +157,12 @@ function Compartir({ opcion, destino }: { opcion: Opcion; destino: string }) {
     }
   };
   return (
-    <div className="propuesta-compartir">
+    <>
       <button type="button" className="pildora pulsa" onClick={() => void compartir()}>
         {t(copiado ? 'ir.copiado' : 'ir.compartir')}
       </button>
       <span role="status" className="oculto">{copiado && t('ir.copiado')}</span>
-    </div>
+    </>
   );
 }
 

@@ -169,6 +169,7 @@ function Resultados({ indice, viaje, destino }: { indice: Indice; viaje: Viaje; 
             {lista.map((o) => (
               <Propuesta
                 key={o.clave}
+                indice={indice}
                 opcion={o}
                 modo={sentido}
                 abierta={o.clave === visible}

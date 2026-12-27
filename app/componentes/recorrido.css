@@ -25,7 +25,7 @@
 .recorrido-columna {
   width: var(--ancho);
   margin-left: calc(50cqw - var(--ancho) / 2);
-  padding-bottom: calc(var(--menu) + 16px);
+  padding-bottom: calc(var(--menu) + var(--burbuja) + 16px);
 }
 
 .recorrido-cabecera {

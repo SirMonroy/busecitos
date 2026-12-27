@@ -21,7 +21,7 @@
   width: var(--ancho);
   min-height: 100%;
   margin-left: calc(50cqw - var(--ancho) / 2); /* no se mueve aunque salga la barra de desplazamiento */
-  padding-bottom: calc(var(--menu) + 16px);
+  padding-bottom: calc(var(--menu) + var(--burbuja) + 16px);
 }
 .parada-heroe {
   position: relative;

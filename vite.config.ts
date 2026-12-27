@@ -12,10 +12,11 @@ export default defineConfig({
       injectRegister: false, // lo registra app/estado/actualizar.ts
       workbox: {
         globPatterns: ['**/*.{html,js,css,woff2,svg,png}'],
-        globIgnores: ['datos/**'], // el horario lo guarda app/estado/horario.ts
         navigateFallbackDenylist: [/^\/(api|datos|assets)\//],
         clientsClaim: true, // desde la primera visita, sin esperar a recargar
-        inlineWorkboxRuntime: true, // todo en sw.js
+        inlineWorkboxRuntime: true, // todo en sw.js...
+        importScripts: ['/avisos-sw.js'], // ...menos las notificaciones
+        globIgnores: ['datos/**', 'avisos-sw.js', 'insignia-96.png'], // el horario lo guarda app/estado/horario.ts
       },
       manifest: {
         id: '/',
