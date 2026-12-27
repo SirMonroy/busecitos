@@ -16,7 +16,11 @@
     "sin_buses": "Non hai buses previstos nos próximos días.",
     "cargando": "Cargando o horario…",
     "sin_horario": "Non se puido cargar o horario.",
-    "reintentar": "Tentar de novo"
+    "reintentar": "Tentar de novo",
+    "sin_horario_ayuda": "Comproba a conexión. Con abrila unha vez con internet, o horario queda no teu móbil.",
+    "fallo": "Algo fallou nesta pantalla",
+    "fallo_ayuda": "As túas favoritas seguen gardadas. Proba a recargar ou cambia de lapela.",
+    "recargar": "Recargar"
   },
   "dias": {
     "lunes": "Luns",
@@ -197,6 +201,9 @@
     "mapa": "Mapa: OpenFreeMap © OpenMapTiles, con datos de OpenStreetMap. As rúas descárganse do seu servidor, que recibe a zona do mapa que miras.",
     "direcciones": "Enderezos: CartoCiudad (CC BY 4.0, SCNE).",
     "codigo": "O código está en GitHub.",
-    "letras": "Letras: Familjen Grotesk e Sofia Sans (OFL)."
+    "letras": "Letras: Familjen Grotesk e Sofia Sans (OFL).",
+    "leer": "Como se le",
+    "leer_directo": "Con cor e minutos: o bus vai en directo.",
+    "leer_previsto": "Sen cor e con hora: é só o horario. Pode chegar antes ou despois."
   }
 }
