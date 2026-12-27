@@ -1,8 +1,11 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import type { Indice } from '../../core/horario.ts';
 import { proximos, type Proximo } from '../../core/llegadas.ts';
+import { recorridoDe } from '../../core/recorrido.ts';
 import { Cartel, enDosLineas, tintaDe } from '../componentes/Cartel.tsx';
 import { FilaBus } from '../componentes/FilaBus.tsx';
+import { Icono } from '../componentes/Icono.tsx';
+import { Recorrido } from '../componentes/Recorrido.tsx';
 import { vistaDe } from '../componentes/vista.ts';
 import { quieto } from '../dibujo/anima.ts';
 import { coloresDe } from '../dibujo/colores.ts';
@@ -10,30 +13,31 @@ import { idioma } from '../estado/ajustes.ts';
 import { usarDirecto } from '../estado/directo.ts';
 import { cambiarFavorita, favoritas } from '../estado/favoritas.ts';
 import { usarAhora } from '../estado/reloj.ts';
-import { enlaceParada, medir, origenDeParada, volver, type Origen } from '../estado/ruta.ts';
+import { abrirRecorrido, enlaceParada, medir, origenDeParada, volver, type Origen } from '../estado/ruta.ts';
 import { fechaLarga, usarTextos } from '../i18n/index.ts';
 import './parada.css';
 
 /**
  * Detalle de una parada, por encima del inicio. Está siempre montado para poder animar la salida: con
- * stopId = null no hay ninguna abierta.
+ * stopId = null no hay ninguna abierta. "recorrido" es la clave del bus del que se ven todas las paradas.
  */
-export function Parada({ stopId, indice }: { stopId: string | null; indice: Indice }) {
+export function Parada({ stopId, recorrido, indice }: { stopId: string | null; recorrido: string | null; indice: Indice }) {
   // La última abierta se queda hasta que termina de cerrarse.
   const [vista, setVista] = useState(stopId);
   if (stopId !== null && stopId !== vista) setVista(stopId);
   if (vista === null) return null;
-  return <Detalle key={vista} stopId={vista} indice={indice} abierta={stopId !== null} alCerrarse={() => setVista(null)} />;
+  return <Detalle key={vista} stopId={vista} recorrido={recorrido} indice={indice} abierta={stopId !== null} alCerrarse={() => setVista(null)} />;
 }
 
 interface PropiedadesDetalle {
   stopId: string;
+  recorrido: string | null;
   indice: Indice;
   abierta: boolean; // false mientras se cierra
   alCerrarse: () => void;
 }
 
-function Detalle({ stopId, indice, abierta, alCerrarse }: PropiedadesDetalle) {
+function Detalle({ stopId, recorrido, indice, abierta, alCerrarse }: PropiedadesDetalle) {
   const t = usarTextos();
   const lengua = idioma.usar();
   const ahora = usarAhora();
@@ -49,14 +53,25 @@ function Detalle({ stopId, indice, abierta, alCerrarse }: PropiedadesDetalle) {
     setElegido(null);
     setVez(vez + 1);
   }
+  // El bus del recorrido abierto es también el del cartel: al volver sigue ahí.
+  if (abierta && recorrido !== null && recorrido !== elegido) setElegido(recorrido);
   const bus = lista.find((b) => b.clave === elegido) ?? lista[0];
+  const claveBus = bus?.clave;
+  const tieneRecorrido = useMemo(() => claveBus !== undefined && recorridoDe(indice, claveBus, stopId) !== null, [indice, claveBus, stopId]);
+
+  // El último recorrido abierto se queda hasta que termina de cerrarse.
+  const [visto, setVisto] = useState(recorrido);
+  if (recorrido !== null && recorrido !== visto) setVisto(recorrido);
+  const datosVisto = useMemo(() => (visto === null ? null : recorridoDe(indice, visto, stopId)), [indice, visto, stopId]);
+  const busVisto = lista.find((b) => b.clave === visto);
 
   const pantalla = useRef<HTMLElement>(null);
   const rollo = useRef<HTMLDivElement>(null);
   const cartel = useRef<HTMLDivElement>(null);
   usarApertura(pantalla, rollo, cartel, stopId, abierta, alCerrarse);
   usarFondoQuieto(abierta);
-  usarColorDelSistema(abierta && bus?.directo ? coloresDe(bus.linea).fondo : null);
+  const enCabecera = recorrido === null ? bus : busVisto;
+  usarColorDelSistema(abierta && enCabecera?.directo ? coloresDe(enCabecera.linea).fondo : null);
 
   const elegir = (b: Proximo) => {
     setElegido(b.clave);
@@ -64,16 +79,24 @@ function Detalle({ stopId, indice, abierta, alCerrarse }: PropiedadesDetalle) {
     rollo.current?.scrollTo({ top: 0, behavior: quieto() ? 'auto' : 'smooth' });
   };
 
+  const botonRecorrido = useRef<HTMLButtonElement>(null);
+  const alCerrarRecorrido = () => {
+    setVisto(null);
+    botonRecorrido.current?.focus({ preventScroll: true });
+  };
+
   const nombre = parada?.[1] ?? t('parada.no_existe', { codigo: stopId });
   return (
     <main ref={pantalla} className="parada" tabIndex={-1} aria-label={nombre} inert={!abierta}>
       <div className="parada-fondo" />
-      <div ref={rollo} className="parada-rollo">
+      <div ref={rollo} className="parada-rollo" inert={recorrido !== null}>
         <div className="parada-columna">
           <div className="parada-heroe" style={{ color: bus && tintaDe(bus) }}>
             {bus ? (
               <div
                 ref={cartel}
+                className={tieneRecorrido ? 'parada-tocable' : undefined}
+                onClick={tieneRecorrido ? () => abrirRecorrido(stopId, bus.clave) : undefined} // con teclado, el botón de debajo
                 tabIndex={-1}
                 role="group"
                 aria-label={t('parada.bus', { linea: bus.linea.nombre, destino: bus.destino, cuando: vistaDe(bus, ahora, t).leer })}
@@ -114,6 +137,18 @@ function Detalle({ stopId, indice, abierta, alCerrarse }: PropiedadesDetalle) {
             )}
           </div>
           <div className="parada-lista">
+            {bus && tieneRecorrido && (
+              <button
+                ref={botonRecorrido}
+                type="button"
+                className="parada-recorrido"
+                style={bus.directo ? { background: coloresDe(bus.linea).fondo, color: coloresDe(bus.linea).letra } : undefined}
+                onClick={() => abrirRecorrido(stopId, bus.clave)}
+              >
+                {t('recorrido.ver')}
+                <Icono d="M4 12 H19.5 M13 5 L20 12 L13 19" />
+              </button>
+            )}
             {lista.length > 1 && (
               <ul aria-label={t('parada.siguientes')}>
                 {lista.map((b) =>
@@ -131,15 +166,10 @@ function Detalle({ stopId, indice, abierta, alCerrarse }: PropiedadesDetalle) {
           </div>
         </div>
       </div>
+      {visto !== null && (
+        <Recorrido key={visto} datos={datosVisto} bus={busVisto} ahora={ahora} abierto={recorrido !== null} alCerrarse={alCerrarRecorrido} />
+      )}
     </main>
-  );
-}
-
-function Icono({ d, relleno = false }: { d: string; relleno?: boolean }) {
-  return (
-    <svg viewBox="0 0 24 24" fill={relleno ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={d} />
-    </svg>
   );
 }
 

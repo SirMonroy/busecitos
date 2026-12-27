@@ -65,6 +65,15 @@
     "no_existe": "Non existe a parada {codigo}",
     "ver_paradas": "Ver as paradas"
   },
+  "recorrido": {
+    "ver": "Ver todas as súas paradas",
+    "titulo": "Paradas da liña {linea}, {destino}",
+    "tu_parada": "A túa parada",
+    "pasado": "Xa pasou pola túa parada",
+    "aproximadas": "Horas aproximadas: as do horario, co atraso ou adianto que leva o bus na túa parada.",
+    "horario": "Horas do horario.",
+    "sin_datos": "O horario non trae as paradas deste bus."
+  },
   "mas": {
     "titulo": "Máis",
     "version_nueva": "Hai unha versión nova",

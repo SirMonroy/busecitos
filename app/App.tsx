@@ -39,11 +39,12 @@ export function App() {
   }
 
   const parada = ruta.pantalla === 'paradas' ? ruta.parada : null;
+  const bus = ruta.pantalla === 'paradas' ? ruta.bus : null;
   return (
     <>
       {/* El inicio sigue debajo mientras se mira una parada, para volver al mismo sitio de la lista. */}
       <div inert={parada !== null}>{ruta.pantalla === 'mas' ? <Mas indice={indice} /> : <Inicio indice={indice} />}</div>
-      <Parada stopId={parada} indice={indice} />
+      <Parada stopId={parada} recorrido={bus} indice={indice} />
       <Navegacion actual={ruta.pantalla} />
     </>
   );

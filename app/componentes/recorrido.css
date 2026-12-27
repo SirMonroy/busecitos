@@ -1,0 +1,145 @@
+.recorrido {
+  position: absolute;
+  z-index: 3; /* por encima de los botones del cartel */
+  inset: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: var(--papel);
+  outline: none;
+  transition: transform 480ms var(--crece), opacity 220ms ease;
+}
+.recorrido-previsto {
+  --campo: var(--papel);
+  --letra: var(--tinta);
+}
+.recorrido[data-abierto='false'] {
+  opacity: 0;
+  transform: translateY(calc(40 * var(--u)));
+}
+@starting-style {
+  .recorrido[data-abierto='true'] {
+    opacity: 0;
+    transform: translateY(calc(40 * var(--u)));
+  }
+}
+.recorrido-columna {
+  width: var(--ancho);
+  margin-left: calc(50cqw - var(--ancho) / 2);
+  padding-bottom: calc(var(--menu) + 16px);
+}
+
+.recorrido-cabecera {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: calc(72px + env(safe-area-inset-top, 0px));
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 20px 8px 8px;
+  border-bottom: 2px solid var(--tinta);
+  background: var(--campo);
+  color: var(--letra);
+}
+.recorrido-volver {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+}
+.recorrido-volver svg { width: 26px; }
+.recorrido-textos { min-width: 0; }
+.recorrido h2 {
+  font: 600 22px/1.1 var(--letra-texto);
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+.recorrido-textos p { font-size: 15px; line-height: 1.2; }
+.recorrido-nota {
+  padding: 14px 20px 10px;
+  color: var(--suave);
+  font-size: 15px;
+}
+
+.recorrido ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* La cinta: un tramo por parada, con su punto. En directo lleva el color de la línea; si no, va a trazos. */
+.recorrido li { position: relative; }
+.recorrido li::before {
+  content: '';
+  position: absolute;
+  left: 26px;
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  background: var(--campo);
+}
+.recorrido-previsto li::before {
+  border: 2px dashed var(--tinta);
+  border-block: 0;
+}
+.recorrido li:first-child::before { top: 50%; }
+.recorrido li:last-child::before { bottom: 50%; }
+.recorrido li::after {
+  content: '';
+  position: absolute;
+  left: 23px;
+  top: calc(50% - 9px);
+  width: 18px;
+  height: 18px;
+  border: 4px solid var(--tinta);
+  border-radius: 50%;
+  background: var(--papel);
+}
+.recorrido-fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 20px 6px 58px;
+  text-decoration: none;
+}
+a.recorrido-fila:active { text-decoration: underline; }
+a.recorrido-fila:focus-visible { outline-offset: -4px; }
+.recorrido-nombre {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.15;
+}
+.recorrido-pasada { color: var(--suave); }
+
+/* La parada desde la que se mira */
+.recorrido li[aria-current] {
+  background: var(--campo);
+  color: var(--letra);
+}
+.recorrido li[aria-current]::after {
+  border-color: var(--letra);
+  background: var(--campo);
+}
+.recorrido li[aria-current] .recorrido-fila { min-height: 68px; }
+.recorrido li[aria-current] .recorrido-nombre { font-weight: 600; font-size: 19px; }
+.recorrido-previsto li[aria-current] { border-block: 2px solid var(--tinta); }
+.recorrido-aqui {
+  display: block;
+  font-weight: 500;
+  font-size: 15px;
+}
+.recorrido-unidad {
+  align-self: flex-end;
+  margin: 0 0 12px -6px;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recorrido { transition: opacity 220ms ease; }
+  .recorrido[data-abierto='false'] { transform: none; }
+  @starting-style {
+    .recorrido[data-abierto='true'] { transform: none; }
+  }
+}

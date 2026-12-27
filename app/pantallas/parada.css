@@ -29,6 +29,23 @@
 }
 .parada-heroe > [role='group'] { outline: none; }
 
+.parada-tocable { cursor: pointer; }
+.parada-recorrido {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: max(48px, calc(54 * var(--u)));
+  padding: 4px calc(20 * var(--u));
+  border-top: 2px solid var(--tinta);
+  font: 600 calc(18 * var(--u))/1.1 var(--letra-texto);
+  text-align: left;
+  transition: background-color 140ms ease 210ms, color 140ms ease 210ms; /* cuando llega la ola */
+}
+.parada-recorrido svg { width: calc(24 * var(--u)); }
+.parada-recorrido:active svg { transform: translateX(4px); }
+.parada-recorrido:focus-visible { outline-offset: -5px; }
+
 .parada-volver, .parada-favorita {
   position: absolute;
   z-index: 2;

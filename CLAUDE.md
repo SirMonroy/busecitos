@@ -148,6 +148,8 @@ Barra inferior con cuatro pestañas. En la fase 1 solo están **Paradas** y **M�
 
 **Detalle de parada** (la pantalla más importante): por cada bus, línea con su color, destino, minutos en grande, si es en directo o previsto, y un botón "Avísame".
 
+**Recorrido de un bus:** al tocar un bus de la lista pasa al cartel; al tocar el cartel, o "Ver todas sus paradas", se ven todas las paradas de ese viaje con su hora (decidido el 27-12-2026). Solo tu parada lleva minutos en directo. En las demás la hora es aproximada, y así se dice: la del horario más el retraso o adelanto que lleva el bus en tu parada.
+
 ### Estados que siempre hay que cubrir
 
 | Situación | Qué se ve |

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 // Las direcciones van detrás de "#" (/#/parada/000599): funcionan sin conexión y sin configurar el servidor.
-export type Ruta = { pantalla: 'paradas'; parada: string | null } | { pantalla: 'mas' };
+export type Ruta = { pantalla: 'paradas'; parada: string | null; bus: string | null } | { pantalla: 'mas' };
 
 /** De dónde sale el cartel al abrir una parada: el sitio de la pantalla que se ha tocado. */
 export interface Origen {
@@ -20,7 +20,9 @@ const suscribir = (f: () => void) => {
 
 export function leerRuta(hash: string): Ruta {
   if (hash === '#/mas') return { pantalla: 'mas' };
-  return { pantalla: 'paradas', parada: /^#\/parada\/(\w+)$/.exec(hash)?.[1] ?? null };
+  // "bus" es la clave de un Proximo: con ella se ven todas sus paradas.
+  const [, parada = null, bus = null] = /^#\/parada\/(\w+)(?:\/bus\/(\w+))?$/.exec(hash) ?? [];
+  return { pantalla: 'paradas', parada, bus };
 }
 
 export const usarRuta = (): Ruta => leerRuta(useSyncExternalStore(suscribir, leer));
@@ -44,9 +46,19 @@ export function abrirParada(stopId: string, elemento?: Element, tipo: Origen['ti
   history.replaceState({ desdeLaApp: true }, ''); // así "volver" sabe que detrás hay una pantalla nuestra
 }
 
+/** Abre las paradas de un bus, encima de la parada desde la que se mira. */
+export function abrirRecorrido(stopId: string, clave: string): void {
+  location.hash = `${enlaceParada(stopId)}/bus/${clave}`;
+  history.replaceState({ desdeLaApp: true }, '');
+}
+
 export const origenDeParada = () => origen;
 
 export function volver(): void {
   if ((history.state as { desdeLaApp?: boolean } | null)?.desdeLaApp) history.back();
-  else location.replace('#/'); // se entró directamente por un enlace
+  else {
+    // Se entró directamente por un enlace: del recorrido a su parada, y de la parada al inicio.
+    const ruta = leerRuta(location.hash);
+    location.replace(ruta.pantalla === 'paradas' && ruta.parada && ruta.bus ? enlaceParada(ruta.parada) : '#/');
+  }
 }
