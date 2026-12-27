@@ -32,7 +32,25 @@
     "mas": "Más"
   },
   "inicio": {
-    "titulo": "Paradas"
+    "titulo": "Paradas",
+    "buscar": "Buscar parada",
+    "buscar_ejemplo": "Busca tu parada o su código",
+    "borrar": "Borrar la búsqueda",
+    "sin_resultados": "No hay ninguna parada con «{texto}».",
+    "encontradas": "Paradas encontradas: {n}",
+    "hay_mas": "Hay más paradas. Escribe algo más para afinar.",
+    "favorita": "Favorita",
+    "a_metros": "a {n} m",
+    "vacio_titulo": "¿Dónde coges el bus?",
+    "vacio": "Busca tu parada y márcala como favorita con la estrella: la tendrás aquí al abrir la app. O mira las que hay cerca de ti.",
+    "cercanas": "Ver paradas cercanas",
+    "buscando": "Buscando dónde estás…",
+    "denegada": "Sin permiso de ubicación. Puedes activarlo en los ajustes.",
+    "sin_senal": "No se ha podido saber dónde estás.",
+    "lejos": "No hay paradas a menos de 1 km de donde estás.",
+    "segun_horario": "Las horas son las del horario.",
+    "guardado": "Horario guardado del {fecha}.",
+    "instalar": "Instala Busecitos en tu móvil"
   },
   "parada": {
     "codigo": "Parada {codigo}"
