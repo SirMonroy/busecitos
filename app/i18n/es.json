@@ -20,7 +20,8 @@
     "sin_horario_ayuda": "Comprueba la conexión. Con abrirla una vez con internet, el horario se queda en tu móvil.",
     "fallo": "Algo ha fallado en esta pantalla",
     "fallo_ayuda": "Tus favoritas siguen guardadas. Prueba a recargar o cambia de pestaña.",
-    "recargar": "Recargar"
+    "recargar": "Recargar",
+    "buscando_directo": "Buscando directo…"
   },
   "dias": {
     "lunes": "Lunes",
@@ -59,7 +60,9 @@
     "instalar": "Instala Busecitos en tu móvil",
     "recientes": "Últimas búsquedas",
     "borrar_corto": "Borrar",
-    "borrar_recientes": "Borrar las últimas búsquedas"
+    "borrar_recientes": "Borrar las últimas búsquedas",
+    "tus_favoritas": "Tus favoritas",
+    "ver_todas": "Ver todas"
   },
   "favoritas": {
     "titulo": "Favoritas",
@@ -182,7 +185,9 @@
     "copiado": "Copiado",
     "comparto": "Voy a {lugar} en bus. Salgo a las {sale} y llego sobre las {llega}.",
     "comparto_bus": "{sale} Línea {linea}: {sube} → {baja} ({llega})",
-    "cerca": "Está cerca: ningún bus te lleva antes que andando."
+    "cerca": "Está cerca: ningún bus te lleva antes que andando.",
+    "espera": "Espera {tiempo} aquí",
+    "ampliado": "Andando {pedido} min como mucho no hay ruta o la espera es muy larga. La primera opción pide andar {n} min."
   },
   "mas": {
     "titulo": "Más",
@@ -215,7 +220,11 @@
     "lineas": "Líneas y horarios",
     "beta": "Beta",
     "beta_nota": "Versión beta: aún la estamos probando y puede fallar. Ante la duda, mira el poste.",
-    "privacidad": "Si sigues un viaje con avisos, nuestro servidor guarda tus buses y paradas hasta que termina, y después los borra."
+    "privacidad": "Tu ubicación y tus favoritas no salen de tu móvil. Si sigues un viaje con avisos, nuestro servidor guarda sus buses y paradas hasta que termina, y después los borra.",
+    "ver_privacidad": "Qué hacemos con tus datos",
+    "ayuda": "Ayuda",
+    "ver_ayuda": "Dudas frecuentes y contacto",
+    "iphone_antes": "Instálala antes de guardar favoritas: las que guardes en Safari no pasan a la app."
   },
   "linea": {
     "dia": "Día",
@@ -224,7 +233,10 @@
     "ver_paradas": "Ver sus {n} paradas",
     "no_circula": "Esta línea no circula ese día.",
     "previstas": "Horas de salida desde la primera parada, según el horario.",
-    "no_existe": "No existe esa línea"
+    "no_existe": "No existe esa línea",
+    "de_a": "De {primera} a {ultima}.",
+    "cada": "Cada {n} min.",
+    "proxima": "Próxima salida:"
   },
   "viaje": {
     "seguir": "Seguir este viaje",
@@ -247,6 +259,7 @@
     "aviso_baja": "Prepárate para bajar: {parada}",
     "aviso_peligra": "El transbordo a la línea {siguiente} va muy justo",
     "aviso_pista": "He perdido la pista de la línea {linea}",
+    "aviso_sin_directo": "No hay datos en directo. Sigo con el horario",
     "aproximado": "Las paradas que quedan se calculan con el horario y el retraso del bus. Son aproximadas: mira también por la ventana.",
     "sin_viaje": "Ahora no sigues ningún viaje",
     "sin_viaje_ayuda": "Elige a dónde vas en «Ir a» y toca «Seguir este viaje».",

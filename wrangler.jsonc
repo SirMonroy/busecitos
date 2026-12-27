@@ -6,6 +6,8 @@
   "workers_dev": true,
   "preview_urls": false,
   "send_metrics": false,
+  // Guarda los errores (hasta 7 días) para poder arreglarlos, pero no las peticiones: así no queda apuntado quién pide qué.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
   // Cloudflare sirve estos archivos directamente, sin gastar peticiones del Worker.
   // Solo /api/* ejecuta nuestro código.
   "assets": { "directory": "dist", "run_worker_first": ["/api/*"] },

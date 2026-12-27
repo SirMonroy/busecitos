@@ -62,6 +62,22 @@ describe('casos raros', () => {
     expect(primero).toMatchObject({ hora: paso.hora + 240, directo: false });
   });
 
+  it('si la fuente cambia los números de viaje, cada bus sigue saliendo una sola vez', () => {
+    const otros = leerLlegadas(llegadasSenra).map((l, i) => ({ ...l, viaje: l.viaje.replace(/\d+$/, String(90_000 + i)) }));
+    expect(resumen(SENRA, otros)).toEqual(resumen(SENRA, leerLlegadas(llegadasSenra)));
+    // Y con el trayecto también cambiado, por el destino.
+    const nuevos = leerLlegadas(llegadasSenra).map((l, i) => ({ ...l, viaje: `${l.viaje.split('_')[0]}_999999_${i}` }));
+    expect(resumen(SENRA, nuevos)).toEqual(resumen(SENRA, leerLlegadas(llegadasSenra)));
+  });
+
+  it('dos buses de la misma línea y hora no se confunden: cada paso se usa una vez, y con otro destino no vale', () => {
+    const doble = [llegada({ estimada: paso.hora + 60 }), llegada({ viaje: '000001_100001_99999', estimada: paso.hora + 120 })];
+    expect(proximos(indice, SENRA, AHORA, doble).filter((p) => p.directo)).toHaveLength(2);
+    const otro = proximos(indice, SENRA, AHORA, [llegada({ viaje: '000001_999999_1', destino: 'Otro sitio' })]);
+    expect(otro.some((p) => p.directo && p.destino === 'Otro sitio')).toBe(true);
+    expect(otro.some((p) => !p.directo && p.clave.includes(paso.viaje))).toBe(true);
+  });
+
   it('un bus que ya pasó se quita', () => {
     expect(resumen(SENRA, [llegada({ estimada: AHORA - 31 })])).not.toContain('1 0 min');
     expect(resumen(SENRA, [llegada({ estimada: AHORA - 29 })])[0]).toBe('1 0 min');

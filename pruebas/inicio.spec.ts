@@ -57,7 +57,7 @@ test.describe('con el permiso de ubicación ya dado', () => {
   test('salen 5 cercanas sin pulsar nada, y las favoritas con su nombre', async ({ page }) => {
     await abrir(page, '/', { favoritas: [GALICIA], nombres: { [GALICIA]: 'Trabajo' } });
     await expect(filas(page)).toHaveCount(5);
-    await expect(filas(page).first().getByRole('link')).toHaveAccessibleName(/^Senra nº 14/);
+    await expect(filas(page).first().getByRole('link')).toHaveAccessibleName(/^Senra nº 14, a \d+ m:/);
     await expect(filas(page).filter({ hasText: 'Trabajo' })).toContainText(/a \d+ m/);
     await expect(cercanas(page)).toHaveCount(0);
   });
@@ -179,4 +179,28 @@ test('una favorita se encuentra por el nombre que le has puesto', async ({ page 
   await buscador(page).fill('practicas');
   await expect(filas(page)).toHaveCount(1);
   await expect(filas(page).first()).toContainText('Prácticas Hospital Clínico');
+});
+
+test('sin ubicación, Paradas enseña tus favoritas en vez de una pantalla vacía', async ({ page }) => {
+  await abrir(page, '/', { favoritas: [SENRA, CLINICO] });
+  await expect(page.getByRole('heading', { name: 'Tus favoritas' })).toBeVisible();
+  await expect(filas(page)).toHaveCount(2);
+  await expect(page.getByRole('heading', { name: '¿Dónde coges el bus?' })).toHaveCount(0);
+  await expect(cercanas(page)).toBeVisible();
+});
+
+test('la primera vez explica los colores y lleva a "Ir a"', async ({ page }) => {
+  await abrir(page);
+  await expect(page.getByText('Con color y minutos: el bus va en directo.')).toBeVisible();
+  await page.getByRole('link', { name: '¿A dónde vas?' }).click();
+  await expect(page).toHaveURL('/#/ir');
+});
+
+test('cada bus dice hacia dónde va, sin cortarse', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await abrir(page, '/#/favoritas', { favoritas: [SENRA, CLINICO] });
+  const destinos = page.locator('.casilla-destino');
+  await expect(destinos).toHaveCount(3);
+  await expect(destinos.last()).toHaveText('Vite');
+  expect(await destinos.evaluateAll((d) => d.every((x) => x.scrollHeight <= x.clientHeight + 1))).toBe(true);
 });

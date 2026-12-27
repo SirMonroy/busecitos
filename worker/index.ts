@@ -44,8 +44,8 @@ async function direcciones(datos: URLSearchParams): Promise<Response> {
       if (lista.length) return responder(lista);
     }
     return responder([]);
-  } catch (e) {
-    console.error('Sin direcciones:', e instanceof Error ? e.message : e);
+  } catch {
+    // Sin apuntar nada: el registro no debe tener ni rastro de lo que se busca.
     return responder({ error: 'sin_direcciones' }, 502);
   }
 }

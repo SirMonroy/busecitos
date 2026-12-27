@@ -2,7 +2,7 @@ import { useEffect, useRef, type CSSProperties } from 'react';
 import { horaCorta } from '../../core/fechas.ts';
 import type { Indice } from '../../core/horario.ts';
 import { minutosHasta } from '../../core/llegadas.ts';
-import { describir, type BusSeguido } from '../../core/seguimiento.ts';
+import { describir, saleEn, subeEn, type BusSeguido } from '../../core/seguimiento.ts';
 import { Cifras } from '../componentes/Cifras.tsx';
 import { Icono } from '../componentes/Icono.tsx';
 import { Placa } from '../componentes/Placa.tsx';
@@ -38,7 +38,6 @@ function Siguiendo({ indice: { horario }, viaje: { viaje, situacion: s, retrasos
 
   const lineaDe = (id: string) => horario.lineas.find((l) => l.id === id);
   const parada = (id: string) => horario.paradas.find((p) => p[0] === id)?.[1] ?? id;
-  const { titulo, texto } = describir(viaje, s, (id) => lineaDe(id)?.nombre ?? '', parada);
   const linea = lineaDe(viaje.buses[s.bus]!.linea);
   const acabado = s.fase === 'fin' || s.fase === 'perdido';
   const vivo = s.fuente === 'directo' && !acabado;
@@ -50,6 +49,14 @@ function Siguiendo({ indice: { horario }, viaje: { viaje, situacion: s, retrasos
     : !vivo ? horaCorta(s.hora)
     : minutos === 0 ? t('comun.ya')
     : String(minutos);
+  const dicho = describir(viaje, s, (id) => lineaDe(id)?.nombre ?? '', parada);
+  const sal = saleEn(viaje, s, ahora);
+  const sube = parada(subeEn(viaje.buses[s.bus]!)[0]);
+  // La hora del bus ya va en grande: el título dice lo que hay que hacer.
+  const [titulo, texto] =
+    sal !== null ? [sal === 0 ? t('ir.sal_ya') : t('ir.sal_en', { n: sal }), t('viaje.sube', { parada: sube })]
+    : s.fase === 'esperar' && !vivo ? [t('viaje.sube', { parada: sube }), linea ? t('comun.linea', { linea: linea.nombre }) : '']
+    : [t(`viaje.${dicho.titulo[0]}`, dicho.titulo[1]), t(`viaje.${dicho.texto[0]}`, dicho.texto[1])];
   const fuente = { directo: t('comun.directo'), 'sin-directo': t('comun.sin_directo'), horario: t('comun.previsto') }[s.fuente];
   return (
     <main className="pantalla viaje">
@@ -63,8 +70,8 @@ function Siguiendo({ indice: { horario }, viaje: { viaje, situacion: s, retrasos
         <div className="viaje-ahora">
           <div>
             {!acabado && linea && <Placa linea={linea} hueca={vivo} grande />}
-            <p className="viaje-titulo">{t(`viaje.${titulo[0]}`, titulo[1])}</p>
-            <p>{t(`viaje.${texto[0]}`, texto[1])}</p>
+            <p className="viaje-titulo">{titulo}</p>
+            <p>{texto}</p>
             {!acabado && <p className="viaje-fuente">{fuente}</p>}
           </div>
           {grande && (

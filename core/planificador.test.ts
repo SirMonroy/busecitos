@@ -5,7 +5,7 @@ import overrides from '../data/overrides.json' with { type: 'json' };
 import { abrirGtfs } from '../data/zip.ts';
 import { aInstante } from './fechas.ts';
 import { crearIndice, pasosDelDia, proximasSalidas } from './horario.ts';
-import { crearRed, planificar, tiempoAndando, transbordoPeligra, horaEnDirecto, type Opcion, type Peticion, type TramoBus } from './planificador.ts';
+import { crearRed, esperaMayor, planificar, tiempoAndando, transbordoPeligra, horaEnDirecto, type Opcion, type Peticion, type TramoBus } from './planificador.ts';
 
 const { horario } = convertir(abrirGtfs(new Uint8Array(readFileSync(new URL('../fixtures/gtfs-2026-12-25.zip', import.meta.url)))), overrides);
 const red = crearRed(horario);
@@ -79,7 +79,28 @@ describe('salir a una hora', () => {
     if (opciones.length > 1) opciones.forEach((o) => expect(o.motivos.length).toBeGreaterThan(0));
   });
   it('respeta lo que se quiere andar', () => {
-    for (const andar of [5, 10, 20]) plan(OBRADOIRO, AEROPUERTO, a('12:00'), 'salir', andar).opciones.forEach((o) => comprobar(o, andar));
+    for (const andar of [5, 10, 20]) {
+      const { opciones, ampliado } = plan(OBRADOIRO, AEROPUERTO, a('12:00'), 'salir', andar);
+      opciones.forEach((o, i) => comprobar(o, ampliado && i === 0 ? 30 : andar));
+    }
+  });
+  it('no hace bajar antes y andar para ganar unos segundos', () => {
+    const { opciones } = plan('000410', CLINICO, a('17:00', '20261229'));
+    expect(buses(opciones[0]!).at(-1)!.baja[0]).toBe(CLINICO);
+    for (const o of opciones) expect(opciones.some((q) => q !== o && o.andando - q.andando >= 180 && q.transbordos <= o.transbordos && Math.abs(q.llega - o.llega) <= 120)).toBe(false);
+  });
+  it('de noche, antes que esperar al primer bus de mañana, propone andar algo más y lo dice', () => {
+    const { opciones, ampliado } = plan(AEROPUERTO, OBRADOIRO, a('23:00', '20261229'));
+    expect(ampliado).toBe(true);
+    comprobar(opciones[0]!, 30);
+    expect(opciones[0]!.andando).toBeGreaterThan(900);
+    expect(opciones[0]!.llega).toBeLessThan(a('23:59', '20261229'));
+    // La que sí respeta lo pedido queda detrás, y sin pasar la noche en la estación.
+    comprobar(opciones[1]!);
+    expect(esperaMayor(opciones[1]!)).toBeLessThanOrEqual(3600);
+  });
+  it('si lo pedido ya da una ruta normal, no propone andar más', () => {
+    expect(plan(OBRADOIRO, CLINICO, a('09:00')).ampliado).toBe(false);
   });
   it('de noche da el primer bus del día siguiente', () => {
     const { opciones } = plan(INTERMODAL, AEROPUERTO, a('23:59'), 'salir', 5);
@@ -113,9 +134,9 @@ describe('calidad de las propuestas', () => {
   const planes = sitios.flatMap((o) => sitios.filter((d) => d !== o).flatMap((d) => (['salir', 'llegar'] as const).flatMap((modo) => ['08:15', '14:30', '21:00'].map((h) => plan(o, d, a(h), modo)))));
 
   it('ningún bus peor que ir andando', () => {
-    for (const { opciones, andando } of planes) {
+    for (const { opciones, andando, ampliado } of planes) {
       for (const o of opciones) {
-        comprobar(o);
+        comprobar(o, ampliado && o === opciones[0] ? 30 : 15);
         if (!andando) continue;
         expect(o.andando).toBeLessThan(andando.andando);
         if (andando.andando <= 900) expect(o.llega - o.sale).toBeLessThan(andando.andando);
@@ -132,7 +153,7 @@ describe('calidad de las propuestas', () => {
 
 describe('casos límite', () => {
   it('mismo origen y destino', () => {
-    expect(plan(SENRA, SENRA, a('10:00'))).toEqual({ estado: 'mismo-sitio', opciones: [], andando: null });
+    expect(plan(SENRA, SENRA, a('10:00'))).toEqual({ estado: 'mismo-sitio', opciones: [], andando: null, ampliado: false });
   });
   it('sin ruta posible: solo dice cuánto es andando', () => {
     const vigo = { lat: 42.24, lon: -8.72 };
@@ -180,6 +201,10 @@ it('casa cada bus con el directo y avisa de los transbordos justos', () => {
   expect(horaEnDirecto([{ ...llegada, bus: false }], bus!, bus!.sale)).toBeNull();
   expect(horaEnDirecto([{ ...llegada, fecha: '20261229' }], bus!, bus!.sale)).toBeNull();
   expect(horaEnDirecto(null, bus!, bus!.sale)).toBeNull();
+  // Con otro número de viaje vale si va por el mismo camino a la misma hora; el siguiente bus, no.
+  const cambiado = { ...llegada, viaje: llegada.viaje.replace(/\d+$/, '99999') };
+  expect(horaEnDirecto([cambiado], bus!, bus!.sale)).toBe(bus!.sale + 90);
+  expect(horaEnDirecto([{ ...cambiado, prevista: bus!.sale + 300 }], bus!, bus!.sale)).toBeNull();
   expect(transbordoPeligra(1000, 100, 1160)).toBe(false);
   expect(transbordoPeligra(1000, 100, 1159)).toBe(true);
 });

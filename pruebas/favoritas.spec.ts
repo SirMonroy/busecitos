@@ -22,7 +22,7 @@ test('se les pone nombre, se conserva al recargar y al borrarlo vuelve el oficia
   await campo(page, 'Hospital Clínico').press('Enter');
   await expect(cambiar).toBeFocused();
   await page.reload();
-  await expect(filas(page).first().getByRole('link')).toHaveAccessibleName('Casa: Línea 10, Puerto de Conxo, 5 minutos, en directo');
+  await expect(filas(page).first().getByRole('link')).toHaveAccessibleName('Casa, Senra nº 14: Línea 10, Puerto de Conxo, 5 minutos, en directo');
   await expect(filas(page).nth(1)).toContainText('Prácticas');
   await expect(filas(page).nth(1)).toContainText('Hospital Clínico');
 

@@ -20,7 +20,8 @@
     "sin_horario_ayuda": "Comproba a conexión. Con abrila unha vez con internet, o horario queda no teu móbil.",
     "fallo": "Algo fallou nesta pantalla",
     "fallo_ayuda": "As túas favoritas seguen gardadas. Proba a recargar ou cambia de lapela.",
-    "recargar": "Recargar"
+    "recargar": "Recargar",
+    "buscando_directo": "Buscando directo…"
   },
   "dias": {
     "lunes": "Luns",
@@ -59,7 +60,9 @@
     "instalar": "Instala Busecitos no teu móbil",
     "recientes": "Últimas buscas",
     "borrar_corto": "Borrar",
-    "borrar_recientes": "Borrar as últimas buscas"
+    "borrar_recientes": "Borrar as últimas buscas",
+    "tus_favoritas": "As túas favoritas",
+    "ver_todas": "Ver todas"
   },
   "favoritas": {
     "titulo": "Favoritas",
@@ -182,7 +185,9 @@
     "copiado": "Copiado",
     "comparto": "Vou a {lugar} en bus. Saio ás {sale} e chego sobre as {llega}.",
     "comparto_bus": "{sale} Liña {linea}: {sube} → {baja} ({llega})",
-    "cerca": "Está preto: ningún bus te leva antes que andando."
+    "cerca": "Está preto: ningún bus te leva antes que andando.",
+    "espera": "Agarda {tiempo} aquí",
+    "ampliado": "Andando {pedido} min como moito non hai ruta ou a espera é moi longa. A primeira opción pide andar {n} min."
   },
   "mas": {
     "titulo": "Máis",
@@ -215,7 +220,11 @@
     "lineas": "Liñas e horarios",
     "beta": "Beta",
     "beta_nota": "Versión beta: aínda a estamos probando e pode fallar. Se dubidas, mira o poste.",
-    "privacidad": "Se segues unha viaxe con avisos, o noso servidor garda os teus buses e paradas ata que remata, e despois bórraos."
+    "privacidad": "A túa localización e as túas favoritas non saen do teu móbil. Se segues unha viaxe con avisos, o noso servidor garda os seus buses e paradas ata que remata, e despois bórraos.",
+    "ver_privacidad": "Que facemos cos teus datos",
+    "ayuda": "Axuda",
+    "ver_ayuda": "Dúbidas frecuentes e contacto",
+    "iphone_antes": "Instálaa antes de gardar favoritas: as que gardes en Safari non pasan á app."
   },
   "linea": {
     "dia": "Día",
@@ -224,7 +233,10 @@
     "ver_paradas": "Ver as súas {n} paradas",
     "no_circula": "Esta liña non circula ese día.",
     "previstas": "Horas de saída desde a primeira parada, segundo o horario.",
-    "no_existe": "Non existe esa liña"
+    "no_existe": "Non existe esa liña",
+    "de_a": "De {primera} a {ultima}.",
+    "cada": "Cada {n} min.",
+    "proxima": "Próxima saída:"
   },
   "viaje": {
     "seguir": "Seguir esta viaxe",
@@ -247,6 +259,7 @@
     "aviso_baja": "Prepárate para baixar: {parada}",
     "aviso_peligra": "O transbordo á liña {siguiente} vai moi xusto",
     "aviso_pista": "Perdín a pista da liña {linea}",
+    "aviso_sin_directo": "Non hai datos en directo. Sigo co horario",
     "aproximado": "As paradas que quedan calcúlanse co horario e o atraso do bus. Son aproximadas: mira tamén pola xanela.",
     "sin_viaje": "Agora non segues ningunha viaxe",
     "sin_viaje_ayuda": "Escolle a onde vas en «Ir a» e toca «Seguir esta viaxe».",

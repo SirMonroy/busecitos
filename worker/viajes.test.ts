@@ -78,12 +78,14 @@ let retraso: number | null; // null: el bus no sale en directo
 let respuestaPush: number;
 let recibidos: Awaited<ReturnType<typeof descifrar>>[];
 let consultas: number;
+let sinFuente: boolean;
 
 beforeEach(async () => {
   retraso = null;
   respuestaPush = 201;
   recibidos = [];
   consultas = 0;
+  sinFuente = false;
   vi.useFakeTimers({ now: INICIO * 1000, toFake: ['Date'] });
   vi.spyOn(console, 'error').mockImplementation(() => {});
   vi.stubGlobal('fetch', async (url: string, opciones: RequestInit) => {
@@ -93,6 +95,7 @@ beforeEach(async () => {
     }
     if (url === FUENTES.salud) return Response.json({ last_poll: new Date().toISOString() });
     consultas++;
+    if (sinFuente) return new Response(null, { status: 502 });
     const parada = bus.paradas.find(([id]) => url === FUENTES.llegadas(id))!;
     const viva = retraso !== null && parada[1] + retraso > Date.now() / 1000;
     return Response.json(viva ? [{ trip_id: bus.viaje, start_date: bus.fecha, line: '1', headsign: 'x', scheduled: parada[1], estimated: parada[1] + retraso!, bus: true }] : []);
@@ -194,6 +197,41 @@ describe('seguir un viaje', () => {
     expect(titulos()).toEqual(['Sal ya hacia la parada']);
   });
 
+  it('si es la fuente la que se cae, no culpa al bus', async () => {
+    retraso = 0;
+    await empezar({ continuo: false });
+    await nube.hasta(INICIO + 900);
+    sinFuente = true;
+    await nube.hasta(INICIO + 1400);
+    expect(titulos()).toContain('No hay datos en directo. Sigo con el horario');
+    expect(titulos().join()).not.toContain('He perdido la pista');
+  });
+
+  it('si el servidor de notificaciones lo rechaza cinco veces seguidas, lo borra todo', async () => {
+    respuestaPush = 403;
+    await empezar();
+    await nube.hasta(INICIO + 10);
+    expect(vacio()).toBe(false);
+    await nube.hasta(INICIO + 1200);
+    expect(vacio()).toBe(true);
+  });
+
+  it('un error inesperado no lo deja a medias: se vuelve a intentar y, pasada la hora, se borra', async () => {
+    retraso = 0;
+    await empezar({ continuo: false });
+    const { datos } = [...nube.objetos.values()][0]!;
+    const bueno = datos.get('viaje') as object;
+    datos.set('viaje', { ...bueno, viaje: {} });
+    await nube.hasta(INICIO + 700);
+    expect(vacio()).toBe(false);
+    datos.set('viaje', bueno);
+    await nube.hasta(INICIO + 950);
+    expect(titulos()).toEqual(['Sal ya hacia la parada']);
+    datos.set('viaje', { ...bueno, viaje: {} });
+    await nube.hasta(FIN + 1900);
+    expect(vacio()).toBe(true);
+  });
+
   it('duerme hasta que falta poco: no consulta la fuente antes de tiempo', async () => {
     const tarde = { ...bus, paradas: bus.paradas.map(([id, h]) => [id, h + 5400]) };
     await empezar({ continuo: false, viaje: { buses: [tarde] } });
@@ -228,6 +266,7 @@ describe('lo que no se acepta', () => {
     ['un servidor que se le parece', { suscripcion: { ...suscripcion, endpoint: 'https://fcm.googleapis.com.example.com/x' } }],
     ['sin cifrar', { suscripcion: { ...suscripcion, endpoint: 'http://fcm.googleapis.com/x' } }],
     ['claves cortas', { suscripcion: { ...suscripcion, auth: 'abc' } }],
+    ['clave inventada', { suscripcion: { ...suscripcion, p256dh: b64(new Uint8Array(65).fill(4)) } }],
     ['sin buses', { viaje: { buses: [] } }],
     ['cuatro buses', { viaje: { buses: [bus, bus, bus, bus] } }],
     ['parada que no existe', { viaje: { buses: [{ ...bus, paradas: [['x', INICIO], ['y', INICIO + 60]] }] } }],
@@ -240,6 +279,18 @@ describe('lo que no se acepta', () => {
   ])('%s', async (_, cambios) => {
     expect((await pedir('/api/viajes', { method: 'POST', body: JSON.stringify(encargo(cambios)) })).status).toBe(400);
     expect(nube.objetos.size).toBe(0);
+  });
+
+  it('desde la página de otra web, ni empezar ni parar ni callar', async () => {
+    const desde = (Origin: string) => ({ method: 'POST', headers: { Origin }, body: JSON.stringify(encargo()) });
+    for (const otra of ['https://example.com', 'null', 'http://localhost.example.com']) expect((await pedir('/api/viajes', desde(otra))).status).toBe(403);
+    expect(nube.objetos.size).toBe(0);
+    const r = await pedir('/api/viajes', desde('https://busecitos.example'));
+    expect(r.status).toBe(201);
+    const { id } = (await r.json()) as { id: string };
+    expect((await pedir(`/api/viajes/${id}`, { method: 'DELETE', headers: { Origin: 'https://example.com' } })).status).toBe(403);
+    expect((await pedir(`/api/viajes/${id}/silencio`, desde('https://example.com'))).status).toBe(403);
+    expect((await pedir('/api/viajes', desde('http://localhost:8787'))).status).toBe(201);
   });
 
   it('JSON roto, rutas y métodos que no tocan', async () => {

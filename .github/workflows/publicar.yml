@@ -14,6 +14,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 26
@@ -31,28 +33,39 @@ jobs:
     # Nunca dos publicaciones a la vez, tampoco con la nocturna.
     concurrency: publicar
     env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      HAY_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: main # lo último, por si la tarea nocturna guardó un horario entretanto
+          ref: main # lo último, por si la tarea de los horarios guardó uno entretanto
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 26
           cache: npm
       - run: npm ci
+      - run: npm run construir
+      # La clave de Cloudflare solo la ven los dos pasos que la usan.
       - name: Publicar en Cloudflare
-        if: env.CLOUDFLARE_API_TOKEN != ''
-        run: npm run desplegar
+        if: env.HAY_CLOUDFLARE == 'true'
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       # La clave con la que se firman las notificaciones. Se crea una sola vez y nadie la ve: pasa directamente a
       # Cloudflare. Si no se puede leer la lista de secretos, falla antes de crear otra.
       - name: Crear la clave de las notificaciones, si falta
-        if: env.CLOUDFLARE_API_TOKEN != ''
+        if: env.HAY_CLOUDFLARE == 'true'
         shell: bash
         run: |
           secretos=$(npx wrangler secret list --format json)
           if ! grep -q '"VAPID"' <<< "$secretos"; then node worker/clave.ts | npx wrangler secret put VAPID; fi
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Comprobar que la app publicada responde
+        if: env.HAY_CLOUDFLARE == 'true'
+        run: node data/vigilar.ts --sin-directo
       - name: Falta conectar Cloudflare
-        if: env.CLOUDFLARE_API_TOKEN == ''
+        if: env.HAY_CLOUDFLARE != 'true'
         run: echo "::warning::No se ha publicado. Faltan los secretos CLOUDFLARE_API_TOKEN y CLOUDFLARE_ACCOUNT_ID."

@@ -30,3 +30,13 @@ test('una línea que no existe no rompe nada', async ({ page }) => {
   await abrir(page, '/#/linea/999999');
   await expect(page.getByRole('heading', { name: 'No existe esa línea' })).toBeVisible();
 });
+
+test('hoy marca la próxima salida y atenúa las pasadas; otro día, no', async ({ page }) => {
+  await abrir(page, '/#/linea/000001'); // domingo, 11:57
+  await expect(page.getByText('De 07:30 a 22:30. Cada 30 min.')).toBeVisible();
+  const horas = page.locator('.linea-horas').first();
+  await expect(horas.locator('.linea-proxima')).toHaveText('Próxima salida: 12:00');
+  await expect(horas.locator('.linea-pasada').last()).toHaveText('11:30');
+  await page.getByLabel('Día').fill('2027-01-03');
+  await expect(page.locator('.linea-proxima, .linea-pasada')).toHaveCount(0);
+});

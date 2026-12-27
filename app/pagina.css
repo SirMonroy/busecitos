@@ -1,0 +1,43 @@
+/* privacidad.html y ayuda.html */
+main {
+  max-width: 640px;
+  margin-inline: auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) 20px calc(env(safe-area-inset-bottom, 0px) + 48px);
+  overflow-wrap: break-word;
+}
+main[hidden] { display: none; }
+main nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 20px;
+}
+main nav a {
+  padding-block: 12px; /* 44 px para el dedo */
+  text-underline-offset: 3px;
+}
+main h1 {
+  margin-block: 12px 16px;
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -.035em;
+}
+main h2 {
+  margin-block: 28px 8px;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -.02em;
+}
+main p + p, main ul + p, main p + ul { margin-top: 10px; }
+main ul {
+  display: grid;
+  gap: 10px;
+  padding-left: 20px;
+  list-style: disc;
+}
+main :is(p, li) a {
+  padding-block: 11px;
+  text-underline-offset: 3px;
+}

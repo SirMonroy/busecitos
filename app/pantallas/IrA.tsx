@@ -23,6 +23,11 @@ export function IrA({ indice, editar }: { indice: Indice; editar: Extremo | null
 function usarSitioActual() {
   const ubicacion = usarUbicacion();
   const { desde, hasta } = usarViaje();
+  // Tras recargar, "Mi ubicación" se había elegido ya: se busca otra vez sin que haya que volver a tocarla.
+  const falta = [desde, hasta].some((l) => l?.tipo === 'ubicacion' && !l.punto);
+  useEffect(() => {
+    if (falta && ubicacion.estado === 'apagada') pedirUbicacion();
+  }, [falta, ubicacion.estado]);
   useEffect(() => {
     if (ubicacion.estado !== 'lista') return;
     const aqui: Lugar = { tipo: 'ubicacion', punto: { lat: ubicacion.lat, lon: ubicacion.lon }, vieja: null };
@@ -164,6 +169,9 @@ function Resultados({ indice, viaje, destino }: { indice: Indice; viaje: Viaje; 
         <>
           {!opciones.length && (
             <p role="status" className="ir-linea">{fuera ? t('ir.fuera_horario', { fecha: fechaLarga(horario.hasta, lengua) }) : t(plan.opciones.length ? 'ir.ya_no_llegas' : apetece ? 'ir.cerca' : 'ir.sin_ruta')}</p>
+          )}
+          {plan.ampliado && lista[0]?.clave === plan.opciones[0]!.clave && (
+            <p role="status" className="ir-linea">{t('ir.ampliado', { pedido: andar, n: Math.round(plan.opciones[0]!.andando / 60) })}</p>
           )}
           <ul className="ir-propuestas">
             {lista.map((o) => (

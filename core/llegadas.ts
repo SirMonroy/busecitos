@@ -49,6 +49,50 @@ export function leerLlegadas(dato: unknown): Llegada[] {
 
 const claveDe = (fecha: string, viaje: string, hora: number) => `${fecha}_${viaje}_${hora}`;
 
+const MISMA_HORA = 60; // segundos entre la hora prevista de la fuente y la nuestra para que sea el mismo viaje
+const OTRA_HORA = 600; // con el mismo número de viaje se admite más: puede haber cambiado un poco
+
+const partesDe = (viaje: string) => viaje.split('_');
+
+/** Si dos viajes van por el mismo sitio: misma línea, y el mismo trayecto o el mismo destino. */
+export function mismoCamino(a: { viaje: string; destino?: string }, b: { viaje: string; destino?: string }): boolean {
+  const [lineaA, trayectoA] = partesDe(a.viaje);
+  const [lineaB, trayectoB] = partesDe(b.viaje);
+  if (lineaA !== lineaB) return false;
+  if (trayectoA === trayectoB) return true;
+  // La fuente trae destinos cortados ("Puerto de") y con otras mayúsculas.
+  const [x, y] = [a.destino?.trim().toLowerCase(), b.destino?.trim().toLowerCase()];
+  return !!x && !!y && (x.startsWith(y) || y.startsWith(x));
+}
+
+/**
+ * Qué paso del horario es cada llegada. Lo normal es que coincida el número de viaje, pero la fuente los cambia con
+ * cada horario, a veces horas antes de que tengamos el nuevo: entonces vale el de la misma línea, camino y hora. Sin
+ * esto el mismo bus saldría dos veces, una en directo y otra previsto. Cada paso se usa una sola vez.
+ */
+function casar(indice: Indice, stopId: string, directo: Llegada[]): Map<Llegada, Paso> {
+  const casadas = new Map<Llegada, Paso>();
+  const usados = new Set<Paso>();
+  const vuelta = (margen: number, vale: (l: Llegada, p: Paso) => boolean) => {
+    for (const l of directo) {
+      if (casadas.has(l)) continue;
+      const lejos = (p: Paso) => Math.abs(p.hora - l.prevista);
+      // Un bus circular pasa dos veces por su cabecera en el mismo viaje: la hora prevista dice cuál es.
+      const [paso] = pasosDelDia(indice, stopId, l.fecha)
+        .filter((p) => !usados.has(p) && lejos(p) <= margen && vale(l, p))
+        .sort((a, b) => lejos(a) - lejos(b));
+      if (!paso) continue;
+      casadas.set(l, paso);
+      usados.add(paso);
+    }
+  };
+  const mismoNumero = (l: Llegada, p: Paso) => p.viaje === l.viaje;
+  vuelta(MISMA_HORA, mismoNumero);
+  vuelta(MISMA_HORA, mismoCamino);
+  vuelta(OTRA_HORA, mismoNumero);
+  return casadas;
+}
+
 const previsto = (p: Paso): Proximo => ({
   clave: claveDe(p.fecha, p.viaje, p.hora), linea: p.linea, destino: p.destino, hora: p.hora, directo: false,
 });
@@ -59,15 +103,13 @@ export function proximos(indice: Indice, stopId: string, ahora: number, directo:
 
   const vistos = new Set<string>();
   const lista: Proximo[] = [];
+  const pasos = casar(indice, stopId, directo);
   for (const l of directo) {
-    // Un bus circular pasa dos veces por su cabecera en el mismo viaje: la hora prevista dice cuál es.
-    const paso = pasosDelDia(indice, stopId, l.fecha)
-      .filter((p) => p.viaje === l.viaje)
-      .sort((a, b) => Math.abs(a.hora - l.prevista) - Math.abs(b.hora - l.prevista))[0];
-    const clave = claveDe(l.fecha, l.viaje, paso?.hora ?? l.prevista);
+    const paso = pasos.get(l);
+    const clave = claveDe(l.fecha, paso?.viaje ?? l.viaje, paso?.hora ?? l.prevista);
     vistos.add(clave);
     // Un viaje que no está en nuestro horario (puede haber cambiado hoy) se enseña con lo que diga la fuente.
-    const linea = paso?.linea ?? indice.horario.lineas.find(({ id }) => id === l.viaje.split('_')[0]);
+    const linea = paso?.linea ?? indice.horario.lineas.find(({ id }) => id === partesDe(l.viaje)[0]);
     if (!linea || paso?.final) continue;
     // Sin bus vale la hora del horario, salvo que ya haya pasado: entonces, la que calcula la fuente.
     const hora = l.bus || l.prevista < ahora ? l.estimada : l.prevista;

@@ -1,0 +1,24 @@
+.leyenda {
+  display: grid;
+  gap: 12px;
+}
+.leyenda p {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.leyenda-muestra {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 118px;
+  height: 60px;
+  border: 2px dashed currentColor;
+  font-weight: 600;
+}
+.leyenda-muestra[style] { border-style: solid; }
+@media (max-width: 310px) {
+  .leyenda p { flex-wrap: wrap; }
+}

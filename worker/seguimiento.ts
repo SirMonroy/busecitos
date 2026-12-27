@@ -29,10 +29,13 @@ interface Estado extends Encargo {
   avisados: string[]; // "llega 0", "baja 1"...
   ultimo: string; // lo último enseñado, para no repetirlo
   firma: Firma;
+  rechazos?: number; // seguidos
 }
 
 const TEXTOS = { es, gl };
 const MARGEN = 1800; // después de la hora de llegada, por si va con mucho retraso
+const REINTENTO = 30_000; // ms, si algo falla al despertar
+const RECHAZOS_MAXIMOS = 5; // seguidos: ese móvil ya no nos quiere
 const VIEJO = 60; // segundos: más viejo que esto ya no es "en directo"
 
 export class Seguimiento implements DurableObject {
@@ -68,7 +71,20 @@ export class Seguimiento implements DurableObject {
     return Response.json({});
   }
 
+  /** Pase lo que pase, o queda otro despertador puesto o no queda nada guardado. */
   async alarm(): Promise<void> {
+    try {
+      await this.#revisar();
+    } catch (error) {
+      console.error('Seguimiento:', error instanceof Error ? error.message : error);
+      const e = await this.#memoria.get<Estado>('viaje');
+      if (!e) return;
+      if (e.caduca > Date.now() / 1000) await this.#memoria.setAlarm(Date.now() + REINTENTO); // sin "caduca" también se borra
+      else await this.#borrar();
+    }
+  }
+
+  async #revisar(): Promise<void> {
     const e = await this.#memoria.get<Estado>('viaje');
     if (!e) return;
     const llegadas = await mirar(paradasQueMirar(e.viaje, situacion(e.viaje, e.retrasos, Date.now() / 1000)));
@@ -78,15 +94,17 @@ export class Seguimiento implements DurableObject {
     const tocan = momentos(e.viaje, retrasos, ahora).map((m) => [m, `${m} ${s.bus}`] as const);
     const nuevo = tocan.find(([, clave]) => !e.avisados.includes(clave));
     const [momento, clave] = nuevo ?? [];
-    const aviso = redactar(e, s, momento ?? null, ahora);
+    const aviso = redactar(e, s, momento ?? null, ahora, llegadas.size > 0);
     const contenido = `${aviso.titulo}|${aviso.texto}`;
 
     let avisados = e.avisados;
     let ultimo = e.ultimo;
+    let rechazos = e.rechazos ?? 0;
     if (momento || (e.continuo && contenido !== ultimo)) {
       // En el iPhone "has llegado" no aporta nada: ya se le avisó de que bajase.
       const resultado = momento === 'fin' && !e.continuo ? 'bien' : await enviar(e.suscripcion, e.firma, aviso, momento ? 300 : 60);
-      if (resultado === 'caducada') return this.#borrar();
+      rechazos = resultado === 'rechazada' ? rechazos + 1 : 0;
+      if (resultado === 'caducada' || rechazos >= RECHAZOS_MAXIMOS) return this.#borrar();
       if (resultado === 'bien') {
         ultimo = contenido;
         if (clave) avisados = [...avisados, clave];
@@ -99,7 +117,7 @@ export class Seguimiento implements DurableObject {
     // Mientras se enviaba puede haber llegado "dejar de seguir", otro viaje o "sin actualizaciones".
     const actual = await this.#memoria.get<Estado>('viaje');
     if (!actual || actual.caduca !== e.caduca || actual.viaje.buses[0]!.viaje !== e.viaje.buses[0]!.viaje) return;
-    await this.#memoria.put('viaje', { ...actual, retrasos, avisados, ultimo } satisfies Estado);
+    await this.#memoria.put('viaje', { ...actual, retrasos, avisados, ultimo, rechazos } satisfies Estado);
     await this.#memoria.setAlarm(Math.max(proximaRevision(e.viaje, retrasos, ahora) * 1000, Date.now() + 1000));
   }
 
@@ -125,7 +143,7 @@ async function mirar(paradas: string[]): Promise<Map<string, Llegada[]>> {
   return bien;
 }
 
-function redactar(e: Estado, s: Situacion, momento: Momento | null, ahora: number): Aviso {
+function redactar(e: Estado, s: Situacion, momento: Momento | null, ahora: number, hayDirecto: boolean): Aviso {
   const { viaje: textos, comun } = TEXTOS[e.idioma];
   const linea = (id: string) => LINEAS.get(id) ?? '';
   const parada = (id: string) => PARADAS.get(id) ?? id;
@@ -144,5 +162,5 @@ function redactar(e: Estado, s: Situacion, momento: Momento | null, ahora: numbe
     siguiente: siguiente ? linea(siguiente.linea) : '',
     n: Math.max(1, Math.round((s.hora - ahora) / 60)),
   };
-  return { ...base, titulo: rellenar(textos[`aviso_${momento}`], datos), texto: `${titulo}. ${conFuente}` };
+  return { ...base, titulo: rellenar(momento === 'pista' && !hayDirecto ? textos.aviso_sin_directo : textos[`aviso_${momento}`], datos), texto: `${titulo}. ${conFuente}` };
 }

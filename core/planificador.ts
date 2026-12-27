@@ -6,7 +6,7 @@
 // atrás, con las horas en negativo. Al terminar se le da la vuelta al resultado.
 import { aInstante, enMadrid, sumarDias } from './fechas.ts';
 import { serviciosActivos } from './horario.ts';
-import type { Llegada } from './llegadas.ts';
+import { mismoCamino, type Llegada } from './llegadas.ts';
 import { metros } from './paradas.ts';
 import type { Horario, Linea, Parada } from './tipos.ts';
 
@@ -14,13 +14,18 @@ const RODEO = 1.3; // las calles no van en línea recta
 const VELOCIDAD = 4.5 / 3.6; // m/s
 const MAX_BUSES = 3;
 const CAMBIO = 120; // para bajar de un bus y coger otro
-const ANTELACION = 60; // si hay que ir andando a la primera parada, para no llegar a la vez que el bus
+export const ANTELACION = 60; // si hay que ir andando a la primera parada, para no llegar a la vez que el bus
 const RADIO_CAMBIO = 500; // metros en línea recta entre las dos paradas de un transbordo
 const MISMO_SITIO = 30; // metros
 const PEOR = 45 * 60; // una alternativa que tarda esto más que la mejor ya no interesa
 const AHORRO = 120; // menos andar tiene que notarse...
 const MOLESTIA = 180; // lo que tiene que ahorrar cada transbordo de más...
 const CAMBIO_ANDAR = 300; // ...si no evita andar al menos esto
+const POCO = 120; // llegar esto más tarde da igual si...
+const COMODO = 180; // ...se anda al menos esto menos
+const ESPERA_LARGA = 45 * 60; // en un transbordo: antes de proponerlo, se prueba a andar más
+const ESPERA_ABSURDA = 3600; // solo se propone si no hay otra cosa
+const ANDAR_AMPLIADO = 30 * 60;
 const PRECIO = 3; // ...y no costar más de 3 minutos por cada minuto que se deja de andar
 
 export interface Punto {
@@ -72,6 +77,7 @@ export interface Plan {
   estado: 'bien' | 'mismo-sitio';
   opciones: Opcion[]; // en bus, primero la que antes llega (o la que más tarde sale, con "llegar")
   andando: Opcion | null; // sin bus, si compensa o si no hay otra cosa
+  ampliado: boolean; // la primera opción pide andar más de lo que se dijo: sin eso no hay ruta, o la espera es muy larga
 }
 
 /** Segundos andando entre dos puntos. Aproximado: ni cuestas ni calles. */
@@ -348,6 +354,10 @@ const repiteLinea = ({ tramos }: Opcion) => {
   return lineas.some((l, i) => l === lineas[i - 1]);
 };
 
+/** Lo más que se espera de pie entre dos buses. Antes del primero se espera en casa. */
+export const esperaMayor = ({ tramos }: Opcion): number =>
+  Math.max(0, ...tramos.map((t, i) => (tramos.slice(0, i).some((x) => x.tipo === 'bus') ? t.sale - tramos[i - 1]!.llega : 0)));
+
 /** De todas, como mucho tres: la que llega antes, la de menos transbordos y la de menos andar. */
 function elegir(todas: Opcion[], modo: Peticion['modo'], aPie: Opcion, andarMaximo: number): Opcion[] {
   // Lo que se tarda desde la hora pedida (o hasta ella).
@@ -356,10 +366,16 @@ function elegir(todas: Opcion[], modo: Peticion['modo'], aPie: Opcion, andarMaxi
   // Un bus tiene que ahorrar algo frente a ir andando: pasos siempre, y tiempo si se está dispuesto a andarlo.
   const sensatas = todas.filter((o) => o.andando < aPie.andando - AHORRO && (aPie.andando > andarMaximo || dura(o) < aPie.andando));
   const sinRepetir = sensatas.filter((o) => !repiteLinea(o));
-  const validas = sinRepetir.length ? sinRepetir : sensatas;
+  const conocidas = sinRepetir.length ? sinRepetir : sensatas;
+  const sinPlanton = conocidas.filter((o) => esperaMayor(o) <= ESPERA_ABSURDA);
+  const validas = sinPlanton.length ? sinPlanton : conocidas;
+  // Bajarse antes y andar para ganar unos segundos: mejor seguir en el bus hasta la puerta.
+  const masComoda = (q: Opcion, o: Opcion) =>
+    o.andando - q.andando >= COMODO && q.transbordos <= o.transbordos && coste(q) <= coste(o) + POCO && dura(q) <= dura(o) + PRECIO * (o.andando - q.andando);
   const orden = validas
     // Un transbordo de más tiene que ahorrar un rato, o bastante de andar.
     .filter((o) => !validas.some((q) => q.transbordos < o.transbordos && q.andando <= o.andando + CAMBIO_ANDAR && coste(q) <= coste(o) + MOLESTIA * (o.transbordos - q.transbordos)))
+    .filter((o) => !validas.some((q) => masComoda(q, o)))
     .sort((a, b) => coste(a) - coste(b) || a.transbordos - b.transbordos || a.andando - b.andando || dura(a) - dura(b));
   const mejor = orden[0];
   if (!mejor) return [];
@@ -379,9 +395,27 @@ function elegir(todas: Opcion[], modo: Peticion['modo'], aPie: Opcion, andarMaxi
   return utiles.filter((o) => elegidas.has(o));
 }
 
-export function planificar(red: Red, { origen, destino, hora, modo, andarMaximo }: Peticion): Plan {
+export function planificar(red: Red, peticion: Peticion): Plan {
+  const plan = calcular(red, peticion);
+  if (plan.estado !== 'bien' || peticion.andarMaximo >= ANDAR_AMPLIADO) return plan;
+  const signo = peticion.modo === 'salir' ? 1 : -1;
+  const mejor = plan.opciones[0];
+  // Con el tiempo de cara o al revés, cuánto se tarda en salir desde la hora pedida (o cuánto se llega antes).
+  const hueco = (o: Opcion) => (peticion.modo === 'salir' ? o.sale - peticion.hora : peticion.hora - o.llega);
+  if (mejor && Math.max(esperaMayor(mejor), hueco(mejor)) <= ESPERA_LARGA) return plan;
+  // De noche, andar un poco más puede ahorrar horas en la estación, o ser la única forma de volver hoy.
+  const [otra] = calcular(red, { ...peticion, andarMaximo: ANDAR_AMPLIADO }).opciones;
+  if (!otra || otra.andando <= peticion.andarMaximo) return plan;
+  const coste = (o: Opcion) => signo * (peticion.modo === 'salir' ? o.llega : o.sale);
+  if (mejor && coste(mejor) - coste(otra) < ESPERA_LARGA) return plan;
+  // La que respeta lo pedido se queda detrás, por si de verdad no se puede andar más.
+  const detras: Opcion[] = mejor ? [{ ...mejor, motivos: ['andar'] }] : [];
+  return { ...plan, opciones: [{ ...otra, motivos: mejor ? ['antes'] : [] }, ...detras], ampliado: true };
+}
+
+function calcular(red: Red, { origen, destino, hora, modo, andarMaximo }: Peticion): Plan {
   const directo = entre(origen, destino);
-  if (directo < MISMO_SITIO) return { estado: 'mismo-sitio', opciones: [], andando: null };
+  if (directo < MISMO_SITIO) return { estado: 'mismo-sitio', opciones: [], andando: null, ampliado: false };
 
   const alReves = modo === 'llegar';
   const rutas = rutasDe(red, enMadrid(hora).fecha, alReves);
@@ -400,15 +434,20 @@ export function planificar(red: Red, { origen, destino, hora, modo, andarMaximo 
 
   const mejor = opciones[0];
   const compensa = !mejor || tiempo <= andarMaximo || (modo === 'salir' ? aPie.llega <= mejor.llega : aPie.sale >= mejor.sale);
-  return { estado: 'bien', opciones, andando: compensa ? aPie : null };
+  return { estado: 'bien', opciones, andando: compensa ? aPie : null, ampliado: false };
 }
 
-/** Hora en directo de un bus en una de sus paradas; null si aún no tiene bus o la fuente no lo trae. */
-export function horaEnDirecto(llegadas: Llegada[] | null, { viaje, fecha }: Pick<TramoBus, 'viaje' | 'fecha'>, prevista: number): number | null {
-  const suyas = (llegadas ?? []).filter((l) => l.bus && l.viaje === viaje && l.fecha === fecha);
+/**
+ * Hora en directo de un bus en una de sus paradas; null si aún no tiene bus o la fuente no lo trae. Si la fuente ha
+ * cambiado los números de viaje, vale el que va por el mismo camino a la misma hora.
+ */
+export function horaEnDirecto(llegadas: Llegada[] | null, bus: Pick<TramoBus, 'viaje' | 'fecha'> & { destino?: string }, prevista: number): number | null {
+  const lejos = (l: Llegada) => Math.abs(l.prevista - prevista);
   // Una circular pasa dos veces por su cabecera: vale la más parecida.
-  const [mejor] = suyas.sort((a, b) => Math.abs(a.prevista - prevista) - Math.abs(b.prevista - prevista));
-  return mejor && Math.abs(mejor.prevista - prevista) < 600 ? mejor.estimada : null;
+  const suyas = (llegadas ?? []).filter((l) => l.bus && l.fecha === bus.fecha && lejos(l) < 600).sort((a, b) => lejos(a) - lejos(b));
+  const mismoNumero = (l: Llegada) => l.viaje === bus.viaje;
+  const mejor = suyas.find((l) => mismoNumero(l) && lejos(l) <= 60) ?? suyas.find((l) => mismoCamino(l, bus) && lejos(l) <= 60) ?? suyas.find(mismoNumero);
+  return mejor?.estimada ?? null;
 }
 
 /** Si, con lo que se sabe ahora, queda menos de un minuto para cambiar de bus, sin contar lo que se anda. */

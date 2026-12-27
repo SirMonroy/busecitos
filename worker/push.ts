@@ -74,20 +74,45 @@ export async function firmar(vapid: string, endpoint: string, ahora: number): Pr
   return { cabecera: `vapid t=${datos}.${aBase64(firma)}, k=${publica}`, caduca };
 }
 
-/** "caducada": el móvil ha quitado el permiso o ha desinstalado la app, y no hay que volver a escribirle. */
-export async function enviar(suscripcion: Suscripcion, firma: Firma, mensaje: unknown, dura: number): Promise<'bien' | 'caducada' | 'fallo'> {
+/** Si la clave del móvil es de verdad un punto de la curva. Una inventada con el tamaño justo fallaría en cada envío. */
+export async function claveBuena({ p256dh }: Suscripcion): Promise<boolean> {
+  try {
+    await crypto.subtle.importKey('raw', deBase64(p256dh), EC, false, []);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * "caducada": el móvil ha quitado el permiso o ha desinstalado la app, y no hay que volver a escribirle.
+ * "rechazada": el servidor de notificaciones no quiere este mensaje. "fallo": puede que a la próxima salga bien.
+ */
+export type Envio = 'bien' | 'caducada' | 'rechazada' | 'fallo';
+
+const PASAJEROS = [408, 429]; // tarda demasiado, o vamos demasiado rápido
+
+export async function enviar(suscripcion: Suscripcion, firma: Firma, mensaje: unknown, dura: number): Promise<Envio> {
+  let body: Uint8Array<ArrayBuffer>;
+  try {
+    body = await cifrar(JSON.stringify(mensaje), suscripcion);
+  } catch {
+    console.error('Notificación sin cifrar: las claves del móvil no valen');
+    return 'caducada';
+  }
   try {
     const r = await fetch(suscripcion.endpoint, {
       method: 'POST',
       headers: { Authorization: firma.cabecera, 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: String(dura), Urgency: 'high' },
-      body: await cifrar(JSON.stringify(mensaje), suscripcion),
+      body,
       signal: AbortSignal.timeout(ESPERA),
       redirect: 'manual',
     });
     await r.body?.cancel();
     if (r.ok) return 'bien';
     console.error('Notificación rechazada:', r.status);
-    return r.status === 404 || r.status === 410 ? 'caducada' : 'fallo';
+    if (r.status === 404 || r.status === 410) return 'caducada';
+    return r.status >= 400 && r.status < 500 && !PASAJEROS.includes(r.status) ? 'rechazada' : 'fallo';
   } catch (e) {
     console.error('Notificación sin enviar:', e instanceof Error ? e.message : e);
     return 'fallo';

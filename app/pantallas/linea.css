@@ -9,7 +9,7 @@
   height: 48px;
   margin-left: -14px;
 }
-.linea-volver svg { width: 28px; }
+.linea-volver svg { width: 26px; }
 .linea h1 {
   font-size: 44px;
   font-weight: 600;
@@ -50,12 +50,28 @@
 .linea-horas {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
-  gap: 8px 4px;
+  gap: 4px;
   margin-top: 12px;
-  padding: 14px;
+  padding: 12px 8px;
   border: 2px dashed var(--tinta); /* como todo lo que es solo horario */
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+.linea-horas li {
+  position: relative; /* encierra el texto oculto */
+  justify-self: start;
+  padding: 2px 6px;
+}
+.linea-pasada { color: var(--suave); font-weight: 400; }
+.linea-proxima {
+  border-radius: 15px;
+  background: var(--tinta);
+  color: var(--papel);
+}
+.linea section > .linea-resumen {
+  margin-top: 8px;
+  color: inherit;
+  font-weight: 600;
 }
 .linea summary {
   min-height: 48px;

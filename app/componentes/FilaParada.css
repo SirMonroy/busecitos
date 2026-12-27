@@ -44,7 +44,7 @@
   flex-direction: column;
   justify-content: space-between;
   min-width: 0;
-  height: 84px;
+  min-height: 106px;
   padding: 9px 0 9px calc(12 * var(--u));
   border: 2px solid var(--tinta);
   border-width: 2px 0;
@@ -63,7 +63,19 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.casilla-destino {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 4px 6px 7px 1px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 15px;
+  letter-spacing: -.01em;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2; /* caben todos los de la red */
+}
 .casilla-hora {
+  margin-top: auto;
   display: flex;
   align-items: flex-end;
   gap: 6px;
@@ -73,4 +85,11 @@
   font-size: 16px;
   font-weight: 600;
   line-height: .82;
+}
+@media (max-width: 359px) {
+  .casilla-destino { -webkit-line-clamp: 3; }
+}
+/* Con la pantalla muy ampliada, un bus debajo de otro */
+@media (max-width: 310px) {
+  .fila-parada-buses { grid-template-columns: 1fr; }
 }

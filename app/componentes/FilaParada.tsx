@@ -40,8 +40,8 @@ export function FilaParada({ parada: [id, oficial], propio, nota, grande, tapada
   if (grande && primero) {
     return (
       <li ref={ref}>
-        <a className="fila-parada pulsa" href={enlaceParada(id)} aria-label={`${nombre}: ${leerBus(primero, ahora, t)}`} onClick={(e) => alAbrir(e, id, 'cartel')}>
-          <Cartel nombre={nombre} bus={primero} ahora={ahora} directo={directo.estado} modo="inicio" />
+        <a className="fila-parada pulsa" href={enlaceParada(id)} aria-label={`${nota ? `${nombre}, ${nota}` : nombre}: ${leerBus(primero, ahora, t)}`} onClick={(e) => alAbrir(e, id, 'cartel')}>
+          <Cartel nombre={nombre} nota={nota} bus={primero} ahora={ahora} directo={visible && !tapada ? directo.estado : 'bien'} modo="inicio" />
         </a>
       </li>
     );
@@ -78,6 +78,7 @@ function Casilla({ bus, ahora }: { bus: Proximo; ahora: number }) {
         <Placa linea={bus.linea} hueca={bus.directo} />
         {v.dia && <span className="casilla-dia">{v.dia}</span>}
       </span>
+      <span className="casilla-destino" aria-hidden="true">{bus.destino}</span>
       <span className="casilla-hora" aria-hidden="true">
         <Cifras texto={v.cifras} alto={28} fuerza={bus.directo ? 2.6 : 0} />
         {v.unidad && <span className="casilla-unidad">{v.unidad}</span>}

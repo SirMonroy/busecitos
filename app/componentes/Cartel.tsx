@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { minutosHasta, type Proximo } from '../../core/llegadas.ts';
 import { anima, quieto, suave } from '../dibujo/anima.ts';
 import { CINTA, colocar, giroRueda, ONDA, sitioDe, type Sitio } from '../dibujo/carretera.ts';
@@ -11,6 +11,7 @@ import './cartel.css';
 
 export interface PropiedadesCartel {
   nombre: string; // de la parada
+  nota?: string; // la distancia, en inicio
   bus: Proximo;
   ahora: number;
   directo: Directo['estado'];
@@ -21,7 +22,7 @@ const FUERZA = 3.7; // cuánto ondulan las cifras en reposo
 const FASE = 0.6;
 
 /** Cartel grande de un bus. Al cambiar de bus, el nuevo sube como una ola por encima del anterior. */
-export function Cartel({ nombre, bus, ahora, directo, modo }: PropiedadesCartel) {
+export function Cartel({ nombre, nota, bus, ahora, directo, modo }: PropiedadesCartel) {
   // Casi siempre hay una capa. Mientras sube la ola hay dos, o más si se elige otro bus a medias.
   const [capas, setCapas] = useState([{ id: 0, bus }]);
   const ultima = capas.at(-1)!;
@@ -32,13 +33,18 @@ export function Cartel({ nombre, bus, ahora, directo, modo }: PropiedadesCartel)
 
   const Nombre = modo === 'parada' ? 'h1' : 'span';
   return (
-    <div className={`cartel cartel-${modo}`}>
+    <div className={`cartel cartel-${modo}${nota ? ' cartel-con-nota' : ''}`}>
       <Nombre
         className={`cartel-nombre cartel-tinte ${enDosLineas(nombre) ? 'cartel-nombre-largo' : nombre.length > 25 ? 'cartel-nombre-medio' : ''}`}
         style={{ color: tintaDe(bus) }}
       >
         {nombre}
       </Nombre>
+      {nota && (
+        <span className="cartel-nota cartel-tinte" style={{ color: tintaDe(bus) }}>
+          {nota}
+        </span>
+      )}
       {capas.map((c) => (
         <Capa key={c.id} id={c.id} bus={c.bus} ahora={ahora} directo={directo} tapada={c.id !== ultima.id} alTapar={quitarTapadas} />
       ))}
@@ -52,8 +58,25 @@ export const enDosLineas = (nombre: string) => nombre.length > 33;
 /** Color de lo que se escribe encima del cartel de ese bus. */
 export const tintaDe = (bus: Proximo) => (bus.directo ? coloresDe(bus.linea).letra : 'var(--tinta)');
 
-function estadoDe(bus: Proximo, dia: string, directo: Directo['estado'], t: Traductor): string {
+const PACIENCIA = 600; // ms: con buena conexión el directo llega antes, y no hace falta decir nada
+
+/** Si el directo se está haciendo esperar. */
+function usarBuscando(directo: Directo['estado']): boolean {
+  const [tarda, ponerTarda] = useState(false);
+  useEffect(() => {
+    if (directo !== 'cargando') return;
+    const espera = setTimeout(() => ponerTarda(true), PACIENCIA);
+    return () => {
+      clearTimeout(espera);
+      ponerTarda(false);
+    };
+  }, [directo]);
+  return tarda && directo === 'cargando';
+}
+
+function estadoDe(bus: Proximo, dia: string, directo: Directo['estado'], buscando: boolean, t: Traductor): string {
   if (bus.directo) return t('comun.directo');
+  if (buscando && !dia) return t('comun.buscando_directo');
   if (directo === 'caido') return dia ? t('parada.dia_sin_directo', { dia }) : t('comun.sin_directo');
   if (directo === 'sin-conexion') return dia ? t('parada.dia_sin_conexion', { dia }) : t('comun.sin_conexion');
   return dia ? t('parada.dia_previsto', { dia }) : t('comun.previsto');
@@ -84,6 +107,7 @@ interface PropiedadesCapa {
 function Capa({ id, bus, ahora, directo, tapada, alTapar }: PropiedadesCapa) {
   const t = usarTextos();
   const v = vistaDe(bus, ahora, t);
+  const buscando = usarBuscando(directo);
   const vivo = bus.directo;
   const alto = vivo ? 140 : 118;
   const dibujo = useMemo(() => cifras(v.cifras, alto, vivo ? FUERZA : 0, FASE), [v.cifras, alto, vivo]);
@@ -178,7 +202,7 @@ function Capa({ id, bus, ahora, directo, tapada, alTapar }: PropiedadesCapa) {
           <span aria-hidden="true">{bus.linea.nombre}</span>
           <span className="oculto">{t('comun.linea', { linea: bus.linea.nombre })}</span>
         </span>
-        <span className="cartel-estado">{estadoDe(bus, v.dia, directo, t)}</span>
+        <span className="cartel-estado">{estadoDe(bus, v.dia, directo, buscando, t)}</span>
       </div>
       <div className="cartel-destino" style={{ fontSize: enU(talla(bus.destino)) }}>
         {bus.destino}

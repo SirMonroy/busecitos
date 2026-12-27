@@ -42,7 +42,7 @@ test('se sigue un viaje: la burbuja sale en todas las pestañas y cuenta las par
   await conAvisos(page);
   await seguirAlAeropuerto(page);
   await expect(burbuja(page)).toHaveCount(0); // ya se está viendo entero
-  await expect(page.getByText(/^Línea 2 a las \d\d:\d\d$/)).toBeVisible();
+  await expect(page.locator('.viaje-titulo')).toHaveText('Sube en Hórreo (Est. Intermodal)'); // la hora ya va en grande
   await expect(page.getByText('Previsto', { exact: true })).toBeVisible();
   for (const pestana of ['Paradas', 'Favoritas', 'Mapa', 'Más']) {
     await page.getByRole('link', { name: pestana, exact: true }).click();
@@ -118,6 +118,29 @@ test('si los avisos fallan lo dice y se puede repetir', async ({ page }) => {
   await expect(page.getByText('No se han podido activar los avisos.')).toBeVisible();
   await page.getByRole('button', { name: 'Activar avisos' }).click();
   await expect(page.getByText(/notificación que se actualiza sola/)).toBeVisible();
+});
+
+test('si la app se cerró mientras se activaban los avisos, al volver se pueden activar', async ({ page }) => {
+  await conAvisos(page);
+  await page.route('**/api/viajes', () => {}, { times: 1 }); // nunca responde
+  await seguirAlAeropuerto(page);
+  await expect(page.getByText('Activando los avisos…')).toBeVisible();
+  await page.reload();
+  await page.getByRole('button', { name: 'Activar avisos' }).click();
+  await expect(page.getByText(/notificación que se actualiza sola/)).toBeVisible();
+});
+
+test('si hay que ir andando a la parada, dice cuándo salir y cuenta igual que "Ir a"', async ({ page }) => {
+  await abrir(page, '/#/ir');
+  await elegir(page, 'Desde', 'obradoiro', /Obradoiro/);
+  await elegir(page, 'Hasta', 'aeropuerto', /^Aeropuerto/);
+  const falta = page.locator('.propuesta-resumen strong').first();
+  await expect(falta).toHaveText(/^Sal en \d+ min$/);
+  const texto = (await falta.textContent())!;
+  await page.getByRole('button', { name: 'Seguir este viaje' }).click();
+  await expect(page.locator('.viaje-titulo')).toHaveText(texto);
+  for (let i = 0; i < 70 && (await page.locator('.viaje-titulo').textContent()) !== 'Sal ya'; i++) await page.clock.runFor('00:01:00');
+  await expect(page.locator('.viaje-titulo')).toHaveText('Sal ya');
 });
 
 test('en un iPhone sin instalar explica que hay que instalarla', async ({ browser }) => {

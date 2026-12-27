@@ -80,7 +80,7 @@ Compactado son **76 trayectos y 75 perfiles de tiempo: unos 30 KB comprimidos** 
 - Calcula en `Europe/Madrid`, aunque el móvil esté en otra zona, y ten en cuenta los cambios de hora.
 - Hay nombres cortados en origen, también en la web oficial: líneas 2 ("Hórreo ( Estación"), 10 ("Puerto de"), 5A ("Pardac"), C5 y C6 ("C. Norte -") y la parada `000638` ("st. Aerop"). Los de 2, 10 y 5A se completan con los destinos y paradas del propio GTFS; el final de C5 y C6 no se conoce. Corrígelos en un `overrides.json`, no en el código.
 - Los colores de línea vienen en `routes.txt`. En las circulares, `route_text_color` funciona bien. En las líneas 3, 5, 5A, 7 y 9 no: es blanco sobre un color claro (contraste de 2,3 a 3,4; el mínimo es 4,5). La 1 (4,29) y la 1A (4,499) tampoco llegan con blanco. Por eso el color de la letra sale de la tabla de "Estilo", no de `route_text_color`.
-- La fuente no identifica cada viaje; el feed lo deduce y a veces falla. Una llegada puede cambiar de `trip_id` o desaparecer.
+- La fuente no identifica cada viaje; el feed lo deduce y a veces falla. Una llegada puede cambiar de `trip_id` o desaparecer. Por eso `core/llegadas.ts` (`casar`) empareja cada llegada con su viaje del horario por número o, si no, por línea, destino y hora: un bus sale una sola vez.
 - Las predicciones de 2 a 5 min salen hasta 1 min adelantadas a propósito. No añadas otro margen encima.
 - Tarifas incluidas: billete 1,00 €, escolar 0,55 €, bono ordinario 0,36 €, juvenil 0,20 €, infantil gratis. La línea 2 (aeropuerto) tiene tarifa propia que **no está publicada**: muestra "consulta la tarifa".
 - No hay datos de accesibilidad. No afirmes nada sobre rampas.
@@ -146,11 +146,11 @@ Móvil (PWA)
 
 Barra inferior con cinco pestañas: **Paradas**, **Favoritas**, **Mapa**, **Ir a** y **Más**. Más aún no tiene avisos sueltos: cada parte se añade en su fase, sin botones que no hagan nada.
 
-1. **Paradas** (inicio): buscador por nombre o código, sin distinguir tildes, y las paradas cercanas. Guarda en el móvil las 5 últimas búsquedas, y una favorita se encuentra también por su nombre propio.
+1. **Paradas** (inicio): buscador por nombre o código, sin distinguir tildes, y las paradas cercanas. Guarda en el móvil las 5 últimas búsquedas, y una favorita se encuentra también por su nombre propio. Sin buscar nada, enseña tus favoritas y la parada más cercana con su distancia; si no tienes ninguna, cómo se lee y un botón a «Ir a».
 2. **Favoritas**: solo las marcadas con la estrella, cada una con el nombre que se le quiera poner. Pestaña propia, decidido el 27-12-2026. En «Editar» se ordenan, se quitan y se les pone nombre.
 3. **Mapa**: paradas y buses en vivo, con filtro por línea. Al tocar una parada salen sus próximos buses, y desde ahí se abre su detalle. Un bus con más de 60 s sin noticias se atenúa, y con más de 3 min desaparece. Faltan los trazados: el horario compacto no los lleva.
 4. **Ir a**: origen, destino y hora de salida o llegada.
-5. **Más**: líneas y horarios (salidas de cada trayecto por día, desde su primera parada), avisos activos, idioma, tema, ayuda para instalar, acerca de.
+5. **Más**: líneas y horarios (salidas de cada trayecto por día, desde su primera parada), avisos activos, idioma, tema, ayuda para instalar, acerca de. Enlaza `privacidad.html` y `ayuda.html`, dos páginas sueltas con los dos idiomas que se leen también sin JavaScript. Si cambia lo que se guarda o a quién se le pide algo, hay que cambiar la de privacidad.
 
 **Detalle de parada** (la pantalla más importante): por cada bus, línea con su color, destino, minutos en grande, si es en directo o previsto, y un botón "Avísame".
 
@@ -162,6 +162,7 @@ Con esas mismas horas se calcula a cuántas paradas está el bus y por dónde va
 
 | Situación | Qué se ve |
 |---|---|
+| Preguntando por el directo | Horario y "Buscando directo…" |
 | Tiempo real correcto | "4 min" con indicador de directo |
 | Viaje sin bus asignado | "18:32 previsto" |
 | Tiempo real caído o con más de 60 s | Horario y el texto "Sin datos en directo" |
@@ -179,7 +180,8 @@ Desenfadado como el nombre, pero legible de un vistazo y al sol: números grande
 
 - **Regla principal:** con color y cifras onduladas, el bus va en directo; en blanco (negro en modo oscuro), con cifras rectas y trazo discontinuo, es solo el horario. En el detalle de parada lo dice además un texto: "En directo", "Previsto" o "Sin datos en directo". En inicio también lo dice el cartel grande; en las filas, por espacio, solo se distingue por el color y por mostrar hora en vez de minutos.
 - **Color:** cada línea tiene tres: fondo (el oficial), letra y onda. La onda es adorno, nunca lleva texto encima (ojo en inicio cuando los minutos tienen dos cifras: casi se tocan). Lo demás es neutro: papel `#FFFFFF` y tinta `#17101A` en claro, `#121014` y `#F6F2F4` en oscuro.
-- **Carretera:** una cinta blanca que se pliega. El bus rueda por ella y está más cerca del poste cuanto menos falta.
+- **Carretera:** una cinta blanca que se pliega. El bus rueda por ella y está más cerca del poste cuanto menos falta. En pantallas de menos de 740 px de alto el cartel de parada es más bajo, para que se vean los siguientes buses.
+- **Ampliado:** con la pantalla al 200 % nada se sale ni se pisa (`pruebas/ampliada.spec.ts`).
 - **Formas:** bloques de color con esquinas rectas; etiquetas, botones y pestañas en forma de píldora. Sin sombras ni degradados.
 - **Letra:** Familjen Grotesk para los textos (14 px como mínimo) y Sofia Sans Extra Condensed 900 para las cifras. Las dos son libres (OFL) y van dentro de la app, para que funcione sin conexión y sin pedir nada a Google.
 - **Cifras onduladas:** se dibujan con los contornos de la fuente. La onda es suave en reposo, y más suave aún en las cifras pequeñas.
@@ -231,6 +233,8 @@ El fondo se lee de `routes.txt`; aquí está para comprobarlo. Si un color ofici
 - Hasta 2 transbordos, 2 min mínimos para cambiar de bus y caminata configurable (15 min por defecto, en todo el viaje).
 - Al principio, caminata = distancia en línea recta x 1,3 a 4,5 km/h. Indica que es aproximada: Santiago tiene cuestas.
 - Devuelve hasta 3 opciones (llega antes, menos transbordos, menos caminar) y también "ir andando" si compensa.
+- No propone andar más por ganar segundos (`masComoda`), y siempre dice cuánto se espera. Si dentro del límite hay que esperar más de 45 min y andando hasta 30 min se ganan al menos 45, lo ofrece primero y dice que se anda más de lo pedido.
+- La ruta se guarda dos horas en `sessionStorage`, sin la posición, para no perderla al recargar.
 - Las rutas se eligen con el horario. La opción abierta sigue sus buses en directo con `/api/llegadas` (los que salen en la próxima hora) y avisa si un transbordo peligra. Elegir ya con los retrasos queda pendiente: hace falta `/api/retrasos`.
 - El plan no cambia solo mientras se sigue: se recalcula al cambiar algo o al pulsar "Actualizar".
 - Cada opción dice en cuánto hay que salir y dibuja lo que dura cada parte. "Antes" y "Más tarde" buscan otros buses, y el viaje se puede compartir como texto.
@@ -250,7 +254,8 @@ Pedido el 27-12-2026: algo siempre a la vista desde que se elige un trayecto, co
 - `core/seguimiento.ts` calcula lo mismo para la app y para el servidor. Las paradas que quedan salen del horario más el retraso del bus: son aproximadas. No se sabe si la persona ha subido de verdad.
 - Servidor: un Durable Object por móvil (su nombre es la huella de la suscripción). Duerme hasta 10 min antes de tener que salir y luego mira cada 30 s, unas 160 filas escritas en un viaje de 40 min. El límite más cercano es el de duración (13.000 GB-s al día): da para unos 40 viajes diarios en el peor caso, calculado y sin medir.
 - La clave VAPID la crea `publicar.yml` la primera vez y la guarda como secreto de Cloudflare. No se cambia: los móviles suscritos dejarían de recibir avisos.
-- Solo se escribe a los servidores de notificaciones de `AVISADORES` (`config.ts`).
+- Solo se escribe a los servidores de notificaciones de `AVISADORES` (`config.ts`). Se rechazan las claves que no son un punto de la curva y lo que llega desde la página de otra web (`Origin`). Falta un límite por persona: la documentación de Cloudflare no aclara si el suyo entra en el plan gratuito.
+- Al despertar, o queda otro despertador puesto o se borra todo, también si algo falla. Cinco rechazos seguidos del servidor de notificaciones lo borran.
 
 ### Avisos
 
@@ -269,7 +274,7 @@ Dos tipos: **"Tu bus llega"** (faltan X min) y **"Sal ya"** (tiempo de llegada m
 
 - La ubicación no sale del móvil. Favoritos e historial, tampoco. La única excepción es el texto de una calle, que pasa por nuestro servidor hasta CartoCiudad al pulsar "Buscar la calle"; no se guarda.
 - El móvil pide las calles del mapa directamente a OpenFreeMap, que recibe la zona que se mira (no la ubicación, aunque al pulsar "Dónde estoy" la zona es la de alrededor). Se explica en "Acerca de".
-- El servidor solo guarda la suscripción push, los buses y las paradas del viaje que se sigue, y lo borra al llegar, al dejarlo o media hora después de la hora de llegada. El origen y el destino no salen del móvil.
+- El servidor solo guarda la suscripción push, los buses y las paradas del viaje que se sigue, y lo borra al llegar, al dejarlo o media hora después de la hora de llegada. Los errores quedan en el registro de Cloudflare hasta 7 días, sin las peticiones (`invocation_logs: false`) y sin nada de las calles buscadas. El origen y el destino no salen del móvil.
 - Sin cookies ni rastreadores. Ninguna clave en el repositorio.
 
 ## Estructura
@@ -279,7 +284,7 @@ config.ts   todas las direcciones externas
 app/        PWA (pantallas, componentes, estado, dibujo, mapa, i18n)
 core/       lógica pura: horarios, fechas, planificador
 worker/     proxy, seguimiento del viaje, push
-data/       conversor GTFS -> JSON, overrides.json, sitios.json
+data/       conversor GTFS -> JSON, vigilar.ts, overrides.json, sitios.json
 fixtures/   GTFS y respuestas guardadas para las pruebas
 pruebas/    pruebas de pantalla (Playwright)
 docs/       imágenes del diseño aprobado
@@ -321,7 +326,9 @@ Hecho cuando: responde en menos de 1 s y 10 trayectos conocidos dan resultados r
 
 Usa respuestas guardadas en `fixtures/`; las pruebas no llaman a los servidores reales.
 
-La actualización nocturna no debe desplegar si el GTFS está vacío, caducado o pierde más del 20 % de viajes. En ese caso conserva el anterior y avísame.
+La actualización del horario (dos veces al día) no debe desplegar si el GTFS está vacío, caducado, pierde más del 20 % de viajes o de paradas, o si una línea desaparece o pierde más de la mitad de sus viajes. En ese caso conserva el anterior y avísame. Si el cambio es de verdad, se lanza "Actualizar horarios" a mano marcando "Publicar aunque falten líneas". Antes de publicar pasa los tipos y `npm test`.
+
+"Vigilar la app" mira dos veces al día, y después de cada publicación, si la app publicada responde (`npm run vigilar`). GitHub avisa por correo si falla.
 
 ## Primer paso
 

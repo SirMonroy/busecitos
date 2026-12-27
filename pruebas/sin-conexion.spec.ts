@@ -44,7 +44,7 @@ test('se abre sin conexión después de la primera visita y enseña horarios', a
   await page.reload();
   await expect(page.getByText(`Parada ${SENRA}`)).toBeVisible();
   await expect(page.getByText('Puerto de Conxo').first()).toBeVisible();
-  await expect(page.getByText('En directo')).toHaveCount(0);
+  await expect(page.locator('.parada').getByText('En directo')).toHaveCount(0);
 });
 
 test('de principio a fin: buscar, abrir, favorita, volver y recargar sin conexión', async ({ page, context }) => {

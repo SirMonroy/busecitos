@@ -135,6 +135,9 @@ async function comprobar(): Promise<void> {
 }
 
 export function iniciarSeguimiento(): void {
+  // Si la app se cerró mientras se activaban, nadie va a terminar de hacerlo: "fallo" ofrece el botón para repetir.
+  const s = seguido.leer();
+  if (s?.avisos === 'activando') seguido.poner({ ...s, avisos: 'fallo' });
   void comprobar();
   document.addEventListener('visibilitychange', () => void comprobar());
   navigator.serviceWorker?.addEventListener('message', (e: MessageEvent<{ tipo?: string; id?: string }>) => {

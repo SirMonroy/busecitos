@@ -18,8 +18,33 @@ export interface Viaje {
   pedido: number; // cuándo se cambió algo por última vez
 }
 
-// Solo en la memoria de esta página: a dónde vas ni se guarda ni se envía.
-let viaje: Viaje = { desde: null, hasta: null, modo: 'ahora', hora: 0, pedido: 0 };
+// A dónde vas no se envía. Se guarda en sessionStorage, que el navegador borra al cerrar la app, para no perder la
+// ruta si la página se recarga. Dura dos horas, y de "Mi ubicación" no se guarda dónde es: se vuelve a pedir.
+const CLAVE = 'busecitos.ruta';
+const DURA = 2 * 3600;
+const VACIO: Viaje = { desde: null, hasta: null, modo: 'ahora', hora: 0, pedido: 0 };
+
+const sinPosicion = (l: Lugar | null): Lugar | null => (l?.tipo === 'ubicacion' ? { tipo: 'ubicacion', punto: null, vieja: { estado: 'apagada' } } : l);
+
+const esLugar = (x: unknown): boolean => {
+  if (x === null) return true;
+  const { tipo, nombre, punto } = x as { tipo?: unknown; nombre?: unknown; punto?: Partial<Punto> | null };
+  return tipo === 'ubicacion' ? punto === null : tipo === 'sitio' && typeof nombre === 'string' && Number.isFinite(punto?.lat) && Number.isFinite(punto?.lon);
+};
+
+function recuperar(): Viaje {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(CLAVE) ?? 'null') as Viaje | null;
+    const reciente = !!v && Number.isFinite(v.hora) && Date.now() / 1000 - v.pedido < DURA;
+    if (reciente && ['ahora', 'salir', 'llegar'].includes(v.modo) && esLugar(v.desde) && esLugar(v.hasta)) return v;
+    sessionStorage.removeItem(CLAVE);
+  } catch {
+    // Sin permiso para guardar, o dato roto.
+  }
+  return VACIO;
+}
+
+let viaje = recuperar();
 const oyentes = new Set<() => void>();
 const suscribir = (f: () => void) => {
   oyentes.add(f);
@@ -32,6 +57,11 @@ export const ahoraMismo = () => Math.floor(Date.now() / 1000);
 export function cambiarViaje(cambio: Partial<Viaje>): void {
   viaje = { ...viaje, ...cambio, pedido: ahoraMismo() };
   if (viaje.modo === 'ahora') viaje.hora = viaje.pedido;
+  try {
+    sessionStorage.setItem(CLAVE, JSON.stringify({ ...viaje, desde: sinPosicion(viaje.desde), hasta: sinPosicion(viaje.hasta) }));
+  } catch {
+    // Sigue valiendo mientras no se recargue.
+  }
   oyentes.forEach((f) => f());
 }
 
