@@ -108,6 +108,28 @@ describe('llegar a una hora', () => {
   });
 });
 
+describe('calidad de las propuestas', () => {
+  const sitios = [OBRADOIRO, CLINICO, AEROPUERTO, INTERMODAL, CULTURA, '000107', '000138', '000409', '000660', '000293', '000280'];
+  const planes = sitios.flatMap((o) => sitios.filter((d) => d !== o).flatMap((d) => (['salir', 'llegar'] as const).flatMap((modo) => ['08:15', '14:30', '21:00'].map((h) => plan(o, d, a(h), modo)))));
+
+  it('ningún bus peor que ir andando', () => {
+    for (const { opciones, andando } of planes) {
+      for (const o of opciones) {
+        comprobar(o);
+        if (!andando) continue;
+        expect(o.andando).toBeLessThan(andando.andando);
+        if (andando.andando <= 900) expect(o.llega - o.sale).toBeLessThan(andando.andando);
+      }
+    }
+  });
+  it('no hace bajar para volver a coger la misma línea', () => {
+    for (const { opciones } of planes) for (const o of opciones) expect(buses(o).some((b, i, l) => b.linea === l[i - 1]?.linea)).toBe(false);
+  });
+  it('casi todos los viajes tienen propuesta', () => {
+    expect(planes.filter((p) => !p.opciones.length && p.andando!.andando > 900)).toEqual([]);
+  });
+});
+
 describe('casos límite', () => {
   it('mismo origen y destino', () => {
     expect(plan(SENRA, SENRA, a('10:00'))).toEqual({ estado: 'mismo-sitio', opciones: [], andando: null });

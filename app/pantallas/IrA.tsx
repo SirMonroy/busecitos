@@ -163,7 +163,7 @@ function Resultados({ indice, viaje, destino }: { indice: Indice; viaje: Viaje; 
       ) : (
         <>
           {!opciones.length && (
-            <p role="status" className="ir-linea">{fuera ? t('ir.fuera_horario', { fecha: fechaLarga(horario.hasta, lengua) }) : t(plan.opciones.length ? 'ir.ya_no_llegas' : 'ir.sin_ruta')}</p>
+            <p role="status" className="ir-linea">{fuera ? t('ir.fuera_horario', { fecha: fechaLarga(horario.hasta, lengua) }) : t(plan.opciones.length ? 'ir.ya_no_llegas' : apetece ? 'ir.cerca' : 'ir.sin_ruta')}</p>
           )}
           <ul className="ir-propuestas">
             {lista.map((o) => (

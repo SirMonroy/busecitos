@@ -202,3 +202,12 @@ test('cabe en un móvil estrecho', async ({ page }) => {
   const sobra = await propuestas(page).evaluateAll((botones) => Math.max(...botones.map((b) => b.scrollWidth - b.clientWidth)));
   expect(sobra).toBe(0);
 });
+
+test('si está al lado propone ir andando', async ({ page }) => {
+  await abrir(page, '/#/ir');
+  await elegir(page, 'Desde', 'obradoiro', /^Praza do Obradoiro/);
+  await elegir(page, 'Hasta', 'alameda', /^Alameda/);
+  await expect(page.getByText('Está cerca: ningún bus te lleva antes que andando.')).toBeVisible();
+  await expect(propuestas(page)).toHaveCount(1);
+  await expect(propuestas(page)).toHaveAccessibleName(/Andando$/);
+});
