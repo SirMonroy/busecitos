@@ -1,0 +1,168 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FUENTES, USER_AGENT } from '../config.ts';
+import { leerLlegadas } from '../core/llegadas.ts';
+import llegadasSenra from '../fixtures/llegadas-000599.json' with { type: 'json' };
+import salud from '../fixtures/salud.json' with { type: 'json' };
+
+const SENRA = '000599';
+const CLINICO = '000278';
+const AHORA = Date.parse(salud.last_poll) + 2_000;
+
+type Respuesta = () => Response | Promise<Response>;
+const json = (dato: unknown, status = 200): Respuesta => () => Response.json(dato, { status });
+
+/** Una fuente que no contesta hasta que se corta la petición, como hace fetch de verdad. */
+const nuncaResponde = (_url: string, { signal }: RequestInit) =>
+  new Promise<Response>((_, fallar) => signal!.addEventListener('abort', () => fallar(signal!.reason)));
+
+let fuente: { llegadas: Respuesta | typeof nuncaResponde; salud: Respuesta | typeof nuncaResponde };
+const fetchFalso = vi.fn(async (url: string, opciones: RequestInit) => (url === FUENTES.salud ? fuente.salud : fuente.llegadas)(url, opciones));
+let pedir: (ruta: string, opciones?: RequestInit) => Promise<Response>;
+
+const llamadas = (url: string) => fetchFalso.mock.calls.filter(([u]) => u === url).length;
+
+beforeEach(async () => {
+  fuente = { llegadas: json(llegadasSenra), salud: json(salud) };
+  fetchFalso.mockClear();
+  vi.stubGlobal('fetch', fetchFalso);
+  vi.useFakeTimers({ now: AHORA, toFake: ['Date'] });
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  vi.resetModules(); // cada prueba, con la memoria del Worker vacía
+  const { default: worker } = await import('./index.ts');
+  const atender = worker.fetch as unknown as (peticion: Request) => Promise<Response>;
+  pedir = (ruta, opciones) => atender(new Request(`https://busecitos.example${ruta}`, opciones));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+async function esperarSinDirecto(r: Response) {
+  expect(r.status).toBe(502);
+  expect(r.headers.get('Cache-Control')).toBe('no-store');
+  expect(await r.json()).toEqual({ error: 'sin_directo' });
+}
+
+describe('GET /api/llegadas/:stopId', () => {
+  it('da las llegadas y la edad de los datos', async () => {
+    const r = await pedir(`/api/llegadas/${SENRA}`);
+    expect(r.status).toBe(200);
+    expect(r.headers.get('Cache-Control')).toBe('no-store');
+    expect(await r.json()).toEqual({ edad: 2, llegadas: leerLlegadas(llegadasSenra) });
+  });
+
+  it('se identifica ante la fuente y pide a Cloudflare que guarde 10 s lo que esté bien', async () => {
+    await pedir(`/api/llegadas/${SENRA}`);
+    expect(fetchFalso.mock.calls.map(([url]) => url).sort()).toEqual([FUENTES.llegadas(SENRA), FUENTES.salud].sort());
+    for (const [, opciones] of fetchFalso.mock.calls) {
+      expect(opciones).toMatchObject({
+        headers: { 'User-Agent': USER_AGENT },
+        cf: { cacheTtl: 10, cacheEverything: true, cacheTtlByStatus: { '300-599': -1 } },
+      });
+    }
+  });
+
+  it('una parada sin buses da una lista vacía, no un error', async () => {
+    fuente.llegadas = json([]);
+    const r = await pedir(`/api/llegadas/${SENRA}`);
+    expect(r.status).toBe(200);
+    expect(await r.json()).toEqual({ edad: 2, llegadas: [] });
+  });
+
+  it('con last_poll viejo responde igual y lo dice en la edad', async () => {
+    fuente.salud = json({ ...salud, last_poll: '2026-12-27T11:47:40+01:00' });
+    expect(await (await pedir(`/api/llegadas/${SENRA}`)).json()).toMatchObject({ edad: 600 });
+  });
+
+  it('la edad nunca es negativa, aunque el reloj de la fuente vaya adelantado', async () => {
+    vi.setSystemTime(AHORA - 10_000);
+    expect(await (await pedir(`/api/llegadas/${SENRA}`)).json()).toMatchObject({ edad: 0 });
+  });
+});
+
+describe('si la fuente falla', () => {
+  it.each(['llegadas', 'salud'] as const)('%s tarda más de 5 s', async (cual) => {
+    const corte = new AbortController();
+    const limite = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(corte.signal);
+    fuente[cual] = nuncaResponde;
+    const r = pedir(`/api/llegadas/${SENRA}`);
+    corte.abort(new DOMException('tarda demasiado', 'TimeoutError'));
+    await esperarSinDirecto(await r);
+    expect(limite).toHaveBeenCalledWith(5_000);
+  });
+
+  it.each([
+    ['llegadas con error 500', { llegadas: json([], 500) }],
+    ['llegadas con error 404', { llegadas: json([], 404) }],
+    ['llegadas sin conexión', { llegadas: () => Promise.reject(new TypeError('sin conexión')) }],
+    ['llegadas con JSON roto', { llegadas: () => new Response('[{"trip_id": "0000') }],
+    ['llegadas con otra forma', { llegadas: json([{ trip_id: 'x' }]) }],
+    ['/health caído', { salud: json(salud, 503) }],
+    ['/health con JSON roto', { salud: () => new Response('<html>') }],
+    ['/health sin last_poll', { salud: json({ ...salud, last_poll: null }) }],
+    ['/health vacío', { salud: json(null) }],
+  ] satisfies [string, Partial<typeof fuente>][])('%s', async (_, cambios) => {
+    Object.assign(fuente, cambios);
+    await esperarSinDirecto(await pedir(`/api/llegadas/${SENRA}`));
+  });
+});
+
+describe('caché', () => {
+  it('dos peticiones seguidas solo llaman una vez a la fuente, y la edad sigue contando', async () => {
+    await pedir(`/api/llegadas/${SENRA}`);
+    vi.setSystemTime(AHORA + 9_000);
+    expect(await (await pedir(`/api/llegadas/${SENRA}`)).json()).toMatchObject({ edad: 11 });
+    expect(llamadas(FUENTES.llegadas(SENRA))).toBe(1);
+    expect(llamadas(FUENTES.salud)).toBe(1);
+  });
+
+  it('a los 10 s vuelve a preguntar', async () => {
+    await pedir(`/api/llegadas/${SENRA}`);
+    vi.setSystemTime(AHORA + 10_000);
+    await pedir(`/api/llegadas/${SENRA}`);
+    expect(llamadas(FUENTES.llegadas(SENRA))).toBe(2);
+    expect(llamadas(FUENTES.salud)).toBe(2);
+  });
+
+  it('cada parada tiene su copia; /health es común', async () => {
+    await pedir(`/api/llegadas/${SENRA}`);
+    fuente.llegadas = json([]);
+    expect(await (await pedir(`/api/llegadas/${CLINICO}`)).json()).toMatchObject({ llegadas: [] });
+    expect(llamadas(FUENTES.llegadas(CLINICO))).toBe(1);
+    expect(llamadas(FUENTES.salud)).toBe(1);
+  });
+
+  it('no guarda los errores', async () => {
+    fuente.llegadas = json([], 500);
+    await esperarSinDirecto(await pedir(`/api/llegadas/${SENRA}`));
+    fuente.llegadas = json(llegadasSenra);
+    expect((await pedir(`/api/llegadas/${SENRA}`)).status).toBe(200);
+  });
+});
+
+describe('peticiones que no llegan a la fuente', () => {
+  afterEach(() => expect(fetchFalso).not.toHaveBeenCalled());
+
+  it.each([
+    ['parada inexistente', '/api/llegadas/999999'],
+    ['parada sin los ceros', '/api/llegadas/599'],
+    ['sin parada', '/api/llegadas/'],
+    ['una URL', '/api/llegadas/https://example.com/x'],
+    ['una URL codificada', '/api/llegadas/https%3A%2F%2Fexample.com%2Fx'],
+    ['subir de carpeta', `/api/llegadas/..%2F${SENRA}`],
+    ['algo detrás de la parada', `/api/llegadas/${SENRA}/otra`],
+    ['otra ruta', '/api/buses'],
+  ])('404: %s', async (_, ruta) => {
+    const r = await pedir(ruta);
+    expect(r.status).toBe(404);
+    expect(await r.json()).toEqual({ error: 'no_encontrado' });
+  });
+
+  it.each(['POST', 'PUT', 'DELETE', 'HEAD'])('405: %s', async (method) => {
+    const r = await pedir(`/api/llegadas/${SENRA}`, { method });
+    expect(r.status).toBe(405);
+    expect(r.headers.get('Allow')).toBe('GET');
+  });
+});

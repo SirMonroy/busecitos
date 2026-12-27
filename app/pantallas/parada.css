@@ -1,0 +1,115 @@
+.parada {
+  --arriba: env(safe-area-inset-top, 0px);
+  position: fixed;
+  z-index: 10; /* por encima del inicio y por debajo del menú */
+  inset: 0;
+  container-type: inline-size;
+  outline: none;
+}
+.parada-fondo {
+  position: absolute;
+  inset: 0;
+  background: var(--papel);
+}
+.parada-rollo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+.parada-columna {
+  width: var(--ancho);
+  min-height: 100%;
+  margin-left: calc(50cqw - var(--ancho) / 2); /* no se mueve aunque salga la barra de desplazamiento */
+  padding-bottom: calc(var(--menu) + 16px);
+}
+.parada-heroe {
+  position: relative;
+  z-index: 1;
+}
+.parada-heroe > [role='group'] { outline: none; }
+
+.parada-volver, .parada-favorita {
+  position: absolute;
+  z-index: 2;
+  top: calc(11 * var(--u) + var(--arriba));
+  display: grid;
+  place-items: center;
+  width: max(44px, calc(48 * var(--u)));
+  height: max(44px, calc(48 * var(--u)));
+}
+.parada-volver { left: calc(8 * var(--u)); }
+.parada-favorita { right: calc(10 * var(--u)); }
+.parada-volver svg { width: calc(26 * var(--u)); }
+.parada-favorita svg { width: calc(28 * var(--u)); }
+.parada-volver:focus-visible, .parada-favorita:focus-visible { outline-offset: -5px; }
+
+.parada-codigo {
+  position: absolute;
+  z-index: 1;
+  left: calc(60 * var(--u));
+  top: calc(38.3 * var(--u) + var(--arriba));
+  font: 500 max(14px, calc(15 * var(--u)))/1.2 var(--letra-texto);
+}
+/* Debajo de un nombre en dos líneas */
+.parada-codigo-largo { top: calc(13 * var(--u) + 2.2 * max(14px, calc(17 * var(--u))) + var(--arriba)); }
+
+.parada-sin-cartel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  padding: calc(13 * var(--u) + var(--arriba)) calc(20 * var(--u)) 0;
+}
+.parada-sin-cartel h1 {
+  min-height: calc(48 * var(--u));
+  margin: 0 calc(40 * var(--u));
+  font-size: calc(23 * var(--u));
+  line-height: 1.1;
+  letter-spacing: -.02em;
+}
+.parada-codigo-suelto {
+  margin-top: -20px;
+  color: var(--suave);
+}
+.parada-horario {
+  padding: 16px calc(20 * var(--u));
+  color: var(--suave);
+}
+
+/* Movimiento */
+.parada-heroe { transition: transform 480ms var(--crece), clip-path 480ms var(--crece), opacity 140ms ease; }
+.parada-heroe :is(.cartel-escena, .cartel-etiquetas, .cartel-destino, .cartel-numero, .cartel-unidad) { transition: transform 480ms var(--crece); }
+.parada-heroe .cartel-nombre { transition: transform 480ms var(--crece), color 140ms ease 210ms; }
+.parada-lista { transition: transform 480ms var(--crece), opacity 220ms ease; }
+.parada-mando { transition: color 140ms ease 210ms, opacity 220ms ease; }
+.parada, .parada-fondo { transition: opacity 220ms ease; }
+
+.parada[data-pose='abierta'] .parada-heroe { clip-path: inset(0 0 0 0); }
+.parada:is([data-pose='cartel'], [data-pose='fila']) {
+  .parada-heroe { transform: translateY(calc(var(--desde) - var(--arriba))); }
+  .parada-fondo, .parada-lista, .parada-mando { opacity: 0; }
+  .parada-lista { transform: translateY(calc(40 * var(--u))); }
+}
+.parada[data-pose='cartel'] .parada-heroe { clip-path: inset(var(--arriba) 0 calc(190 * var(--u)) 0); }
+.parada[data-pose='fila'] {
+  .parada-heroe {
+    clip-path: inset(var(--arriba) 0 calc(100% - var(--arriba) - var(--alto)) 0);
+    opacity: 0;
+    transition: transform 480ms var(--crece), clip-path 480ms var(--crece), opacity 140ms ease 340ms;
+  }
+  .cartel-nombre { transform: translate(calc(-40 * var(--u)), 0); }
+}
+.parada[data-pose='fundida'] { opacity: 0; }
+
+.parada-de-golpe, .parada-de-golpe * { transition: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .parada:is([data-pose='cartel'], [data-pose='fila']) {
+    opacity: 0;
+    .parada-heroe, .parada-lista { transform: none; clip-path: none; opacity: 1; }
+    .parada-fondo, .parada-mando { opacity: 1; }
+    :is(.cartel-escena, .cartel-etiquetas, .cartel-destino, .cartel-numero, .cartel-unidad, .cartel-nombre) { transform: none; }
+  }
+  .parada-heroe, .parada .parada-heroe, .parada-heroe *, .parada-lista { transition: none; }
+}

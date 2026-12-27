@@ -1,0 +1,9 @@
+# Cabeceras que pone Cloudflare al servir los archivos.
+/*
+  Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+
+# Llevan una huella en el nombre: si cambia el contenido, cambia el nombre.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

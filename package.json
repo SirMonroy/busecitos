@@ -6,21 +6,35 @@
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=26"
+    "node": ">=24"
   },
   "scripts": {
     "test": "vitest run",
-    "tipos": "tsc -p tsconfig.json && tsc -p core/tsconfig.json && tsc -p worker/tsconfig.json",
+    "pantallas": "vite build && playwright test",
+    "tipos": "tsc && tsc -p core && tsc -p worker && tsc -p app",
     "datos": "node data/actualizar.ts",
-    "dev": "wrangler dev",
-    "desplegar": "wrangler deploy"
+    "construir": "vite build",
+    "dev": "vite build && wrangler dev",
+    "interfaz": "vite",
+    "desplegar": "vite build && wrangler deploy"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261223.1",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
     "fflate": "^0.8.4",
     "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2",
+    "workbox-window": "^7.4.1",
     "wrangler": "^4.177.0"
   }
 }

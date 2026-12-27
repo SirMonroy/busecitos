@@ -4,6 +4,7 @@ import type { GrupoViajes, Horario, Linea } from './tipos.ts';
 /** Un bus pasando por una parada, según el horario. */
 export interface Paso {
   hora: number; // segundos Unix
+  salida: number; // cuándo sale el viaje de su cabecera
   linea: Linea;
   destino: string;
   viaje: string; // trip_id, para casarlo con el tiempo real
@@ -20,6 +21,7 @@ interface PasoPosible {
 export interface Indice {
   horario: Horario;
   porParada: Map<string, PasoPosible[]>;
+  calculados: Map<string, Paso[]>; // pasosDelDia ya hechos: la app los pide cada pocos segundos
 }
 
 /** Posiciones de los servicios que circulan ese día. */
@@ -45,11 +47,14 @@ export function crearIndice(horario: Horario): Indice {
       porParada.get(horario.paradas[p]![0])!.push({ grupo, retraso, final: i === paradas.length - 1 });
     });
   }
-  return { horario, porParada };
+  return { horario, porParada, calculados: new Map() };
 }
 
 /** Todos los pasos por una parada en un día de servicio, en orden. */
-export function pasosDelDia({ horario, porParada }: Indice, stopId: string, fecha: string): Paso[] {
+export function pasosDelDia({ horario, porParada, calculados }: Indice, stopId: string, fecha: string): Paso[] {
+  const clave = `${stopId} ${fecha}`;
+  const hecho = calculados.get(clave);
+  if (hecho) return hecho;
   const activos = serviciosActivos(horario, fecha);
   const pasos: Paso[] = [];
   for (const { grupo, retraso, final } of porParada.get(stopId) ?? []) {
@@ -59,6 +64,7 @@ export function pasosDelDia({ horario, porParada }: Indice, stopId: string, fech
     grupo.salidas.forEach((salida, i) => {
       pasos.push({
         hora: aInstante(fecha, salida + retraso),
+        salida: aInstante(fecha, salida),
         linea,
         destino: trayecto.destino,
         viaje: `${linea.id}_${trayecto.id}_${grupo.numeros[i]}`,
@@ -67,7 +73,9 @@ export function pasosDelDia({ horario, porParada }: Indice, stopId: string, fech
       });
     });
   }
-  return pasos.sort((a, b) => a.hora - b.hora || (a.viaje < b.viaje ? -1 : 1));
+  pasos.sort((a, b) => a.hora - b.hora || (a.viaje < b.viaje ? -1 : 1));
+  calculados.set(clave, pasos);
+  return pasos;
 }
 
 /** Próximos buses que se pueden coger. Si hoy no quedan, sigue con los días siguientes. */
@@ -83,4 +91,10 @@ export function proximasSalidas(indice: Indice, stopId: string, ahora: number, m
     salidas.sort((a, b) => a.hora - b.hora);
   }
   return salidas.slice(0, maximo);
+}
+
+/** Líneas que se pueden coger en una parada, en el orden del horario. */
+export function lineasDeParada({ horario, porParada }: Indice, stopId: string): Linea[] {
+  const lineas = new Set((porParada.get(stopId) ?? []).filter((p) => !p.final).map((p) => horario.trayectos[p.grupo.trayecto]!.linea));
+  return [...lineas].sort((a, b) => a - b).map((i) => horario.lineas[i]!);
 }
