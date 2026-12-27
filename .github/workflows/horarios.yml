@@ -1,0 +1,43 @@
+name: Actualizar horarios
+
+# Si el horario nuevo no es válido, "npm run datos" falla, no se toca nada y GitHub avisa por correo.
+on:
+  schedule:
+    - cron: '23 3 * * *' # de madrugada; la fuente se revisa a las 17:15 UTC
+  workflow_dispatch: # botón para lanzarlo a mano
+
+permissions:
+  contents: write
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency: publicar
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: Descargar, convertir y validar
+        id: datos
+        run: npm run datos
+      # Primero publicar y después guardar: si falla la publicación, mañana se vuelve a intentar.
+      - name: Publicar en Cloudflare
+        if: steps.datos.outputs.cambiado == 'true' && env.CLOUDFLARE_API_TOKEN != ''
+        run: npm run desplegar
+      - name: Guardar el horario nuevo
+        if: steps.datos.outputs.cambiado == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/public/datos
+          git commit -m "Horario actualizado"
+          git push
