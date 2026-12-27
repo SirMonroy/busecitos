@@ -23,6 +23,7 @@ Datos comprobados el 26-12-2026. Si algo no coincide con lo que ves al programar
 | Idiomas | Castellano y gallego |
 | Presupuesto | 0 €/mes, solo planes gratuitos |
 | Nombre | Busecitos |
+| Estilo | "Carteles" (ver "Estilo") |
 
 **Fuera de la v1:** pagos y recarga de tarjeta, interurbanos, cuentas, publicidad, analítica, tiendas de apps.
 
@@ -77,7 +78,7 @@ Compactado son **76 trayectos y 75 perfiles de tiempo: unos 30 KB comprimidos** 
 - La fuente da minutos enteros y el GTFS suma 30 s a partir de la segunda parada: al mostrar la hora, trunca, no redondees.
 - Calcula en `Europe/Madrid`, aunque el móvil esté en otra zona, y ten en cuenta los cambios de hora.
 - Hay nombres cortados en origen, también en la web oficial: líneas 2 ("Hórreo ( Estación"), 10 ("Puerto de"), 5A ("Pardac"), C5 y C6 ("C. Norte -") y la parada `000638` ("st. Aerop"). Los de 2, 10 y 5A se completan con los destinos y paradas del propio GTFS; el final de C5 y C6 no se conoce. Corrígelos en un `overrides.json`, no en el código.
-- Los colores de línea vienen en `routes.txt`. En las circulares, `route_text_color` funciona bien. En las líneas 3, 5, 5A, 7 y 9 no: es blanco sobre un color claro (contraste de 2,3 a 3,4; el mínimo es 4,5). Ahí usa texto negro. La 1 (4,29) y la 1A (4,499) tampoco llegan con blanco: con negro puro dan 4,90 y 4,67.
+- Los colores de línea vienen en `routes.txt`. En las circulares, `route_text_color` funciona bien. En las líneas 3, 5, 5A, 7 y 9 no: es blanco sobre un color claro (contraste de 2,3 a 3,4; el mínimo es 4,5). La 1 (4,29) y la 1A (4,499) tampoco llegan con blanco. Por eso el color de la letra sale de la tabla de "Estilo", no de `route_text_color`.
 - La fuente no identifica cada viaje; el feed lo deduce y a veces falla. Una llegada puede cambiar de `trip_id` o desaparecer.
 - Las predicciones de 2 a 5 min salen hasta 1 min adelantadas a propósito. No añadas otro margen encima.
 - Tarifas incluidas: billete 1,00 €, escolar 0,55 €, bono ordinario 0,36 €, juvenil 0,20 €, infantil gratis. La línea 2 (aeropuerto) tiene tarifa propia que **no está publicada**: muestra "consulta la tarifa".
@@ -159,7 +160,55 @@ Nunca muestres una hora prevista como si fuera en directo.
 
 ### Estilo
 
-Desenfadado como el nombre, pero legible de un vistazo y al sol: números grandes, mucho contraste, botones de 44 px o más, modo claro y oscuro. El color lo ponen las líneas; el resto, neutro. Icono propio de un busecito. Propónme dos direcciones visuales antes de la fase 1.
+Desenfadado como el nombre, pero legible de un vistazo y al sol: números grandes, mucho contraste, botones de 44 px o más, modo claro y oscuro.
+
+**Aprobado el 27-12-2026: "Carteles".** Pantallas, icono y prototipo están en la página "Carteles" del lienzo "Dos estilos para Busecitos" (privado, en claude.ai). Es la referencia al programar.
+
+- **Regla principal:** con color y cifras onduladas, el bus va en directo; en blanco (negro en modo oscuro), con cifras rectas y trazo discontinuo, es solo el horario. En el detalle de parada lo dice además un texto: "En directo", "Previsto" o "Sin datos en directo". En inicio, por espacio, solo se distingue por el color y por mostrar hora en vez de minutos.
+- **Color:** cada línea tiene tres: fondo (el oficial), letra y onda. La onda es adorno, nunca lleva texto encima (ojo en inicio cuando los minutos tienen dos cifras: casi se tocan). Lo demás es neutro: papel `#FFFFFF` y tinta `#17101A` en claro, `#121014` y `#F6F2F4` en oscuro.
+- **Carretera:** una cinta blanca que se pliega. El bus rueda por ella y está más cerca del poste cuanto menos falta.
+- **Formas:** bloques de color con esquinas rectas; etiquetas, botones y pestañas en forma de píldora. Sin sombras ni degradados.
+- **Letra:** Familjen Grotesk para los textos (14 px como mínimo) y Sofia Sans Extra Condensed 900 para las cifras. Las dos son libres (OFL) y van dentro de la app, para que funcione sin conexión y sin pedir nada a Google.
+- **Cifras onduladas:** se dibujan con los contornos de la fuente. La onda es suave en reposo, y más suave aún en las cifras pequeñas.
+- **Icono:** busecito violeta sobre amarillo, con la cinta blanca y una onda rosa.
+
+**Movimiento:** solo cuando cambia algo, nunca en bucle.
+
+| Cuándo | Qué pasa | Duración |
+|---|---|---|
+| Cambia el minuto | La cifra ondula y el bus avanza | 900 ms |
+| Eliges otro bus | Su color sube como una ola y entra el bus | 760 ms |
+| Abres una parada | El cartel crece hasta llenar la pantalla | 480 ms |
+| Pulsas "Avísame" | La campana se balancea | 560 ms |
+
+Toda animación se puede interrumpir. Con las animaciones apagadas en el sistema (`prefers-reduced-motion`), solo hay fundidos de 220 ms.
+
+**Colores de cada línea** (letra sobre fondo, contraste mínimo 4,61):
+
+| Línea | Fondo | Letra | Onda |
+|---|---|---|---|
+| 1 | `#E73042` | `#1C0018` | `#A5E3EE` |
+| 2 | `#0D3F6B` | `#FFA3D6` | `#FF5A24` |
+| 3 | `#01A09A` | `#22002E` | `#FFB0DC` |
+| 4 | `#F6CA22` | `#5A149E` | `#FF8FD0` |
+| 5 | `#F18B52` | `#23107A` | `#93E0F2` |
+| 6 | `#711B68` | `#6BF294` | `#FF7A3D` |
+| 7 | `#0194DA` | `#14003A` | `#FFF04D` |
+| 8 | `#D6085D` | `#FFF9B8` | `#A5E65A` |
+| 9 | `#74BB70` | `#5E0050` | `#FF9AD0` |
+| 10 | `#7D4B27` | `#EDF53F` | `#FF9BC9` |
+| 12 | `#186A77` | `#FBF36B` | `#FF8A5C` |
+| C1 | `#E0E0E2` | `#A80048` | `#FFC93C` |
+| C2 | `#F8C8C2` | `#9E0B2C` | `#7BD8C4` |
+| C3 | `#DCC9E2` | `#5414A6` | `#C8F04E` |
+| C4 | `#F6E198` | `#0A5C3C` | `#FF9C7A` |
+| C5 | `#B3DDDD` | `#98104C` | `#FFD84D` |
+| C6 | `#88C1EA` | `#4A0E80` | `#FF8F6B` |
+| 1A | `#E6233B` | `#07000A` | `#A5E3EE` |
+| 5A | `#F18B52` | `#23107A` | `#93E0F2` |
+| 8A | `#D6085D` | `#FFF9B8` | `#A5E65A` |
+
+El fondo se lee de `routes.txt`; aquí está para comprobarlo. Si un color oficial cambia o aparece una línea nueva, hay que volver a medir el contraste.
 
 ## Funciones delicadas
 
